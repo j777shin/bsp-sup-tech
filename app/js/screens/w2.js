@@ -39,7 +39,7 @@ export function view(params, query) {
       <label>Bank ${select("bank", banks.map((b) => [b.institution_id, `${b.name} (${b.institution_id})`]), iid)}</label>
       ${link(`/w1/${iid}`, "← W1 bank view")}
     </div>
-    <h1><code>W2</code>RAM working paper · ${esc(inst.name)} · ${esc(ram.cycle)} cycle</h1>
+    <h1><code>W2</code>RAM working paper: ${esc(inst.name)}, ${esc(ram.cycle)} cycle</h1>
     <p class="sub">${code(ram.ram_id)} v${ram.version} ${badge(ram.status)} · ${esc(label(ram.assessment_type))} · prepared by ${esc(userName(ram.prepared_by_user_id))}${ram.submitted_for_review_at ? ` · sent for review ${fmtDT(ram.submitted_for_review_at)}` : ""}${ram.approved_at ? ` · approved ${fmtDT(ram.approved_at)}` : ""} <span class="src">DD 7, 115; CS 30</span></p>
 
     ${sourceStrip("W2", { systems: [...new Set(cells.flatMap((c) => c.linked_value_ids).map((v) => get("IndicatorValue", v)?.source_system).filter(Boolean))] })}

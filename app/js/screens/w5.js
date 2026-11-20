@@ -18,7 +18,7 @@ export function view(params, query) {
     <p class="sub">One review queue for every work product (RAM, override, finding, report, decision, threshold), routed by role instead of by email, and one issue register with severity, evidence and owner across banks. <span class="src">RM para 54; CS 22 handoffs 6, 10; CS 61</span></p>
     ${sourceStrip("W5")}
 
-    <div class="panel"><h2>Review queue · ${esc(DB.currentUser.display_name)} <span class="muted small" style="font-weight:400">${mine.length} pending for this persona, ${allPending.length} in total · today: approvals by email</span></h2>
+    <div class="panel"><h2>Review queue for ${esc(DB.currentUser.display_name)} <span class="muted small" style="font-weight:400">${mine.length} pending for this persona, ${allPending.length} in total; today approvals go by email</span></h2>
       ${table([
         { h: "Object", f: (t) => `${badge(t.object_type, "gray")} ${objectLink(t)}` },
         { h: "What", f: (t) => describe(t) },

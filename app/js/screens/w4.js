@@ -17,7 +17,7 @@ export function view(params, query) {
       <label>Bank ${select("bank", banks.map((b) => [b.institution_id, `${b.name} (${b.institution_id})`]), iid)}</label>
       ${link(`/w1/${iid}`, "← W1 bank view")}
     </div>
-    <h1><code>W4</code>Requests and evidence · ${esc(inst.name)}</h1>
+    <h1><code>W4</code>Requests and evidence: ${esc(inst.name)}</h1>
     <p class="sub">The request lifecycle tracked inside the platform while the exchange with the bank stays on existing channels; evidence indexed once and linked to the finding it supports. <span class="src">WB 3.7, 4.2, 4.3; RM para 53</span></p>
     ${sourceStrip("W4")}
     <p class="ro-note">Static in this sprint: the record is shown as the generator produced it. The live loop (W1, W7, W3, W2, W8) is where the demo writes.</p>

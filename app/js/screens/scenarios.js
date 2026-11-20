@@ -7,7 +7,7 @@ export function view() {
   const seeds = DB.model.scenario_seeds;
   const html = `
     <h1>Demo scenarios</h1>
-    <p class="sub">Eight storylines hard-wired into the synthetic data. S1 carries the wireframes and vendor scenarios 1, 2, 3 and 5; the others seed the queue rows, the group view, the proportionality rerun and the review queue. Each card lists what the dataset holds today and the screens to open. <span class="src">Data model v0.1 · Volumes and seeds</span></p>
+    <p class="sub">Eight storylines hard-wired into the data. S1 carries the wireframes and vendor scenarios 1, 2, 3 and 5; the others seed the queue rows, the group view, the proportionality rerun and the review queue. Each card lists what the dataset holds today and the screens to open. <span class="src">Data model v0.1, Volumes and seeds</span></p>
     <div class="row">${seeds.map(cardFor).join("")}</div>`;
   return { html };
 }

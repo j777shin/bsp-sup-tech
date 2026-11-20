@@ -26,15 +26,15 @@ export function view(params) {
   const html = `
     <div class="toolbar">
       <label>Bank ${select("bank", banks.map((b) => [b.institution_id, `${b.name} (${b.institution_id})`]), iid)}</label>
-      <span class="muted small">${banks.length} supervised banks · all fictional</span>
+      <span class="muted small">${banks.length} supervised banks</span>
     </div>
     <h1><code>W1</code>${esc(inst.name)} <span class="muted" style="font-weight:400;font-size:14px">${esc(inst.short_name)} · ${esc(label(inst.institution_type))} · Sub Sector ${esc(inst.sub_sector)} · ${esc(dept.code)}</span></h1>
     <p class="sub">Account officer ${esc(userName(inst.account_officer_user_id))} · proportionality tier ${badge(inst.proportionality_tier)} · total assets PHP ${inst.total_assets_php_bn.toLocaleString()} bn (${esc(inst.asset_size_band)}) · reporting via ${esc(label(inst.reporting_channel))} · peer group ${esc(get("PeerGroup", inst.peer_group_id).name)}${grp ? ` · group ${esc(grp.name)}${grp.is_dsib ? " (D-SIB)" : ""}` : ""}</p>
 
     ${sourceStrip("W1", { systems: [...new Set(core.map((d) => d.source_system))] })}
-    <div class="kpis">
-      ${kpi(badge(impact?.rating), "Impact rating (DSA)", impact ? `published ${fmtDate(impact.published_at)} · today by email` : "not published")}
-      ${kpi(badge(ram?.composite_final), "Composite rating", ram ? `RAM ${ram.cycle} v${ram.version} · ${label(ram.status)}` : "no RAM")}
+    <div class="kpis bank">
+      ${kpi(badge(impact?.rating), "Impact rating from DSA", impact ? `published ${fmtDate(impact.published_at)}, today sent by email` : "not published", "lead")}
+      ${kpi(badge(ram?.composite_final), "Composite rating", ram ? `RAM ${ram.cycle} v${ram.version}, ${label(ram.status)}` : "no RAM", "lead")}
       ${kpi(openSignals.length, "Open signals", openSignals.length ? `oldest ${Math.max(...openSignals.map((s) => ageDays(s.detected_at)))} days` : "", openSignals.length ? "watch" : "")}
       ${kpi(directives.length, "Outstanding directives")}
       ${kpi(caps.filter((c) => c.status === "overdue").length + " / " + caps.length, "CAP items overdue / open", "", caps.some((c) => c.status === "overdue") ? "breach" : "")}
@@ -42,7 +42,7 @@ export function view(params) {
       ${kpi(esc(nextExam?.planned_quarter || "—"), "Next examination", nextExam ? nextExam.title : "")}
     </div>
 
-    <h2>Core indicators <span class="muted small" style="font-weight:400">latest published value, source and date · ${core.length} of ${rows("IndicatorDefinition", (d) => d.is_core && d.status === "approved").length} core indicators apply to this tier</span></h2>
+    <h2>Core indicators <span class="muted small" style="font-weight:400">latest published value, source and date; ${core.length} of ${rows("IndicatorDefinition", (d) => d.is_core && d.status === "approved").length} core indicators apply to this tier</span></h2>
     <div class="row tight">${core.map((d) => indicatorTile(iid, d)).join("")}</div>
 
     <div class="row" style="margin-top:16px">
@@ -86,7 +86,7 @@ export function view(params) {
           { h: "Status", f: (r) => badge(r.status) },
         ], rfis, { empty: "No requests pending." })}
         <p class="small">${link(`/w4/${iid}`, "Requests and evidence (W4) →")}</p>
-        ${grp ? `<h2>Group view · ${esc(grp.name)}</h2>${table([
+        ${grp ? `<h2>Group view: ${esc(grp.name)}</h2>${table([
           { h: "Bank", f: (b) => `${bankLink(b)} ${esc(b.name)}${b.institution_id === grp.lead_institution_id ? ' <span class="badge b-navy">lead</span>' : ""}` },
           { h: "Type", f: (b) => esc(label(b.institution_type)) },
           { h: "Assets PHP bn", f: (b) => b.total_assets_php_bn.toLocaleString(), num: true },

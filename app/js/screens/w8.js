@@ -52,8 +52,8 @@ function detail(s) {
   const open = s.status === "draft_unreviewed";
   return `<div class="panel ai">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-      <h2 style="margin:0">${esc(inst.name)} · week ${fmtDate(s.period_start)} to ${fmtDate(s.period_end)}</h2>
-      <span class="ai-label">AI-generated draft · ${esc(s.model_id)} · prompt ${esc(s.prompt_version)}</span>
+      <h2 style="margin:0">${esc(inst.name)}, week ${fmtDate(s.period_start)} to ${fmtDate(s.period_end)}</h2>
+      <span class="ai-label">AI draft, ${esc(s.model_id)}, prompt ${esc(s.prompt_version)}</span>
     </div>
     <p class="muted small">${code(s.summary_id)} generated ${fmtDT(s.generated_at)} ${badge(s.status)}${s.reviewed_at ? ` · reviewed by ${esc(userName(s.reviewed_by_user_id))} ${fmtDT(s.reviewed_at)}` : ""}</p>
     <h3>Summary lines (each cites a signal)</h3>

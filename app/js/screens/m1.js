@@ -42,7 +42,7 @@ export function view(params, query) {
     </div>
 
     <div class="row" style="margin-top:16px">
-      <div class="panel"><h2>Sector heatmap · core indicators, latest status</h2>
+      <div class="panel"><h2>Sector heatmap: core indicators, latest status</h2>
         <table><thead><tr><th>Bank</th><th>Tier</th>${core.map((d) => `<th class="num">${esc(d.code.replace("_", " "))}</th>`).join("")}<th class="num">Open</th><th>Composite</th><th>Impact</th></tr></thead>
         <tbody>${banks.map((b) => {
           const ram = rows("RiskAssessment", (r) => r.institution_id === b.institution_id)[0];
@@ -81,7 +81,7 @@ export function view(params, query) {
       ], lateSubs.sort((a, b) => b.submitted_at.localeCompare(a.submitted_at)), { empty: "No late reports." })}</div>
     </div>
 
-    <div class="panel" style="margin-top:16px"><h2>Audit trail · latest ${audit.length} of ${rows("AuditEvent").length} events</h2>
+    <div class="panel" style="margin-top:16px"><h2>Audit trail, latest ${audit.length} of ${rows("AuditEvent").length} events</h2>
       ${table([
         { h: "When", f: (a) => fmtDT(a.occurred_at), cls: "nowrap mono" },
         { h: "Actor", f: (a) => `${badge(a.actor_type)} ${a.actor_user_id ? esc(userName(a.actor_user_id)) : ""}` },

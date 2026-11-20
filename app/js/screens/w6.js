@@ -15,7 +15,7 @@ export function view(params) {
       <label>Bank ${select("bank", rows("Institution").map((b) => [b.institution_id, `${b.name} (${b.institution_id})`]), bank, { blank: "All banks" })}</label>
       ${inst ? link(`/w1/${bank}`, "← W1 bank view") : ""}
     </div>
-    <h1><code>W6</code>Decisions and corrective actions${inst ? ` · ${esc(inst.name)}` : ""}</h1>
+    <h1><code>W6</code>Decisions and corrective actions${inst ? `: ${esc(inst.name)}` : ""}</h1>
     <p class="sub">One decision register with rationale and approver, and one CAP tracker from the bank's commitment to validated closure, instead of letters in Word and follow-up in email. <span class="src">WB 5.1, 5.3; RM para 24, 39, 55</span></p>
     ${sourceStrip("W6")}
     <p class="ro-note">Static in this sprint. Decision types, PCA ownership and closure evidence rules are gaps to confirm with BSP (RM rec 39; CS 32 Q10).</p>

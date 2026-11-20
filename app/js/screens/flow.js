@@ -62,7 +62,7 @@ export function view(params, query) {
 
   const html = `
     <h1>Data flow, end to end</h1>
-    <p class="sub">From a bank's report to a decision on the dashboard. Left to right: where data starts, the system that owns it today, what the integration layer does with it, what the platform records, and the screen it reaches. Hover a source to see which screens it feeds. Nothing is copied by hand at any step. <span class="src">solution map; RM para 36, 40, 49; CS 13</span></p>
+    <p class="sub">From a bank's report to a decision on the dashboard. Left to right: where data starts, the system that owns it today, what the integration layer does with it, what the platform records, and the screen it reaches. Hover a source to see which screens it feeds. <span class="src">solution map; RM para 36, 40, 49; CS 13</span></p>
 
     <div class="flow" id="flow">
       <div class="fcol">
@@ -188,7 +188,7 @@ function trace(params, query) {
       <span class="muted small">${defs.length} indicators apply to the ${esc(inst.proportionality_tier)} tier</span>
     </div>
     <div class="chain">${steps.join('<div class="carr">→</div>')}</div>
-    ${shows.length ? `<p class="small" style="margin-top:10px"><b>Where this value shows:</b> ${shows.join(" · ")}. Same value, same source and date, on every screen; today it is re-keyed into SReP, OneNote and the RAM separately.</p>` : ""}`;
+    ${shows.length ? `<p class="small" style="margin-top:10px"><b>Where this value shows:</b> ${shows.join(", ")}. Same value, same source and date, on every screen; today it is re-keyed into SReP, OneNote and the RAM separately.</p>` : ""}`;
 }
 
 const step = (owner, title, body, meta, tag) => `<div class="cstep ${owner === "DSA" ? "dsa" : owner === "Integration" ? "int" : "rec"}">

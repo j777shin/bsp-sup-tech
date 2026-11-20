@@ -61,9 +61,9 @@ function shell() {
   const users = rows("User").filter((u) => u.user_id !== "USR-SAFRTWG");
   document.getElementById("app").innerHTML = `
     <div class="topbar">
-      <span class="brand">DSP design sprint <small>what one integrated platform would look like · prototype</small></span>
-      <span class="tag">Synthetic data only</span>
-      <span class="tag">Today: ${AS_OF} · demo Thu 17 Dec</span>
+      <span class="brand">DSP design sprint <small>what one integrated platform would look like</small></span>
+      <span class="tag">Synthetic data, fictional banks</span>
+      <span class="tag">Today ${AS_OF}, demo Thu 17 Dec</span>
       <span class="spacer"></span>
       <label class="small">Persona
         <select id="persona">${users.map((u) => `<option value="${u.user_id}" ${u.user_id === DB.currentUser.user_id ? "selected" : ""}>${esc(u.display_name)} · ${esc(u.role.replace(/_/g, " "))}</option>`).join("")}</select>

@@ -36,10 +36,10 @@ export function view() {
 
   const html = `
     <h1>One place for supervisory work, on top of the systems BSP already runs</h1>
-    <p class="sub">The DSP does not replace DSA's pipelines, the Hub tools or SFI Pulse. It reads what they publish, with source and date on every value, and becomes the record for the supervisory work that today lives in OneNote, ROAM, email and Word. Everything below is counted live from the synthetic dataset. <span class="src">RM para 36, 40, 49, 60; solution map</span></p>
+    <p class="sub">The DSP does not replace DSA's pipelines, the Hub tools or SFI Pulse. It reads what they publish, with source and date on every value, and becomes the record for the supervisory work that today lives in OneNote, ROAM, email and Word. Every number below is counted from the dataset. <span class="src">RM para 36, 40, 49, 60; solution map</span></p>
 
     <div class="cols3">
-      <div class="panel lane"><h2>Already there · read as published</h2>
+      <div class="panel lane"><h2>Already there, read as published</h2>
         ${sources.map(([name, what, owner, count]) => `<div class="sys-row"><div><b>${esc(name)}</b> <small>${esc(what)} · ${esc(owner)}</small></div><div class="n">${esc(count)}</div></div>`).join("")}</div>
       <div class="stack">
         <div class="panel" style="text-align:center"><h2>Integration layer</h2>
@@ -51,7 +51,7 @@ export function view() {
           <p class="small muted" style="margin:10px 0 0">${link("/c1", "Indicator and threshold library (C1) →")}</p></div>
         <div class="panel fnd"><h2>Audit on every change</h2><p class="small" style="margin:0">${n("AuditEvent")} events so far: who did what, when and why, whether a user, the system or AI. ${link("/m1", "See the trail in M1 →")}</p></div>
       </div>
-      <div class="panel rec"><h2>Becomes the record · what moves off email, OneNote and Word</h2>
+      <div class="panel rec"><h2>Becomes the record: what moves off email, OneNote and Word</h2>
         ${handoffs.map(([en, today, purpose, screens]) => `<div class="handoff"><div><b>${esc(today)}</b><small>today</small></div><div class="arr">→</div><div><b>${esc(en)}</b> <small>${esc(purpose)} · ${screens.map((s) => link(`/${s.toLowerCase()}`, s, "mono")).join(" ")}</small></div></div>`).join("")}</div>
     </div>
 
@@ -64,7 +64,7 @@ export function view() {
       ${card("W8", "AI signal summary", "A labelled draft that cites signals; nothing is saved until a supervisor approves.", "/w8")}
       ${card("W4 W5 W6", "The record", "Requests, evidence, findings, decisions and corrective actions linked to each other and to the RAM. Shown, not edited, in this sprint.", "/w6")}
     </div>
-    <p class="muted small">${link("/flow", "The data flow, end to end →")} · ${link("/scenarios", "The eight demo scenarios →")} · Thursday demo 17 Dec · Day 2 rerun for a rural bank (proportionality).</p>`;
+    <p class="muted small">${link("/flow", "The data flow, end to end →")} and ${link("/scenarios", "The eight demo scenarios →")}. Thursday demo 17 Dec, then a Day 2 rerun for a rural bank (proportionality).</p>`;
   return { html };
 }
 

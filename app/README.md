@@ -8,7 +8,16 @@ OneNote, ROAM, email and Word recorded once and linked. It runs on the
 synthetic dataset in `synthetic/output/` and follows the solution map and the
 data model in `refs/`.
 
-No build step and no dependencies: plain HTML, CSS and ES modules.
+No build step and no dependencies: plain HTML, CSS and ES modules. The only
+external request is Google Fonts (Archivo for headings, IBM Plex Sans for text,
+IBM Plex Mono for ids and values); offline it falls back to Helvetica/Arial.
+
+Visual rules, so later screens stay consistent: one dominant ink-blue for the
+chrome and primary actions; steel blue means "read from a source system", deep
+teal means "the platform is the record"; green, amber and red keep their
+threshold meaning and are used for nothing else; AI drafts get a dashed border
+instead of a colour. Radius is 3px for controls and tags, 6px for panels, 10px
+for the one lead figure on a page.
 
 ## Run
 
