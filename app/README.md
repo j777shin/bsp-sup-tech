@@ -33,6 +33,11 @@ also works, but may need a hard refresh after changes.
 
 Then open <http://127.0.0.1:8765/app/>.
 
+## Deploy with Docker and HTTPS
+
+For a public deployment using Docker, Nginx, Let's Encrypt and a nip.io
+hostname, see the repository's [deployment guide](../DEPLOYMENT.md).
+
 ## What is in it
 
 The screens are listed below with the data model's codes (W1-W8, C1, M1) for
