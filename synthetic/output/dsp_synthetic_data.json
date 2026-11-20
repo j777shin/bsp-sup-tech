@@ -40,6 +40,686 @@
    "AuditEvent": 503
   }
  },
+ "model": {
+  "layers": {
+   "Configuration": "Master data and governed configuration (DSP Configuration Layer)",
+   "DSA lane (simulated)": "Prudential data owned by DSA; simulated by the generator, read-only in the DSP",
+   "Signals": "Alerts from thresholds, IDEA, SFI Pulse and compliance monitoring, and the decisions on them",
+   "Supervisory record": "Work products the DSP becomes system of record for (RM para 27, 49)",
+   "AI services": "AI-Enabled Supervisory Services outputs, always reviewed by a person",
+   "Foundation": "Cross-cutting audit trail (DSP Foundation Layer)"
+  },
+  "components": {
+   "W1": "One view of a bank",
+   "W7": "Risk-area dashboard",
+   "W3": "Signals queue",
+   "W2": "RAM working paper",
+   "W8": "AI signal summary",
+   "W4": "Requests and evidence",
+   "W5": "Findings and report review",
+   "W6": "Decisions and corrective actions",
+   "C1": "Threshold and indicator configuration",
+   "M1": "Management view"
+  },
+  "entities": {
+   "Department": {
+    "layer": "Configuration",
+    "purpose": "Financial Supervision Department or other unit staff belong to",
+    "system_of_record": "FSS (HR / org)",
+    "id_prefix": "DEP",
+    "used_by": {
+     "C1": "R",
+     "M1": "R"
+    }
+   },
+   "User": {
+    "layer": "Configuration",
+    "purpose": "Fictional staff member; one or more per persona",
+    "system_of_record": "Active Directory (later)",
+    "id_prefix": "USR",
+    "used_by": {
+     "W1": "R",
+     "W3": "R",
+     "W2": "R",
+     "W5": "R",
+     "W6": "R",
+     "C1": "R",
+     "M1": "R"
+    }
+   },
+   "FinancialGroup": {
+    "layer": "Configuration",
+    "purpose": "Conglomerate or banking group for group views",
+    "system_of_record": "Institution registry",
+    "id_prefix": "GRP",
+    "used_by": {
+     "W1": "R",
+     "M1": "R"
+    }
+   },
+   "Institution": {
+    "layer": "Configuration",
+    "purpose": "Supervised bank (BSFI). One row per bank; drives every screen",
+    "system_of_record": "Institution registry / DSA",
+    "id_prefix": "INS",
+    "used_by": {
+     "W1": "R",
+     "W7": "R",
+     "W3": "R",
+     "W2": "R",
+     "W8": "R",
+     "W4": "R",
+     "W5": "R",
+     "W6": "R",
+     "M1": "R"
+    }
+   },
+   "PeerGroup": {
+    "layer": "Configuration",
+    "purpose": "Comparison basis for peer medians and percentiles",
+    "system_of_record": "DSA",
+    "id_prefix": "PGR",
+    "used_by": {
+     "W7": "R",
+     "C1": "RW"
+    }
+   },
+   "IndicatorDefinition": {
+    "layer": "Configuration",
+    "purpose": "Governed indicator library: one row per indicator per version",
+    "system_of_record": "DSP Configuration (definitions agreed with DSA)",
+    "id_prefix": "IND",
+    "used_by": {
+     "W1": "R",
+     "W7": "R",
+     "W3": "R",
+     "W2": "R",
+     "C1": "RW"
+    }
+   },
+   "ThresholdRule": {
+    "layer": "Configuration",
+    "purpose": "Red flag rule: bands for an indicator and the action a breach triggers",
+    "system_of_record": "DSP Configuration",
+    "id_prefix": "THR",
+    "used_by": {
+     "W1": "R",
+     "W7": "R",
+     "W3": "R",
+     "C1": "RW"
+    }
+   },
+   "Submission": {
+    "layer": "DSA lane (simulated)",
+    "purpose": "One report set received from a bank for one period",
+    "system_of_record": "DSA (DC Stream / BEAMR)",
+    "id_prefix": "SUB",
+    "used_by": {
+     "W7": "R",
+     "W3": "R",
+     "M1": "R"
+    }
+   },
+   "ValidationIssue": {
+    "layer": "DSA lane (simulated)",
+    "purpose": "Validation error or warning raised on a submission",
+    "system_of_record": "DSA",
+    "id_prefix": "VAL",
+    "used_by": {
+     "W7": "R"
+    }
+   },
+   "IndicatorValue": {
+    "layer": "DSA lane (simulated)",
+    "purpose": "Computed value of one indicator for one bank and period, with lineage",
+    "system_of_record": "DSA (published to DSP)",
+    "id_prefix": "IV",
+    "used_by": {
+     "W1": "R",
+     "W7": "R",
+     "W3": "R",
+     "W2": "R",
+     "W8": "R"
+    }
+   },
+   "PeerStatistic": {
+    "layer": "DSA lane (simulated)",
+    "purpose": "Precomputed peer distribution for W7",
+    "system_of_record": "DSA",
+    "id_prefix": "PST",
+    "used_by": {
+     "W7": "R"
+    }
+   },
+   "ImpactRating": {
+    "layer": "DSA lane (simulated)",
+    "purpose": "SAFr impact rating calculated by DSA and published to the bank page",
+    "system_of_record": "DSA",
+    "id_prefix": "IMP",
+    "used_by": {
+     "W1": "R",
+     "W2": "R",
+     "M1": "R"
+    }
+   },
+   "NewsItem": {
+    "layer": "Signals",
+    "purpose": "SFI Pulse news item about a bank (synthetic headlines only)",
+    "system_of_record": "SFI Pulse (DSA)",
+    "id_prefix": "NEWS",
+    "used_by": {
+     "W1": "R",
+     "W3": "R",
+     "W8": "R"
+    }
+   },
+   "Signal": {
+    "layer": "Signals",
+    "purpose": "Anything that asks for supervisory attention; must end in a recorded decision",
+    "system_of_record": "DSP",
+    "id_prefix": "SIG",
+    "used_by": {
+     "W1": "R",
+     "W3": "RW",
+     "W8": "R",
+     "M1": "R"
+    }
+   },
+   "SignalDecision": {
+    "layer": "Signals",
+    "purpose": "Escalation register: the recorded decision on a signal, dismissals included",
+    "system_of_record": "DSP",
+    "id_prefix": "DEC",
+    "used_by": {
+     "W3": "W",
+     "M1": "R"
+    }
+   },
+   "SupervisoryActivity": {
+    "layer": "Supervisory record",
+    "purpose": "Planned and running supervisory work: the ROAM replacement, including examinations",
+    "system_of_record": "DSP (replaces ROAM)",
+    "id_prefix": "ACT",
+    "used_by": {
+     "W1": "R",
+     "W3": "W",
+     "W4": "R",
+     "M1": "R"
+    }
+   },
+   "TicklerEntry": {
+    "layer": "Supervisory record",
+    "purpose": "Account officer's diary of updates and emerging risks, as structured records",
+    "system_of_record": "DSP (today: OneNote digital tickler)",
+    "id_prefix": "TIC",
+    "used_by": {
+     "W1": "RW",
+     "W3": "W",
+     "W8": "W"
+    }
+   },
+   "SignificantActivity": {
+    "layer": "Supervisory record",
+    "purpose": "Business line rated in the RAM, specific to each bank's business model",
+    "system_of_record": "DSP",
+    "id_prefix": "SA",
+    "used_by": {
+     "W2": "R"
+    }
+   },
+   "RiskAssessment": {
+    "layer": "Supervisory record",
+    "purpose": "One RAM for one bank and cycle: the unit of supervisory work",
+    "system_of_record": "DSP (today: OneNote notebook)",
+    "id_prefix": "RAM",
+    "used_by": {
+     "W1": "R",
+     "W2": "RW",
+     "W5": "R",
+     "M1": "R"
+    }
+   },
+   "RAMCell": {
+    "layer": "Supervisory record",
+    "purpose": "One assessment: significant activity x SAFr risk type",
+    "system_of_record": "DSP",
+    "id_prefix": "CELL",
+    "used_by": {
+     "W2": "RW"
+    }
+   },
+   "SupportAssessment": {
+    "layer": "Supervisory record",
+    "purpose": "Institutional support ratings: earnings, capital, liquidity, governance",
+    "system_of_record": "DSP",
+    "id_prefix": "SUP",
+    "used_by": {
+     "W2": "RW"
+    }
+   },
+   "Override": {
+    "layer": "Supervisory record",
+    "purpose": "Supervisory overlay on a calculated rating, with reason, evidence and approver",
+    "system_of_record": "DSP (today: free text in OneNote)",
+    "id_prefix": "OVR",
+    "used_by": {
+     "W2": "W",
+     "W5": "RW",
+     "M1": "R"
+    }
+   },
+   "ReviewTask": {
+    "layer": "Supervisory record",
+    "purpose": "One step in a review or approval route for any work product",
+    "system_of_record": "DSP (today: email)",
+    "id_prefix": "REV",
+    "used_by": {
+     "W2": "W",
+     "W5": "RW",
+     "W6": "RW",
+     "C1": "W"
+    }
+   },
+   "InformationRequest": {
+    "layer": "Supervisory record",
+    "purpose": "RFI to a bank during offsite review or before an examination",
+    "system_of_record": "DSP (internal lifecycle)",
+    "id_prefix": "RFI",
+    "used_by": {
+     "W1": "R",
+     "W4": "RW"
+    }
+   },
+   "EvidenceItem": {
+    "layer": "Supervisory record",
+    "purpose": "Evidence received or produced, indexed to findings",
+    "system_of_record": "DSP (evidence index)",
+    "id_prefix": "EVD",
+    "used_by": {
+     "W4": "RW",
+     "W5": "R",
+     "W6": "R"
+    }
+   },
+   "Finding": {
+    "layer": "Supervisory record",
+    "purpose": "Issue identified offsite or onsite, with severity, evidence and owner",
+    "system_of_record": "DSP (issue register)",
+    "id_prefix": "FND",
+    "used_by": {
+     "W2": "R",
+     "W4": "R",
+     "W5": "RW",
+     "W6": "R"
+    }
+   },
+   "SupervisoryDecision": {
+    "layer": "Supervisory record",
+    "purpose": "Decision register: directives, letters and other actions, with rationale and approver",
+    "system_of_record": "DSP (today: letters, Word, email)",
+    "id_prefix": "SDC",
+    "used_by": {
+     "W1": "R",
+     "W6": "RW",
+     "M1": "R"
+    }
+   },
+   "CorrectiveAction": {
+    "layer": "Supervisory record",
+    "purpose": "CAP item the bank commits to, tracked to validated closure",
+    "system_of_record": "DSP (CAP tracker)",
+    "id_prefix": "CAP",
+    "used_by": {
+     "W1": "R",
+     "W6": "RW",
+     "M1": "R"
+    }
+   },
+   "AISummary": {
+    "layer": "AI services",
+    "purpose": "Weekly AI-drafted summary of a bank's signals, awaiting supervisor review",
+    "system_of_record": "DSP (AI-Enabled Supervisory Services)",
+    "id_prefix": "AIS",
+    "used_by": {
+     "W8": "RW"
+    }
+   },
+   "AISummaryItem": {
+    "layer": "AI services",
+    "purpose": "One cited line in an AI summary, pointing to its source",
+    "system_of_record": "DSP",
+    "id_prefix": "AISI",
+    "used_by": {
+     "W8": "RW"
+    }
+   },
+   "AuditEvent": {
+    "layer": "Foundation",
+    "purpose": "Immutable log of who did what, when and why, across every object",
+    "system_of_record": "DSP Foundation Layer",
+    "id_prefix": "AUD",
+    "used_by": {
+     "W1": "W",
+     "W3": "W",
+     "W2": "W",
+     "W8": "W",
+     "W5": "W",
+     "W6": "W",
+     "C1": "W",
+     "M1": "R"
+    }
+   }
+  },
+  "scenario_seeds": [
+   {
+    "id": "S1",
+    "institution": "Sample Rural Bank",
+    "institution_id": "INS-0007",
+    "used_for": "Wireframe bank for W1, W2, W7, W8 and vendor scenarios 1, 2, 3, 5",
+    "storyline": "CAR 14.2%, LCR 128%, ROA 0.6% (watch), NPL 6.8% vs 6.5% threshold (signal 3 days old, new); stage 2 21%; top 20 borrowers 38%; loan growth 14% (above threshold); IDEA atypical movement in other assets (FRP submission 9 Dec, 1 day); SFI Pulse 4 negative items on branch closures (10 Dec, 2 days); impact Medium published 12 Dec; composite Adequate; RAM: retail lending (4) moderate/low/moderate net moderate, SME lending (3) high/low/moderate net high, treasury (2) low/moderate/low net low, deposits and payments (3) low/low/moderate net low; support Strong; 2 outstanding directives, 1 CAP item due, 0 requests pending, next exam 2027Q2; tickler 10 Dec 'Board approved new SME lending targets', 3 Dec 'Branch closures announced in two provinces'",
+    "note": "Wireframe labels it 'Thrift bank, Sub Sector II' despite the name; keep or rename before printing"
+   },
+   {
+    "id": "S2",
+    "institution": "Sample Thrift Bank",
+    "institution_id": "INS-0008",
+    "used_for": "W3 queue row",
+    "storyline": "IDEA atypical account movement, new, 1 day",
+    "note": ""
+   },
+   {
+    "id": "S3",
+    "institution": "Sample Savings Bank",
+    "institution_id": "INS-0009",
+    "used_for": "W3 queue row",
+    "storyline": "SFI Pulse 4 negative news items, in review, 2 days",
+    "note": ""
+   },
+   {
+    "id": "S4",
+    "institution": "Sample Commercial Bank",
+    "institution_id": "INS-0002",
+    "used_for": "W3 queue row; M1 late reports",
+    "storyline": "Prudential report late 5 days, escalated",
+    "note": ""
+   },
+   {
+    "id": "S5",
+    "institution": "Sample Cooperative Bank",
+    "institution_id": "INS-0015",
+    "used_for": "W3 queue row; W7 liquidity panel",
+    "storyline": "Liquid assets to deposits falling 3 quarters running; signal in review, 6 days",
+    "note": ""
+   },
+   {
+    "id": "S6",
+    "institution": "Sample Orient Bank (group lead)",
+    "institution_id": "INS-0001",
+    "used_for": "Control case and group view",
+    "storyline": "Large D-SIB, impact High, no open signals, all indicators within range",
+    "note": ""
+   },
+   {
+    "id": "S7",
+    "institution": "Sample Barrio Rural Bank",
+    "institution_id": "INS-0019",
+    "used_for": "Proportionality demo (Day 2 rerun for a rural bank)",
+    "storyline": "Micro bank, tier 'light': only core indicators, 2 significant activities, short RAM",
+    "note": ""
+   },
+   {
+    "id": "S8",
+    "institution": "Sample Pacific Thrift Bank",
+    "institution_id": "INS-0011",
+    "used_for": "W2 review queue and W6",
+    "storyline": "Override pending Teresa's approval; 2 CAP items overdue; one closure claimed and awaiting validation",
+    "note": ""
+   }
+  ],
+  "gaps_for_bsp": [
+   {
+    "topic": "Indicator list and definitions",
+    "assumed": "Deck candidate lists for credit, liquidity, capital, earnings (29 indicators)",
+    "why_it_matters": "Seeds IndicatorDefinition and every dashboard",
+    "fields": "IndicatorDefinition.*",
+    "who_answers": "SAFr TWG / DSA",
+    "needed_by": "Before data freeze (10 Dec)",
+    "cs32_question": ""
+   },
+   {
+    "topic": "Thresholds and actions",
+    "assumed": "Illustrative watch and breach levels; Sub Sector scope",
+    "why_it_matters": "Drives status colours and every threshold signal",
+    "fields": "ThresholdRule.watch_value, breach_value, action_on_breach",
+    "who_answers": "SAFr TWG / risk SMEs",
+    "needed_by": "Day 1-2 of the sprint (set at the tables)",
+    "cs32_question": "Q6"
+   },
+   {
+    "topic": "Indicator and threshold ownership",
+    "assumed": "DSA owns data; risk SME sets threshold; SAFr TWG approves",
+    "why_it_matters": "Approval routing in C1",
+    "fields": "IndicatorDefinition.data_owner; ThresholdRule.approved_by_user_id",
+    "who_answers": "DSA, SAFr TWG",
+    "needed_by": "Before data freeze",
+    "cs32_question": "Q6"
+   },
+   {
+    "topic": "SAFr rating scales",
+    "assumed": "4-point inherent, QRM, net risk; 5-point composite; 4-point impact",
+    "why_it_matters": "W2 grid and roll-up",
+    "fields": "RAMCell.*, RiskAssessment.composite_*",
+    "who_answers": "SAFr TWG",
+    "needed_by": "Before W2 build (4 Dec)",
+    "cs32_question": ""
+   },
+   {
+    "topic": "Net risk and composite matrices",
+    "assumed": "Simple max/average roll-up weighted by materiality",
+    "why_it_matters": "Calculated ratings in W2",
+    "fields": "RiskAssessment.overall_net_risk, composite_calculated",
+    "who_answers": "SAFr TWG",
+    "needed_by": "Before W2 build",
+    "cs32_question": ""
+   },
+   {
+    "topic": "RAM risk columns",
+    "assumed": "Credit, market, operational, conduct, money laundering",
+    "why_it_matters": "Columns of the W2 grid",
+    "fields": "enum safr_risk_type",
+    "who_answers": "SAFr TWG",
+    "needed_by": "Before W2 build",
+    "cs32_question": ""
+   },
+   {
+    "topic": "Modified RAM and guidance given to Secureyes",
+    "assumed": "Not available; structure rebuilt from slides",
+    "why_it_matters": "Lets W2 match BSP's real logic without real data",
+    "fields": "RAMCell, SignificantActivity",
+    "who_answers": "DSP TWG (Kirby)",
+    "needed_by": "As soon as possible",
+    "cs32_question": ""
+   },
+   {
+    "topic": "Impact rating: scale, frequency, approver, storage",
+    "assumed": "Annual, Medium/High etc., DSA calculates, approver unknown",
+    "why_it_matters": "W1 impact badge and its date",
+    "fields": "ImpactRating.*",
+    "who_answers": "DSA",
+    "needed_by": "Before data freeze",
+    "cs32_question": "Q7"
+   },
+   {
+    "topic": "Institution categories, tiering, size bands",
+    "assumed": "Five bank types, four size bands, three proportionality tiers",
+    "why_it_matters": "Peer groups and what switches off",
+    "fields": "Institution.institution_type, asset_size_band, proportionality_tier",
+    "who_answers": "FSS management / DSA",
+    "needed_by": "Before data freeze",
+    "cs32_question": "Q11"
+   },
+   {
+    "topic": "Bank allocation and portfolio size",
+    "assumed": "~10 banks per account officer",
+    "why_it_matters": "Realistic W3 queue length",
+    "fields": "Institution.account_officer_user_id",
+    "who_answers": "FSS management",
+    "needed_by": "Nice to have",
+    "cs32_question": "Q8"
+   },
+   {
+    "topic": "Report sets and schedules",
+    "assumed": "One quarterly 'FRP' set plus monthly liquidity",
+    "why_it_matters": "Submission rows, due dates, late-report signals",
+    "fields": "Submission.report_type, due_at",
+    "who_answers": "DSA",
+    "needed_by": "Before data freeze",
+    "cs32_question": ""
+   },
+   {
+    "topic": "IDEA and SFI Pulse output formats",
+    "assumed": "Generic payload: account, z-score; headline, risk type, sentiment",
+    "why_it_matters": "Realistic signal detail and W8 citations",
+    "fields": "Signal.source_payload; NewsItem.*",
+    "who_answers": "DSA",
+    "needed_by": "Nice to have",
+    "cs32_question": ""
+   },
+   {
+    "topic": "Escalation options and RMOD role",
+    "assumed": "Seven decision types incl. escalate to RMOD",
+    "why_it_matters": "W3 decision dialog",
+    "fields": "SignalDecision.decision_type",
+    "who_answers": "FSS management",
+    "needed_by": "Before W3 build (2 Dec)",
+    "cs32_question": "Q1"
+   },
+   {
+    "topic": "Approval matrix",
+    "assumed": "Division chief approves overrides; director approves decisions",
+    "why_it_matters": "ReviewTask routing in W2, W5, W6",
+    "fields": "ReviewTask.step; User.can_approve_overrides",
+    "who_answers": "FSD directors",
+    "needed_by": "Before W2 build",
+    "cs32_question": "Q9"
+   },
+   {
+    "topic": "Finding severity and supervisory decision types",
+    "assumed": "4-level severity; six decision types incl. PCA",
+    "why_it_matters": "W5 and W6 registers",
+    "fields": "Finding.severity; SupervisoryDecision.decision_type",
+    "who_answers": "FSD / Legal / enforcement",
+    "needed_by": "Nice to have (W5-W6 are static)",
+    "cs32_question": ""
+   },
+   {
+    "topic": "CAP closure rules",
+    "assumed": "Bank claims closure; supervisor validates with evidence",
+    "why_it_matters": "W6 statuses",
+    "fields": "CorrectiveAction.status, closure_evidence_ids",
+    "who_answers": "FSD supervisors, RMOD",
+    "needed_by": "Nice to have",
+    "cs32_question": "Q10"
+   },
+   {
+    "topic": "ROAM and AIM fields",
+    "assumed": "Activity type, quarter, status, lead, team",
+    "why_it_matters": "Pipeline view and 'next exam' on W1",
+    "fields": "SupervisoryActivity.*",
+    "who_answers": "AIM team (Ben)",
+    "needed_by": "Nice to have",
+    "cs32_question": ""
+   },
+   {
+    "topic": "Significant activity catalogue",
+    "assumed": "Retail lending, SME lending, treasury, deposits and payments, trade finance, trust",
+    "why_it_matters": "RAM rows per bank",
+    "fields": "SignificantActivity.name, materiality",
+    "who_answers": "SAFr TWG",
+    "needed_by": "Before W2 build",
+    "cs32_question": ""
+   },
+   {
+    "topic": "Which RAM cells can be skipped per cycle",
+    "assumed": "Flag per cell",
+    "why_it_matters": "Kirby's aim to reduce the 100+ assessments",
+    "fields": "RAMCell.is_in_scope_this_cycle",
+    "who_answers": "SAFr TWG",
+    "needed_by": "Sprint discussion",
+    "cs32_question": ""
+   },
+   {
+    "topic": "Departments and SReP rollout",
+    "assumed": "Nine FSDs across three Sub Sectors; FSD5 live on SReP",
+    "why_it_matters": "Department master data",
+    "fields": "Department.*",
+    "who_answers": "DSP TWG",
+    "needed_by": "Nice to have",
+    "cs32_question": "Q5"
+   },
+   {
+    "topic": "Value ranges sanity check",
+    "assumed": "Illustrative ranges in the Indicator catalogue",
+    "why_it_matters": "Prototypes must read as plausible",
+    "fields": "Indicator catalogue",
+    "who_answers": "DSA (five-minute check)",
+    "needed_by": "Day 1 of the sprint (RP 8)",
+    "cs32_question": ""
+   }
+  ],
+  "volumes": [
+   {
+    "item": "Prototype 'today'",
+    "target": "2026-12-14",
+    "note": "Signal ages and due dates are computed from this; Thursday demo on 2026-12-17"
+   },
+   {
+    "item": "Institutions",
+    "target": "20",
+    "note": "3 universal/commercial, 5 thrift, 7 rural, 3 cooperative, 2 digital; spread over Sub Sectors I-III"
+   },
+   {
+    "item": "Financial groups",
+    "target": "3",
+    "note": "One D-SIB group with two subsidiaries for the group view"
+   },
+   {
+    "item": "Users",
+    "target": "20-25",
+    "note": "At least one per persona; two account officers, two examiners, two chiefs, one director, two DSA, four risk specialists"
+   },
+   {
+    "item": "History",
+    "target": "12 quarters, 2023Q4-2026Q3",
+    "note": "Monthly series for monthly indicators; 52 weeks for DEPOSIT_TREND_WOW"
+   },
+   {
+    "item": "Indicator values",
+    "target": "~6,000",
+    "note": "20 banks x ~29 indicators x 12 periods, minus indicators switched off by proportionality"
+   },
+   {
+    "item": "Signals",
+    "target": "60-80",
+    "note": "About 40% decided, 25% in review, 25% new, 10% escalated"
+   },
+   {
+    "item": "RAMs",
+    "target": "1 per bank for the 2026 cycle",
+    "note": "3-6 significant activities x 5 risk types; one bank seeded at pilot size (~180 cells incl. sub-assessments, CS 30)"
+   },
+   {
+    "item": "Findings / decisions / CAP items",
+    "target": "~60 / ~25 / ~60",
+    "note": "About 15% of CAP items overdue"
+   },
+   {
+    "item": "News items",
+    "target": "~150",
+    "note": "Synthetic headlines only"
+   }
+  ]
+ },
  "tables": {
   "Department": [
    {

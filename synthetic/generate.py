@@ -1745,6 +1745,11 @@ def write_outputs(model, ds, out, seed):
         "meta": {"model": model["model"], "model_version": model["version"], "as_of": model["as_of"], "seed": seed,
                  "generated_by": "synthetic/generate.py", "note": "Synthetic data only. Fictional institutions; invented values and text.",
                  "row_counts": {en: len(rows) for en, rows in ds.rows.items()}},
+        "model": {  # metadata the prototype shows next to the data: layers, systems of record, screens, scenarios, gaps
+            "layers": model["layers"], "components": model["components"],
+            "entities": {en: {k: e[k] for k in ("layer", "purpose", "system_of_record", "id_prefix", "used_by")} for en, e in model["entities"].items()},
+            "scenario_seeds": model["scenario_seeds"], "gaps_for_bsp": model["gaps_for_bsp"], "volumes": model["volumes"],
+        },
         "tables": ds.rows,
     }
     (out / "dsp_synthetic_data.json").write_text(json.dumps(bundle, indent=1, ensure_ascii=False), encoding="utf-8")
