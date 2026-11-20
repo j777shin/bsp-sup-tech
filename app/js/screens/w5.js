@@ -20,6 +20,7 @@ export function view(params, query) {
     ${sourceStrip("W5")}
 
     <div class="panel"><h2>Review queue for ${esc(DB.currentUser.display_name)} <span class="muted small" style="font-weight:400">${mine.length} pending for you, ${allPending.length} in total; today approvals go by email</span></h2>
+      <p class="small muted" style="margin:-4px 0 8px">Each review goes only to its assigned reviewer, who is never the preparer: overrides go to the preparer's division chief, decisions to the director (approval matrix, to confirm with BSP). Approving and returning are both recorded with the reviewer's name.</p>
       ${table([
         { h: "Object", f: (t) => `${badge(t.object_type, "gray")} ${objectLink(t)}` },
         { h: "What", f: (t) => describe(t) },

@@ -9,6 +9,7 @@ export function view(params, query) {
     <h1>AI signal summary</h1>
     <p class="sub">Weekly AI-drafted summary of a bank's signals. Every line cites a signal with its source and date. Nothing is saved to the supervisory record until a supervisor approves, edits or rejects it. <span class="src">DD 118; RM para 58-59</span></p>
     ${sourceStrip("W8", { systems: ["SFI Pulse", "IDEA", "SAFr QIT"] })}
+    ${useCase(sums)}
     <div class="row">
       <div style="flex:2 1 380px">${table([
         { h: "Bank", f: (s) => link(`/w1/${s.institution_id}`, esc(get("Institution", s.institution_id).short_name), "mono") },
@@ -72,4 +73,26 @@ function detail(s) {
       </form>
       <p class="note">Approving writes the summary to the bank's tickler on the bank view and an AuditEvent with actor type “ai” for the generation and “user” for the review. The sandbox model name is to be confirmed (RM para 58).</p>` : ""}
   </div>`;
+}
+
+// The use-case card the sprint asks of every AI use: authorised sources,
+// expected output, quality checks, traceability and the review point
+// (FSS feedback on the architecture; CS 40, 42 scenario 5; RM para 58-59).
+function useCase(sums) {
+  const items = rows("AISummaryItem");
+  const cited = items.filter((i) => i.signal_id && get("Signal", i.signal_id) && i.source_label && i.source_date).length;
+  const generated = rows("AuditEvent", (e) => e.actor_type === "ai").length;
+  const reviewed = sums.filter((x) => x.status !== "draft_unreviewed").length;
+  const models = [...new Set(sums.map((x) => `${x.model_id}, prompt ${x.prompt_version}`))].join("; ");
+  const row = (k, v) => `<div class="uc-row"><dt>${k}</dt><dd>${v}</dd></div>`;
+  return `<div class="panel usecase"><h2>AI use case: weekly signal summary</h2>
+    <p class="small muted" style="margin:-4px 0 8px">Drawn from the shared AI-enabled supervisory services, not a module of its own. The same card applies to every AI use selected in the sprint.</p>
+    <dl class="uc">
+      ${row("Authorised sources", "This bank's signals for the week, the SFI Pulse news items and the indicator values behind them, as published by DSA. Nothing else; synthetic data only in the sprint.")}
+      ${row("Expected output", "Up to a few lines, each tied to one signal, and one suggested next step. A draft, labelled as AI.")}
+      ${row("Quality checks", `Every line must cite a signal with its source and date: <b>${cited} of ${items.length}</b> lines do. Model and prompt version are recorded (${esc(models || "none")}).`)}
+      ${row("Traceability", `Line → signal → indicator value or news item → submission. Generation is logged with actor “AI” (${generated} events); the review is logged with the supervisor's name.`)}
+      ${row("Review point", `The account officer approves, edits or rejects; a reason is required to reject. Nothing reaches the record before approval (${reviewed} of ${sums.length} reviewed).`)}
+      ${row("Decision authority", "Stays with the supervisor. The summary decides nothing: decisions on each signal are recorded in the signals queue.")}
+    </dl></div>`;
 }

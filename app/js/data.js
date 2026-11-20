@@ -104,7 +104,7 @@ export const periodLabel = (d) => {
   const [y, m] = d.split("-");
   return `${y}Q${Math.ceil(+m / 3)}`;
 };
-export const activeThresholds = (code) => rows("ThresholdRule", (r) => indCode(r.indicator_id) === code && r.status === "approved");
+export const activeThresholds = (code) => rows("ThresholdRule", (r) => indCode(r.indicator_id) === code && r.status === "approved" && !r.effective_to);
 
 export function statusOf(indRow, v, rule) {
   if (!rule) return "no_threshold";

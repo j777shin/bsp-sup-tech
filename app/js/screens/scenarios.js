@@ -14,6 +14,16 @@ const TITLE = {
   S7: "proportionality for a small bank",
   S8: "an override to approve and overdue CAPs",
 };
+// The six vendor demonstration scenarios and what BSP looks for (CS slide 42).
+const VENDOR = {
+  1: ["A bank's submission arrives and the baseline dashboard updates", "Within the agreed latency; every number with its source and date"],
+  2: ["A threshold breach appears in the signals queue and the supervisor decides", "A recorded decision with a reason, dismissals included; the escalation register updates"],
+  3: ["The supervisor overrides the SAFr baseline rating", "Rationale, evidence and approver required; the audit log shows who, when and why"],
+  4: ["A DSA analyst adds an indicator and a threshold", "Done by configuration, approved, with version history; no code"],
+  5: ["An AI summary drafts the week's signals for one bank", "Labelled as AI, sources shown, approved or rejected by the supervisor, logged"],
+  6: ["An examiner who has never seen the platform runs scenario 2", "Completed without help or a manual"],
+};
+const TESTS = { S1: [1, 2, 3, 5], S2: [2], S3: [2], S4: [2], S5: [2], S6: [1], S7: [], S8: [3] };
 const bankName = (s) => s.institution.replace(/\s*\(.*\)$/, "");
 
 export function view(params) {
@@ -97,6 +107,7 @@ function detail(s) {
       <h3>Storyline</h3>
       ${story.length > 1 ? `<ul class="story-list">${story.map((x) => `<li>${esc(plainCodes(x))}</li>`).join("")}</ul>` : `<p style="margin:0">${esc(plainCodes(s.storyline))}</p>`}
       ${s.note ? `<p class="note">${esc(plainCodes(s.note))}</p>` : ""}
+      ${accept(s)}
     </div>
     <div class="stack">
       <div class="panel scen-walk"><h2>Walk it</h2>
@@ -105,4 +116,18 @@ function detail(s) {
         <div class="small">${facts.filter(Boolean).map((f) => `<div class="fact">${f}</div>`).join("")}</div></div>
     </div>
   </div>`;
+}
+
+// How to judge the scenario: what BSP looks for in the vendor scenarios it
+// exercises, and the two questions from the FSS feedback, recorded in the
+// Thursday feedback grid (works, does not work, missing, question; CS 50).
+function accept(s) {
+  const vs = TESTS[s.id] || [];
+  return `<h3>How to judge it</h3>
+    ${vs.length ? `<table class="accept"><thead><tr><th>Vendor scenario</th><th>BSP looks for</th></tr></thead><tbody>${vs.map((k) => `<tr><td><b>${k}.</b> ${esc(VENDOR[k][0])}</td><td>${esc(VENDOR[k][1])}</td></tr>`).join("")}</tbody></table>`
+      : '<p class="small muted" style="margin:0 0 6px">No vendor scenario: this is the Day 2 proportionality rerun for a rural bank.</p>'}
+    ${s.id === "S1" ? `<p class="small muted" style="margin:4px 0 0">Vendor scenario 4 runs on the ${link("/c1/thresholds?code=CAR", "indicator and threshold library")}; scenario 6 has a new examiner rerun scenario 2.</p>` : ""}
+    <div class="questions"><b>Ask the table, for each step</b>
+      <span>Does it improve supervision?</span><span>Does it make the work easier?</span>
+      <small>Record each answer as works, does not work, missing or question, against the feature it tests.</small></div>`;
 }

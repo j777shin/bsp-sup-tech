@@ -299,3 +299,61 @@ a.btn:hover { text-decoration: none; border-color: var(--ink-3); background: var
 .walk a span { color: var(--ink-2); font-size: 13px; }
 .fact { padding: 4px 0; border-bottom: 1px solid var(--line); }
 .fact:last-child { border-bottom: none; }
+
+/* Integration layer, step by step (data-flow view) */
+.fnode.step.click { cursor: pointer; transition: border-color .12s, box-shadow .12s; }
+.fnode.step.click:hover { border-color: var(--brand); }
+.int-detail { margin-top: 22px; }
+.int-table { font-size: 12.5px; }
+.int-table th { white-space: nowrap; }
+.int-table td { vertical-align: top; padding: 9px 8px; min-width: 120px; }
+.int-table td:first-child { min-width: 150px; }
+.int-table td .src { font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); margin-top: 4px; }
+.int-table td.open { color: var(--watch); }
+.int-row { transition: background-color .2s; }
+.int-row.on td { background: var(--brand-2); }
+
+/* Supervision cycle (data-flow view) */
+.cycle-wrap { margin-top: 26px; }
+.cycle { display: grid; gap: 8px; }
+.cyc-row { display: grid; grid-template-columns: 1fr 120px 1fr 120px 1fr 120px 1fr; align-items: stretch; }
+.cyc-stage { display: block; background: var(--surface); border: 1px solid var(--line-2); border-radius: 6px; padding: 10px 12px; color: var(--ink); transition: border-color .12s; }
+.cyc-stage:hover { text-decoration: none; border-color: var(--brand); }
+.cyc-stage b { display: block; font-family: var(--display); font-size: 14px; }
+.cyc-stage small { display: block; color: var(--ink-3); margin: 2px 0 6px; }
+.cyc-stage .n { font-family: var(--mono); font-size: 11px; color: var(--ink-2); }
+.cyc-arr { display: grid; align-content: center; justify-items: center; text-align: center; color: var(--ink-3); font-size: 18px; padding: 0 6px; }
+.cyc-arr span { font-size: 11px; line-height: 1.3; color: var(--ink-2); margin-bottom: 2px; }
+.cyc-arr.gap span { color: var(--watch); }
+.cyc-short, .cyc-back { font-size: 12.5px; padding: 8px 12px; border-radius: 6px; }
+.cyc-short { background: var(--source-2); }
+.cyc-short span, .cyc-back span { color: var(--ink-2); margin-right: 6px; }
+.cyc-back { background: var(--record-2); }
+.cyc-back::before { content: "↺ "; color: var(--record); font-weight: 600; }
+.cyc-short::before { content: "↱ "; color: var(--source); font-weight: 600; }
+.cyc-ai { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; font-size: 12px; padding: 8px 12px; border: 1px dashed var(--ink-3); border-radius: 6px; }
+.cyc-ai b { width: 100%; font-size: 12.5px; }
+.cyc-ai i { font-style: normal; color: var(--ink-3); }
+.fnode.origin.portal { border-color: var(--brand); }
+@media (max-width: 1100px) { .cyc-row { grid-template-columns: 1fr; } .cyc-arr { padding: 4px 0; } }
+
+/* AI use-case card */
+.usecase { margin-bottom: 16px; border: 1px dashed var(--ink-3); }
+.uc { margin: 0; display: grid; gap: 0; }
+.uc-row { display: grid; grid-template-columns: 170px 1fr; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.uc-row:last-child { border-bottom: none; }
+.uc dt { color: var(--ink-2); font-weight: 600; }
+.uc dd { margin: 0; }
+
+/* Architecture coverage */
+.cov td { vertical-align: top; padding: 9px 8px; }
+.cov td:first-child { min-width: 240px; }
+.cov td > div + div { margin-top: 3px; }
+
+/* Scenario acceptance */
+.accept { font-size: 12.5px; margin: 0 0 6px; }
+.accept td { vertical-align: top; }
+.questions { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; margin-top: 10px; padding: 9px 12px; background: var(--brand-2); border-radius: 6px; font-size: 13px; }
+.questions b { width: 100%; font-size: 12.5px; }
+.questions span { font-family: var(--display); font-weight: 600; color: var(--brand); }
+.questions small { width: 100%; color: var(--ink-2); }

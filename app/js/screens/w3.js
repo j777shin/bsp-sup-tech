@@ -95,7 +95,7 @@ function detail(s) {
       <label>Follow-up due <input type="date" name="follow_up_due" min="${AS_OF}"></label>
       <div class="actions"><span class="err" id="decide-err"></span>${s.status === "new" ? '<button type="button" id="start-review">Start review</button>' : ""}<button class="primary">Record decision</button></div>
     </form>
-    <p class="note">Escalation options and the RMOD role are a gap to confirm with BSP (CS 32 Q1). Every decision writes a SignalDecision and an AuditEvent; “propose examination” also plans a SupervisoryActivity, “log event” writes a TicklerEntry.</p>` : "";
+    <p class="note">Offsite supervision can act here directly, without waiting for the next cycle: “request to bank”, “deep dive” and “enhanced monitoring” start follow-up from this signal, and “propose examination” puts a targeted examination into the supervisory plan straight away. Every decision writes a SignalDecision and an AuditEvent; “log event” writes a tickler entry. Escalation options and the RMOD role are a gap to confirm with BSP (CS 32 Q1).</p>` : "";
 
   return `<div class="panel">
     <h2>${esc(s.title)} ${badge(s.severity)} ${badge(s.status)}</h2>

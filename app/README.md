@@ -43,6 +43,7 @@ and the component map (`SCREEN` in `js/ui.js`).
 |---|---|---|---|
 | The integrated platform | One place for supervisory work | The systems already there and what each holds (counted from the data), the integration rule, and the hand-offs that move off email, OneNote and Word | — |
 | | Data flow, end to end | Five columns left to right: origin, the source systems as owned today, what the integration layer does (validate, publish, compute, apply the rule, raise signals, draft, audit, with measured latencies), what the platform records, and the screens; a source × screen matrix; and a trace of one indicator value from the bank's report to the tickler entry | pick a bank, indicator and period to trace |
+| | Architecture coverage | The seven core DSP modules of the Strategy and Roadmap, plus integration, foundation, the BSFI Portal, resource management and licensing, mapped to functional areas, to what this prototype shows (live, shown or not in prototype) and to the roadmap phase | — |
 | | Demo scenarios | One scenario at a time, picked from a dropdown: the storyline from the data model, what the dataset holds for it now, and the screens to open in order | — |
 | Live prototypes | W1 One view of a bank | Impact rating, core ratios, signals, directives, requests and the tickler, each with its source and date | add a tickler entry |
 | | W7 Risk-area dashboard | Indicator history against the rule of the day and DSA's peer distribution, with the submission behind each value | — |
@@ -52,6 +53,18 @@ and the component map (`SCREEN` in `js/ui.js`).
 | Supervisory record (static) | W4, W5, W6 | Requests and evidence, the issue register and review queue, decisions and the CAP tracker, linked to each other and to the RAM | W5 review queue: approve or return |
 | Governance | C1 Indicator and threshold library | The governed definitions and rules every screen reads | change a level and watch W1, W7, W3 and M1 follow |
 | | M1 Management view | Sector heatmap, signals, pipeline, CAP discipline and the audit trail | — |
+
+The data-flow page also draws the supervision cycle the flow serves (data and
+evidence → analysis and SAFr assessment → priorities and activities → findings,
+decisions and follow-up → back into the next assessment), with the offsite
+shortcut from a signal and AI as a service shared by every stage; each arrow is
+counted from the links in the records. The AI summary carries a use-case card
+(sources, output, checks, traceability, review point, decision authority), and
+each demo scenario lists what BSP looks for in the vendor scenarios it exercises.
+
+Threshold changes in the library create a new rule version effective today and
+close the old one. Only each bank's latest value moves to the new version;
+earlier periods keep the version they were judged against.
 
 Every screen carries a strip saying which systems its data is brought together
 from and what the platform becomes the record for (with where that work lives

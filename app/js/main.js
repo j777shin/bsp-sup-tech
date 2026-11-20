@@ -4,6 +4,7 @@ import { identity } from "./m365.js";
 import * as home from "./screens/home.js";
 import * as scenarios from "./screens/scenarios.js";
 import * as flow from "./screens/flow.js";
+import * as coverage from "./screens/coverage.js";
 import * as w1 from "./screens/w1.js";
 import * as w7 from "./screens/w7.js";
 import * as w3 from "./screens/w3.js";
@@ -23,6 +24,7 @@ const NAV = [
   { group: "The integrated platform", items: [
     { id: "home", code: "", title: "One place for supervisory work" },
     { id: "flow", code: "", title: "Data flow, end to end" },
+    { id: "coverage", code: "", title: "Architecture coverage" },
     { id: "scenarios", code: "S1-8", title: "Demo scenarios" },
   ] },
   { group: "Live prototypes", items: [
@@ -42,7 +44,7 @@ const NAV = [
     { id: "m1", code: "M1", title: "Management view" },
   ] },
 ];
-const SCREENS = { home, flow, scenarios, w1, w7, w3, w2, w8, w4, w5, w6, c1, m1 };
+const SCREENS = { home, flow, coverage, scenarios, w1, w7, w3, w2, w8, w4, w5, w6, c1, m1 };
 
 function route() {
   const h = location.hash.replace(/^#\/?/, "");
