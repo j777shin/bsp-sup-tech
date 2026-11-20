@@ -1,5 +1,6 @@
 import { DB, rows, get, latest, ind, fmtValue, fmtDate, fmtDT, ageDays, daysLeft, userName, tierApplies, insert, audit, newId, nowStr, label, notify, AS_OF } from "../data.js";
 import { esc, badge, table, select, link, kpi, dl, bankLink, toast, sourceStrip } from "../ui.js";
+import { site, teamsPosts, who } from "../m365.js";
 
 // W1 One view of a bank. Reads Institution, IndicatorValue, ImpactRating, Signal,
 // open SupervisoryDecision and CorrectiveAction, InformationRequest. Writes TicklerEntry.
@@ -22,6 +23,8 @@ export function view(params) {
   const nextExam = rows("SupervisoryActivity", (a) => a.institution_id === iid && a.status === "planned").sort((a, b) => a.planned_quarter.localeCompare(b.planned_quarter))[0];
   const tickler = rows("TicklerEntry", (t) => t.institution_id === iid).sort((a, b) => b.entry_date.localeCompare(a.entry_date) || b.entry_id.localeCompare(a.entry_id));
   const groupBanks = grp ? rows("Institution", (b) => b.group_id === grp.group_id) : [];
+  const sp = site(inst);
+  const posts = teamsPosts(iid, 6);
 
   const html = `
     <div class="toolbar">
@@ -31,6 +34,10 @@ export function view(params) {
     <h1><code>W1</code>${esc(inst.name)} <span class="muted" style="font-weight:400;font-size:14px">${esc(inst.short_name)} · ${esc(label(inst.institution_type))} · Sub Sector ${esc(inst.sub_sector)} · ${esc(dept.code)}</span></h1>
     <p class="sub">Account officer ${esc(userName(inst.account_officer_user_id))} · proportionality tier ${badge(inst.proportionality_tier)} · total assets PHP ${inst.total_assets_php_bn.toLocaleString()} bn (${esc(inst.asset_size_band)}) · reporting via ${esc(label(inst.reporting_channel))} · peer group ${esc(get("PeerGroup", inst.peer_group_id).name)}${grp ? ` · group ${esc(grp.name)}${grp.is_dsib ? " (D-SIB)" : ""}` : ""}</p>
 
+    <p class="m365 small" style="margin:-8px 0 14px">${sp.exists
+      ? `<span class="chip ms" title="SharePoint team site: surveillance notebook, onsite and offsite folders">SReP team site <small>${esc(sp.path)}</small></span><span class="chip ms" title="One Teams channel per bank">Teams channel <small>${esc(sp.team)} › ${esc(sp.channel)}</small></span>`
+      : `<span class="chip ms off">No SReP team site yet</span><span class="chip ms off">No Teams channel: notices go by email</span>`}
+      <span class="muted">${sp.deptLive ? `${esc(dept.code)} runs on SReP` : `${esc(dept.code)} is still implementing SReP`}. Files stay on the team site; the platform links to them.</span></p>
     ${sourceStrip("W1", { systems: [...new Set(core.map((d) => d.source_system))] })}
     <div class="kpis bank">
       ${kpi(badge(impact?.rating), "Impact rating from DSA", impact ? `published ${fmtDate(impact.published_at)}, today sent by email` : "not published", "lead")}
@@ -71,6 +78,11 @@ export function view(params) {
         ${tickler.length > 8 ? `<p class="muted small">${tickler.length - 8} older entries not shown.</p>` : ""}</div>
     </div>
 
+    <div class="panel" style="margin-top:16px"><h2>Teams channel <span class="muted small" style="font-weight:400">${sp.exists ? `${esc(sp.channel)}: notices the platform would post, each from a record` : "none for this bank"}</span></h2>
+      ${sp.exists ? (posts.length ? `<ul class="posts">${posts.map((p) => `<li><span class="at">${esc(p.at.slice(0, 16).replace("T", " "))}</span><span>${p.to ? `<span class="to">${esc(who(p))}</span> ` : p.by ? `<b>${esc(who(p))}</b>: ` : `<b>DSA</b>: `}${esc(p.text)} ${link(p.href, "Open")}</span></li>`).join("")}</ul>` : '<p class="empty">No notices yet.</p>')
+        : `<p class="empty">This bank has no SReP team site, so no channel. Notices for its account officer would go by email until the site is set up.</p>`}
+      <p class="muted small" style="margin:6px 0 0">Simulated: nothing is sent to Teams. Discussion stays in Teams; the decision it leads to is recorded here.</p></div>
+
     <div class="row" style="margin-top:16px">
       <div class="panel"><h2>Outstanding directives and corrective actions</h2>
         ${table([
@@ -95,7 +107,7 @@ export function view(params) {
         ], groupBanks)}` : ""}
       </div>
     </div>
-    <p class="muted small" style="margin-top:14px">Today this page is assembled by hand from SReP${inst.srep_site_exists ? " (this bank has a team site)" : " (no team site yet for this bank)"}, the Hub tools, the OneNote tickler and DSA's email with the impact rating. Sources: DD 114, 117, 118; CS 6. Impact approver and reassessment frequency are gaps to confirm (CS 32 Q7).</p>`;
+    <p class="muted small" style="margin-top:14px">Today this page is assembled by hand from SReP, the Analytics Hub, the OneNote tickler and DSA's email with the impact rating. Sources: DD 114, 117, 118; CS 6. Impact approver and reassessment frequency are gaps to confirm (CS 32 Q7).</p>`;
 
   const after = (root) => {
     root.querySelector('select[name=bank]').onchange = (e) => { location.hash = `/w1/${e.target.value}`; };

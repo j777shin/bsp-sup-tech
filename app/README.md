@@ -52,9 +52,28 @@ today), both taken from the data model's system-of-record entries.
 Every write goes through `js/data.js`, which appends an `AuditEvent`. Writes
 live in memory only: reload the page to reset to the generated dataset.
 
-The persona selector changes who is signed in. Review queues (W5) and the
-signals badge (W3) follow the selected user: Lara Santos is the S1 account
-officer, Teresa Villanueva her division chief.
+## Around the record: BSP's Microsoft 365
+
+BSP's interim platform (SReP on SharePoint, a Teams channel per bank, OneNote
+working papers, Active Directory) stays in place; the prototype shows how the
+DSP sits on top of it (RM para 69; Current State deck slides 5, 6, 15).
+`js/m365.js` holds this layer. Nothing calls Microsoft 365:
+
+- **SReP team sites**: W1 shows the bank's site and W4 shows each evidence file
+  in the site's onsite or offsite folder. Paths are display text, not URLs.
+  Banks without a site (`srep_site_exists` false) say so.
+- **Teams channels**: W1 lists the notices the bank's channel would carry. Each
+  is derived from a record (signal assigned, decision, review routed or
+  completed, AI draft, DSA impact rating), so writes in the demo appear there
+  too. Banks without a team site have no channel.
+- **Active Directory**: the top bar shows who is signed in, with role and
+  department. Lara Santos (S1 account officer) is the default. W5 offers
+  "Sign in as Teresa Villanueva" when the S8 override waits for her; the top-bar
+  menu signs in as anyone else.
+- **OneNote**: shown as the "today" side of the tickler, RAM and override records.
+- **Power Automate**: not drawn; which workflows run today is a gap to confirm.
+
+The data-flow page has a Microsoft 365 lane and matrix rows for these tools.
 
 ## Layout
 
@@ -63,6 +82,7 @@ app/
   index.html
   styles.css
   js/data.js        mock integration layer: load, indexes, read helpers, write API, audit
+  js/m365.js        SReP sites, Teams notices and AD sign-in, derived from the records
   js/ui.js          HTML helpers (badges, tables, sparklines, source strip)
   js/main.js        router, shell, navigation
   js/screens/*.js   one module per screen

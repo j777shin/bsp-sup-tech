@@ -50,6 +50,7 @@ export function view() {
           </div>
           <p class="small muted" style="margin:10px 0 0">${link("/c1", "Indicator and threshold library (C1) →")}</p></div>
         <div class="panel fnd"><h2>Audit on every change</h2><p class="small" style="margin:0">${n("AuditEvent")} events so far: who did what, when and why, whether a user, the system or AI. ${link("/m1", "See the trail in M1 →")}</p></div>
+        <div class="panel"><h2>Around it: BSP's Microsoft 365</h2><p class="small" style="margin:0">SReP team sites keep the files, Teams channels carry the notices, Active Directory signs people in. OneNote working papers become records. ${n("Institution", (i) => i.srep_site_exists)} of ${n("Institution")} banks have a team site. ${link("/flow", "See it in the data flow →")}</p></div>
       </div>
       <div class="panel rec"><h2>Becomes the record: what moves off email, OneNote and Word</h2>
         ${handoffs.map(([en, today, purpose, screens]) => `<div class="handoff"><div><b>${esc(today)}</b><small>today</small></div><div class="arr">→</div><div><b>${esc(en)}</b> <small>${esc(purpose)} · ${screens.map((s) => link(`/${s.toLowerCase()}`, s, "mono")).join(" ")}</small></div></div>`).join("")}</div>

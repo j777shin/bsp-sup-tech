@@ -1,5 +1,6 @@
 import { DB, load, rows, onChange, myReviews, notify, AS_OF } from "./data.js";
 import { esc } from "./ui.js";
+import { identity } from "./m365.js";
 import * as home from "./screens/home.js";
 import * as scenarios from "./screens/scenarios.js";
 import * as flow from "./screens/flow.js";
@@ -59,15 +60,20 @@ function shell() {
   const nav = NAV.map((g) => `<div class="group">${esc(g.group)}</div>${g.items.map((i) =>
     `<a href="#/${i.id}" class="${r.screen === i.id ? "active" : ""}"><code>${i.code}</code><span>${esc(i.title)}</span>${counts[i.id] ? `<span class="count">${counts[i.id]}</span>` : ""}</a>`).join("")}`).join("");
   const users = rows("User").filter((u) => u.user_id !== "USR-SAFRTWG");
+  const me = identity();
   document.getElementById("app").innerHTML = `
     <div class="topbar">
       <span class="brand">DSP design sprint <small>what one integrated platform would look like</small></span>
       <span class="tag">Synthetic data, fictional banks</span>
       <span class="tag">Today ${AS_OF}, demo Thu 17 Dec</span>
       <span class="spacer"></span>
-      <label class="small">Persona
-        <select id="persona">${users.map((u) => `<option value="${u.user_id}" ${u.user_id === DB.currentUser.user_id ? "selected" : ""}>${esc(u.display_name)} · ${esc(u.role.replace(/_/g, " "))}</option>`).join("")}</select>
-      </label>
+      <details class="signin">
+        <summary><span class="small">Signed in through Active Directory</span><b>${esc(me.name)}</b><span class="small">${esc(me.role)}, ${esc(me.dept)}</span></summary>
+        <div class="signin-menu">
+          <p class="small muted">Single sign-on and roles come from BSP's directory (RM para 69). For the demo, sign in as another user:</p>
+          <select id="persona">${users.map((u) => `<option value="${u.user_id}" ${u.user_id === DB.currentUser.user_id ? "selected" : ""}>${esc(u.display_name)}, ${esc(u.role.replace(/_/g, " "))}</option>`).join("")}</select>
+        </div>
+      </details>
     </div>
     <nav class="sidenav">${nav}</nav>
     <main id="main"></main>`;

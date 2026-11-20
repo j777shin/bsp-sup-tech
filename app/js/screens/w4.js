@@ -1,5 +1,6 @@
 import { rows, get, fmtDate, fmtDT, label, userName, daysLeft } from "../data.js";
 import { esc, badge, table, select, link, code, sourceStrip } from "../ui.js";
+import { evidenceLocation, site } from "../m365.js";
 
 // W4 Requests and evidence. Static in this sprint: shows the internal RFI
 // lifecycle and the evidence index linked to activities and findings.
@@ -45,14 +46,15 @@ export function view(params, query) {
           { h: "Status", f: (r) => badge(r.status) },
           { h: "Evidence", f: (r) => rows("EvidenceItem", (e) => e.rfi_id === r.rfi_id).map((e) => code(e.evidence_id)).join(", ") || '<span class="muted">—</span>' },
         ], rfis, { empty: "No requests for this bank." })}</div>
-      <div class="panel" style="flex:2 1 380px"><h2>Evidence index <span class="muted small" style="font-weight:400">placeholders only, no real files</span></h2>
+      <div class="panel" style="flex:2 1 380px"><h2>Evidence index <span class="muted small" style="font-weight:400">indexed here, files stay on the bank's SReP team site</span></h2>
         ${table([
-          { h: "Evidence", f: (e) => `${esc(e.title)}<div class="mono muted small">${esc(e.evidence_id)} · ${esc(e.file_ref || "")}</div>` },
+          { h: "Evidence", f: (e) => { const l = evidenceLocation(e); return `${esc(e.title)}<div class="path ${l.onSrep ? "" : "off"}">${esc(e.evidence_id)} · ${esc(l.path)}</div>`; } },
           { h: "Type", f: (e) => badge(e.evidence_type, "gray") },
           { h: "Received", f: (e) => fmtDate(e.received_at), cls: "nowrap" },
           { h: "Supports", f: (e) => findingsFor(e.evidence_id).map((f) => link(`/w5?f=${f.finding_id}`, esc(f.finding_id), "mono")).join(", ") || '<span class="muted">—</span>' },
         ], evidence.slice(0, 15))}
-        ${evidence.length > 15 ? `<p class="muted small">${evidence.length - 15} older items not shown.</p>` : ""}</div>
+        ${evidence.length > 15 ? `<p class="muted small">${evidence.length - 15} older items not shown.</p>` : ""}
+        <p class="muted small">Paths follow the team-site layout (onsite and offsite folders). Where files sit during fieldwork is still to confirm with BSP (CS 31). No real files.</p></div>
     </div>`;
 
   const after = (root) => { root.querySelector('select[name=bank]').onchange = (e) => { location.hash = `/w4/${e.target.value}`; }; };

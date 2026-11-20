@@ -249,3 +249,32 @@ a.fnode:hover { text-decoration: none; border-color: var(--ink-3); }
 .cstep .b { line-height: 1.4; }
 .cstep .b .big { font-family: var(--display); font-size: 20px; }
 .cstep .m { color: var(--ink-3); margin-top: 6px; font-size: 11px; line-height: 1.4; }
+
+/* Active Directory sign-in (replaces the persona dropdown) */
+.signin { position: relative; }
+.signin summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: auto; justify-items: end; line-height: 1.2; padding: 4px 8px; border-radius: 3px; transition: background-color .12s; }
+.signin summary::-webkit-details-marker { display: none; }
+.signin summary:hover, .signin[open] summary { background: rgba(255,255,255,.1); }
+.signin summary .small { opacity: .75; font-size: 11px; }
+.signin summary b { font-weight: 600; font-size: 13px; }
+.signin-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 10; width: 300px; background: var(--surface); color: var(--ink); border: 1px solid var(--line-2); border-radius: 6px; padding: 10px 12px; box-shadow: 0 8px 24px rgba(23,28,34,.18); }
+.signin-menu p { margin: 0 0 8px; }
+.signin-menu select { width: 100%; background: #fff; color: var(--ink); border-color: var(--line-2); }
+
+/* Microsoft 365 around the record */
+.m365 { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chip.ms { border-color: var(--line-2); background: var(--surface); color: var(--ink-2); }
+.chip.ms.off { border-style: dashed; color: var(--ink-3); }
+.posts { list-style: none; margin: 0; padding: 0; }
+.posts li { display: grid; grid-template-columns: 92px 1fr; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 12.5px; }
+.posts li:last-child { border-bottom: none; }
+.posts .at { font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
+.posts .to { font-weight: 600; color: var(--brand); }
+.path { font-family: var(--mono); font-size: 11px; color: var(--ink-2); word-break: break-word; }
+.path.off { color: var(--ink-3); }
+.mslane { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--ink); }
+.mslane .fhead { border: none; margin: 0 0 8px; padding: 0; }
+.mslane .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 6px; }
+.fnode.ms { background: var(--surface); border-color: var(--line-2); border-style: solid; }
+.fnode.ms.gap { border-style: dashed; background: transparent; }
+.fnode.ms .own { color: var(--ink-2); }

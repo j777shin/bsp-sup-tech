@@ -1,4 +1,4 @@
-import { DB, rows, get, fmtDate, fmtDT, label, userName, update, nowStr, myReviews, rollUp } from "../data.js";
+import { DB, rows, get, fmtDate, fmtDT, label, userName, update, nowStr, myReviews, rollUp, notify } from "../data.js";
 import { esc, badge, table, select, link, code, dl, toast, sourceStrip } from "../ui.js";
 
 // W5 Findings and report review. The review queue is live (it closes the S8
@@ -12,13 +12,14 @@ export function view(params, query) {
     .sort((a, b) => b.identified_at.localeCompare(a.identified_at));
   const mine = myReviews();
   const allPending = rows("ReviewTask", (t) => t.status === "pending");
+  const nextReviewer = allPending.some((t) => t.reviewer_user_id === "USR-TVILLANUEVA") ? "USR-TVILLANUEVA" : allPending[0]?.reviewer_user_id;
 
   const html = `
     <h1><code>W5</code>Findings and report review</h1>
     <p class="sub">One review queue for every work product (RAM, override, finding, report, decision, threshold), routed by role instead of by email, and one issue register with severity, evidence and owner across banks. <span class="src">RM para 54; CS 22 handoffs 6, 10; CS 61</span></p>
     ${sourceStrip("W5")}
 
-    <div class="panel"><h2>Review queue for ${esc(DB.currentUser.display_name)} <span class="muted small" style="font-weight:400">${mine.length} pending for this persona, ${allPending.length} in total; today approvals go by email</span></h2>
+    <div class="panel"><h2>Review queue for ${esc(DB.currentUser.display_name)} <span class="muted small" style="font-weight:400">${mine.length} pending for you, ${allPending.length} in total; today approvals go by email</span></h2>
       ${table([
         { h: "Object", f: (t) => `${badge(t.object_type, "gray")} ${objectLink(t)}` },
         { h: "What", f: (t) => describe(t) },
@@ -27,7 +28,8 @@ export function view(params, query) {
         { h: "Assigned", f: (t) => fmtDT(t.assigned_at), cls: "nowrap" },
         { h: "Due", f: (t) => `${fmtDT(t.due_at)}${t.due_at && t.due_at < "2026-12-14" ? ' <span class="badge b-red">late</span>' : ""}`, cls: "nowrap" },
         { h: "", f: (t) => `<div class="pill-row"><button class="small" data-rev="${t.review_id}" data-v="rejected">Return</button><button class="small primary" data-rev="${t.review_id}" data-v="approved">Approve</button></div>` },
-      ], mine, { empty: `Nothing waits for ${DB.currentUser.display_name}. Switch persona to Teresa Villanueva (division chief) to see the S8 override and Lara's RAM.` })}
+      ], mine, { empty: `Nothing waits for ${DB.currentUser.display_name}.` })}
+      ${!mine.length && nextReviewer ? `<p class="small"><button class="small primary" id="as-reviewer">Sign in as ${esc(userName(nextReviewer))}</button> <span class="muted">to see what waits for ${esc(label(get("User", nextReviewer).role))} review${nextReviewer === "USR-TVILLANUEVA" ? ", including the S8 override and Lara's RAM" : ""}. In BSP this would be a separate Active Directory sign-in.</span></p>` : ""}
       ${allPending.length ? `<p class="muted small">All pending: ${Object.entries(allPending.reduce((m, t) => ((m[t.reviewer_user_id] = (m[t.reviewer_user_id] || 0) + 1), m), {})).map(([u, n]) => `${esc(userName(u))} ${n}`).join(" · ")}.</p>` : ""}</div>
 
     <h2>Issue register <span class="muted small" style="font-weight:400">static in this sprint</span></h2>
@@ -54,6 +56,8 @@ export function view(params, query) {
     const q = () => { const p = new URLSearchParams(); for (const k of ["sev", "status", "bank"]) { const v = root.querySelector(`select[name=${k}]`).value; if (v) p.set(k, v); } return p.toString(); };
     for (const k of ["sev", "status", "bank"]) root.querySelector(`select[name=${k}]`).onchange = () => { location.hash = `/w5?${q()}`; };
     root.querySelectorAll("tr[data-f]").forEach((tr) => { tr.onclick = () => { location.hash = `/w5?${q()}&f=${tr.dataset.f}`; }; });
+    const asr = root.querySelector("#as-reviewer");
+    if (asr) asr.onclick = () => { DB.currentUser = get("User", nextReviewer); notify(); };
     root.querySelectorAll("button[data-rev]").forEach((b) => { b.onclick = () => {
       const comment = b.dataset.v === "rejected" ? prompt("Comment for the preparer (required):") : prompt("Comment (optional):");
       if (b.dataset.v === "rejected" && !comment) return;
