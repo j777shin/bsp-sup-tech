@@ -1,5 +1,5 @@
 import { DB, rows, get, ind, latest, series, indCode, fmtValue, fmtDate, fmtDT, label, userName, tierApplies } from "../data.js";
-import { esc, badge, link, select, kpi } from "../ui.js";
+import { esc, badge, link, select, kpi, SCREEN } from "../ui.js";
 import { site, teamsPostCount } from "../m365.js";
 
 // Data flow, end to end: where each piece of data starts, which system owns
@@ -97,7 +97,7 @@ export function view(params, query) {
       <div class="farr">→</div>
       <div class="fcol">
         <div class="fhead">5 · One dashboard</div>
-        ${SCREENS.map((c) => `<a class="fnode scr" data-screen="${c}" href="#/${c.toLowerCase()}${c === "W1" || c === "W2" ? "/INS-0007" : c === "W7" ? "/INS-0007/credit" : ""}"><b><code>${c}</code> ${esc(DB.model.components[c])}</b><small>${feeds(src, c)}</small></a>`).join("")}
+        ${SCREENS.map((c) => `<a class="fnode scr" data-screen="${c}" href="#/${c.toLowerCase()}${c === "W1" || c === "W2" ? "/INS-0007" : c === "W7" ? "/INS-0007/credit" : ""}"><b>${esc(SCREEN[c].name)}</b><small>${feeds(src, c)}</small></a>`).join("")}
       </div>
     </div>
 
@@ -105,7 +105,7 @@ export function view(params, query) {
 
     <h2>Which source reaches which screen</h2>
     <p class="small muted" style="margin-top:0">Derived from the data model: each source feeds entities, each entity is used by screens.</p>
-    <div class="panel" style="overflow-x:auto"><table class="matrix"><thead><tr><th>Source</th><th>Owner today</th>${SCREENS.map((c) => `<th><code>${c}</code></th>`).join("")}</tr></thead><tbody>
+    <div class="panel" style="overflow-x:auto"><table class="matrix"><thead><tr><th>Source</th><th>Owner today</th>${SCREENS.map((c) => `<th>${esc(SCREEN[c].short)}</th>`).join("")}</tr></thead><tbody>
       ${src.map((s) => `<tr><td><b>${esc(s.name)}</b><div class="muted small">${esc(s.ents.join(", "))}</div></td><td class="small">${esc(s.owner)}</td>${SCREENS.map((c) => `<td class="dot ${s.screens.includes(c) ? "on" : ""}">${s.screens.includes(c) ? "●" : ""}</td>`).join("")}</tr>`).join("")}
       <tr><td colspan="${SCREENS.length + 2}" class="small muted" style="padding-top:12px"><b>Around the record: Microsoft 365</b> (linked, notified or signed in through, not read as data)</td></tr>
       ${MS_ROWS.map(([name, role, owner, scr]) => `<tr><td><b>${esc(name)}</b><div class="muted small">${esc(role)}</div></td><td class="small">${esc(owner)}</td>${SCREENS.map((c) => `<td class="dot ${scr.includes(c) ? "on" : ""}">${scr.includes(c) ? "○" : ""}</td>`).join("")}</tr>`).join("")}
@@ -171,17 +171,17 @@ function trace(params, query) {
     step("DSA", "Report filed by the bank", sub ? `${esc(sub.report_type)} for ${fmtDate(sub.reference_period)} via ${esc(label(sub.channel))}` : "no submission linked", sub ? `${fmtDT(sub.submitted_at)} · due ${fmtDate(sub.due_at)}${new Date(sub.submitted_at) > new Date(sub.due_at) ? ' <span class="badge b-red">late</span>' : ""}` : "", sub && badge(sub.status)),
     step("DSA", "Validated and published", sub ? `${issues.length} validation issue${issues.length === 1 ? "" : "s"}${issues.length ? ` (${issues.filter((x) => x.severity === "error").length} errors)` : ""} · ${sub.correction_rounds} correction round${sub.correction_rounds === 1 ? "" : "s"}` : "", sub ? `validated ${fmtDT(sub.validated_at)} · published ${fmtDT(sub.published_at)} · ${hrs(sub.submitted_at, sub.published_at)}` : "", sub && `<span class="badge b-blue">${esc(sub.channel === "api" ? "DC Stream" : sub.channel === "xml_upload" ? "MPI-XML" : "BEAMR")}</span>`),
     step("Integration", `${esc(def.name)} computed`, iv ? `<b class="big">${fmtValue(iv.value, def.unit)}</b> from ${esc(iv.source_system)} · ${esc(def.formula)}` : "no value published for this bank", iv ? `computed ${fmtDT(iv.computed_at)} · ${hrs(sub?.published_at, iv.computed_at)} · version ${def.version}` : "", iv && `<span class="badge b-blue">${esc(iv.source_system)}</span>`),
-    step("Integration", "Governed rule applied", rule ? `watch ${fmtValue(rule.watch_value, def.unit)} · breach ${fmtValue(rule.breach_value, def.unit)} · ${esc(label(rule.scope))}${rule.scope_value ? " " + esc(rule.scope_value) : ""} rule v${rule.version}` : "no rule applies", rule ? `set by ${esc(userName(rule.set_by_user_id))}, effective ${fmtDate(rule.effective_from)} · ${link("/c1", "C1 library")}` : "", iv && badge(iv.threshold_status)),
-    step("Integration", "Signal raised", sig ? `${esc(sig.title)}<br><span class="muted">${esc(sig.detail || "")}</span>` : iv?.threshold_status === "within_range" ? "none: the value is within range" : "none recorded for this value", sig ? `detected ${fmtDT(sig.detected_at)} · ${hrs(iv.computed_at, sig.detected_at)} · assigned ${esc(userName(sig.assigned_to_user_id))} · decide by ${fmtDate(sig.decide_by)} · ${link(`/w3/${sig.status}?sig=${sig.signal_id}`, "W3")}` : "", sig && `${badge(sig.severity)} ${badge(sig.status)}`),
+    step("Integration", "Governed rule applied", rule ? `watch ${fmtValue(rule.watch_value, def.unit)} · breach ${fmtValue(rule.breach_value, def.unit)} · ${esc(label(rule.scope))}${rule.scope_value ? " " + esc(rule.scope_value) : ""} rule v${rule.version}` : "no rule applies", rule ? `set by ${esc(userName(rule.set_by_user_id))}, effective ${fmtDate(rule.effective_from)} · ${link("/c1", "library")}` : "", iv && badge(iv.threshold_status)),
+    step("Integration", "Signal raised", sig ? `${esc(sig.title)}<br><span class="muted">${esc(sig.detail || "")}</span>` : iv?.threshold_status === "within_range" ? "none: the value is within range" : "none recorded for this value", sig ? `detected ${fmtDT(sig.detected_at)} · ${hrs(iv.computed_at, sig.detected_at)} · assigned ${esc(userName(sig.assigned_to_user_id))} · decide by ${fmtDate(sig.decide_by)} · ${link(`/w3/${sig.status}?sig=${sig.signal_id}`, "signals queue")}` : "", sig && `${badge(sig.severity)} ${badge(sig.status)}`),
     step("DSP record", "Decision recorded", dec ? `${esc(label(dec.decision_type))}<br><span class="muted">${esc(dec.reason)}</span>` : sig ? `pending: ${esc(label(sig.status))}` : "—", dec ? `${esc(userName(dec.decided_by_user_id))} · ${fmtDT(dec.decided_at)} · ${hrs(sig.detected_at, dec.decided_at)}${dec.follow_up_due ? ` · follow up ${fmtDate(dec.follow_up_due)}` : ""}` : "", dec && badge("decided")),
-    step("DSP record", "Written where the work lives", [tic && `tickler entry ${esc(tic.entry_id)} (today: OneNote)`, act && `activity ${esc(act.title)} (today: ROAM)`, ai && `cited in AI summary ${link(`/w8?s=${ai.summary_id}`, esc(ai.summary_id))}`, sig && site(inst).exists && `notice in Teams channel ${esc(site(inst).channel)} ${link(`/w1/${inst.institution_id}`, "W1")}`].filter(Boolean).join("<br>") || (dec ? "no linked tickler entry, activity or AI line" : "—"), "", (tic || act || ai) && `<span class="badge b-purple">linked</span>`),
+    step("DSP record", "Written where the work lives", [tic && `tickler entry ${esc(tic.entry_id)} (today: OneNote)`, act && `activity ${esc(act.title)} (today: ROAM)`, ai && `cited in AI summary ${link(`/w8?s=${ai.summary_id}`, esc(ai.summary_id))}`, sig && site(inst).exists && `notice in Teams channel ${esc(site(inst).channel)} ${link(`/w1/${inst.institution_id}`, "bank view")}`].filter(Boolean).join("<br>") || (dec ? "no linked tickler entry, activity or AI line" : "—"), "", (tic || act || ai) && `<span class="badge b-purple">linked</span>`),
   ];
   const shows = iv ? [
-    link(`/w1/${inst.institution_id}`, `W1 tile with source and date`),
-    link(`/w7/${inst.institution_id}/${def.risk_area}`, `W7 history against the rule and peers`),
-    sig && link(`/w3/${sig.status}?sig=${sig.signal_id}`, "W3 queue"),
-    def.is_core && link("/m1", "M1 sector heatmap"),
-    ai && link(`/w8?s=${ai.summary_id}`, "W8 AI summary"),
+    link(`/w1/${inst.institution_id}`, `bank view tile with source and date`),
+    link(`/w7/${inst.institution_id}/${def.risk_area}`, `risk-area history against the rule and peers`),
+    sig && link(`/w3/${sig.status}?sig=${sig.signal_id}`, "signals queue"),
+    def.is_core && link("/m1", "management heatmap"),
+    ai && link(`/w8?s=${ai.summary_id}`, "AI summary"),
   ].filter(Boolean) : [];
 
   return `
@@ -222,7 +222,7 @@ function msLane() {
   return `<div class="mslane">
     <div class="fhead">Around the record: BSP's Microsoft 365 <small>the interim platform stays; the DSP links to it, notifies through it and signs in with it (RM para 69; CS slides 5, 6, 15). Simulated: nothing calls Microsoft 365.</small></div>
     <div class="grid">
-      ${node("", "SReP team sites (SharePoint)", "one site per bank: surveillance notebook, onsite and offsite folders. Evidence files stay here; W4 indexes them and W1 links to the site", `${live.join(", ") || "no department"} live; others implementing (how many by December: to confirm, CS 32 Q5)`, `${withSite} of ${banks.length} banks have a site · ${evOnSite} of ${ev.length} evidence files on a site`)}
+      ${node("", "SReP team sites (SharePoint)", "one site per bank: surveillance notebook, onsite and offsite folders. Evidence files stay here; the requests and evidence screen indexes them and the bank view links to the site", `${live.join(", ") || "no department"} live; others implementing (how many by December: to confirm, CS 32 Q5)`, `${withSite} of ${banks.length} banks have a site · ${evOnSite} of ${ev.length} evidence files on a site`)}
       ${node("", "Teams channels", "one per bank. Signals assigned, decisions, review steps, AI drafts and DSA impact ratings appear as notices that link back to the record; discussion stays in Teams", "replaces the email hand-offs (14 of 29 steps use email, CS 16)", `${withSite} channels · ${teamsPostCount()} notices derived from records`)}
       ${node("", "OneNote notebooks", "the working papers move into structured records: tickler, RAM, overrides", "today: matrix pages typed by hand (CS 15)", `${n("TicklerEntry")} tickler entries · ${n("RiskAssessment")} RAMs · ${n("Override")} overrides`)}
       ${node("", "Active Directory", "single sign-on and roles; reviews route by role, and every audit event carries the signed-in user", "today: limited role-based permissions (CS 15)", `${n("User")} users · ${roles} roles`)}

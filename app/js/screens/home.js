@@ -1,5 +1,5 @@
 import { DB, rows, get, label } from "../data.js";
-import { esc, link, badge } from "../ui.js";
+import { esc, link, badge, SCREEN } from "../ui.js";
 
 // Home: what it looks like when the existing sources are brought into one place.
 // Left: the systems BSP already runs and what each one holds (counts from the
@@ -48,12 +48,12 @@ export function view() {
             <div class="kpi"><div class="v">${latency.toFixed(0)} h</div><div class="l">median submission → visible</div><div class="m">target: one day (CS 13)</div></div>
             <div class="kpi"><div class="v">${n("IndicatorDefinition", (d) => d.status === "approved")}</div><div class="l">governed indicators</div><div class="m">${n("ThresholdRule", (r) => r.status === "approved")} rules in force</div></div>
           </div>
-          <p class="small muted" style="margin:10px 0 0">${link("/c1", "Indicator and threshold library (C1) →")}</p></div>
-        <div class="panel fnd"><h2>Audit on every change</h2><p class="small" style="margin:0">${n("AuditEvent")} events so far: who did what, when and why, whether a user, the system or AI. ${link("/m1", "See the trail in M1 →")}</p></div>
+          <p class="small muted" style="margin:10px 0 0">${link("/c1", "Indicator and threshold library →")}</p></div>
+        <div class="panel fnd"><h2>Audit on every change</h2><p class="small" style="margin:0">${n("AuditEvent")} events so far: who did what, when and why, whether a user, the system or AI. ${link("/m1", "See the trail in the management view →")}</p></div>
         <div class="panel"><h2>Around it: BSP's Microsoft 365</h2><p class="small" style="margin:0">SReP team sites keep the files, Teams channels carry the notices, Active Directory signs people in. OneNote working papers become records. ${n("Institution", (i) => i.srep_site_exists)} of ${n("Institution")} banks have a team site. ${link("/flow", "See it in the data flow →")}</p></div>
       </div>
       <div class="panel rec"><h2>Becomes the record: what moves off email, OneNote and Word</h2>
-        ${handoffs.map(([en, today, purpose, screens]) => `<div class="handoff"><div><b>${esc(today)}</b><small>today</small></div><div class="arr">→</div><div><b>${esc(en)}</b> <small>${esc(purpose)} · ${screens.map((s) => link(`/${s.toLowerCase()}`, s, "mono")).join(" ")}</small></div></div>`).join("")}</div>
+        ${handoffs.map(([en, today, purpose, screens]) => `<div class="handoff"><div><b>${esc(today)}</b><small>today</small></div><div class="arr">→</div><div><b>${esc(en)}</b> <small>${esc(purpose)} · ${screens.map((s) => link(`/${s.toLowerCase()}`, esc(SCREEN[s].short))).join(", ")}</small></div></div>`).join("")}</div>
     </div>
 
     <h2>What the sprint shows, screen by screen</h2>
@@ -63,12 +63,12 @@ export function view() {
       ${card("W3", "Signals queue", "Thresholds, IDEA, SFI Pulse and compliance monitoring in one queue; each ends in a recorded decision.", "/w3/new")}
       ${card("W2", "RAM working paper", "The RAM as structured cells prefilled from DSA values and examination findings, with overrides routed for approval.", "/w2/INS-0007")}
       ${card("W8", "AI signal summary", "A labelled draft that cites signals; nothing is saved until a supervisor approves.", "/w8")}
-      ${card("W4 W5 W6", "The record", "Requests, evidence, findings, decisions and corrective actions linked to each other and to the RAM. Shown, not edited, in this sprint.", "/w6")}
+      ${card("", "The record", "Requests, evidence, findings, decisions and corrective actions linked to each other and to the RAM. Shown, not edited, in this sprint.", "/w6")}
     </div>
     <p class="muted small">${link("/flow", "The data flow, end to end →")} and ${link("/scenarios", "The eight demo scenarios →")}. Thursday demo 17 Dec, then a Day 2 rerun for a rural bank (proportionality).</p>`;
   return { html };
 }
 
-const card = (code, title, text, hash) => `<div class="panel" style="flex:1 1 280px"><h3 style="margin-top:0"><code class="mono" style="color:var(--blue)">${esc(code)}</code> ${esc(title)}</h3><p class="small" style="margin:0 0 6px">${esc(text)}</p>${link(hash, "Open →", "small")}</div>`;
+const card = (code, title, text, hash) => `<div class="panel" style="flex:1 1 280px"><h3 style="margin-top:0">${esc(title)}</h3><p class="small" style="margin:0 0 6px">${esc(text)}</p>${link(hash, "Open →", "small")}</div>`;
 
 function median(a) { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }

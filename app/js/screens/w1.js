@@ -31,7 +31,7 @@ export function view(params) {
       <label>Bank ${select("bank", banks.map((b) => [b.institution_id, `${b.name} (${b.institution_id})`]), iid)}</label>
       <span class="muted small">${banks.length} supervised banks</span>
     </div>
-    <h1><code>W1</code>${esc(inst.name)} <span class="muted" style="font-weight:400;font-size:14px">${esc(inst.short_name)} · ${esc(label(inst.institution_type))} · Sub Sector ${esc(inst.sub_sector)} · ${esc(dept.code)}</span></h1>
+    <h1>${esc(inst.name)} <span class="muted" style="font-weight:400;font-size:14px">${esc(inst.short_name)} · ${esc(label(inst.institution_type))} · Sub Sector ${esc(inst.sub_sector)} · ${esc(dept.code)}</span></h1>
     <p class="sub">Account officer ${esc(userName(inst.account_officer_user_id))} · proportionality tier ${badge(inst.proportionality_tier)} · total assets PHP ${inst.total_assets_php_bn.toLocaleString()} bn (${esc(inst.asset_size_band)}) · reporting via ${esc(label(inst.reporting_channel))} · peer group ${esc(get("PeerGroup", inst.peer_group_id).name)}${grp ? ` · group ${esc(grp.name)}${grp.is_dsib ? " (D-SIB)" : ""}` : ""}</p>
 
     <p class="m365 small" style="margin:-8px 0 14px">${sp.exists
@@ -62,7 +62,7 @@ export function view(params) {
           { h: "Status", f: (s) => badge(s.status) },
           { h: "Decide by", f: (s) => s.decide_by ? `${fmtDate(s.decide_by)}${daysLeft(s.decide_by) < 0 ? ' <span class="badge b-red">late</span>' : ""}` : "—" },
         ], openSignals, { empty: "No open signals: all indicators within range and nothing from IDEA or SFI Pulse." })}
-        <p class="small">${link(`/w3/new`, "Open the signals queue (W3) →")}</p></div>
+        <p class="small">${link(`/w3/new`, "Open the signals queue →")}</p></div>
       <div class="panel"><h2>Tickler</h2>
         <form class="form" id="tickler">
           <div class="row tight"><label>Date <input type="date" name="entry_date" value="${AS_OF}" max="${AS_OF}"></label><label>Category ${select("category", TICKLER_CATS, "other")}</label></div>
@@ -90,14 +90,14 @@ export function view(params) {
           { h: "Status", f: (d) => badge(d.status) },
           { h: "CAP items", f: (d) => rows("CorrectiveAction", (c) => c.sup_decision_id === d.sup_decision_id).map((c) => `${badge(c.status)} <span class="small">${esc(c.action)} · due ${fmtDate(c.target_date)}</span>`).join("<br>") || "—" },
         ], directives, { empty: "No outstanding directives." })}
-        <p class="small">${link(`/w6/${iid}`, "Decisions and CAP tracker (W6) →")}</p></div>
+        <p class="small">${link(`/w6/${iid}`, "Decisions and CAP tracker →")}</p></div>
       <div class="panel"><h2>Requests pending</h2>
         ${table([
           { h: "Item", f: (r) => esc(r.item) },
           { h: "Due", f: (r) => `${fmtDate(r.due_at)}${daysLeft(r.due_at) < 0 && r.status !== "received" ? ' <span class="badge b-red">late</span>' : ""}` },
           { h: "Status", f: (r) => badge(r.status) },
         ], rfis, { empty: "No requests pending." })}
-        <p class="small">${link(`/w4/${iid}`, "Requests and evidence (W4) →")}</p>
+        <p class="small">${link(`/w4/${iid}`, "Requests and evidence →")}</p>
         ${grp ? `<h2>Group view: ${esc(grp.name)}</h2>${table([
           { h: "Bank", f: (b) => `${bankLink(b)} ${esc(b.name)}${b.institution_id === grp.lead_institution_id ? ' <span class="badge b-navy">lead</span>' : ""}` },
           { h: "Type", f: (b) => esc(label(b.institution_type)) },

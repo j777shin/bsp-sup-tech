@@ -21,21 +21,29 @@ for the one lead figure on a page.
 
 ## Run
 
-Serve the repository root (the app fetches `../synthetic/output/dsp_synthetic_data.json`):
+From the repository root (the app fetches `../synthetic/output/dsp_synthetic_data.json`):
 
 ```bash
-python3 -m http.server 8765
+python3 app/serve.py
 ```
+
+`serve.py` is the standard library's static server with caching turned off, so
+an edited screen never loads against a stale module. `python3 -m http.server`
+also works, but may need a hard refresh after changes.
 
 Then open <http://127.0.0.1:8765/app/>.
 
 ## What is in it
 
+The screens are listed below with the data model's codes (W1-W8, C1, M1) for
+reference. The app itself shows only screen names; the codes stay in the routes
+and the component map (`SCREEN` in `js/ui.js`).
+
 | Section | Screen | What it shows | Live in the demo |
 |---|---|---|---|
 | The integrated platform | One place for supervisory work | The systems already there and what each holds (counted from the data), the integration rule, and the hand-offs that move off email, OneNote and Word | — |
 | | Data flow, end to end | Five columns left to right: origin, the source systems as owned today, what the integration layer does (validate, publish, compute, apply the rule, raise signals, draft, audit, with measured latencies), what the platform records, and the screens; a source × screen matrix; and a trace of one indicator value from the bank's report to the tickler entry | pick a bank, indicator and period to trace |
-| | Demo scenarios S1–S8 | The eight storylines from the data model, the facts the dataset holds for each, and the screens to open in order | — |
+| | Demo scenarios | One scenario at a time, picked from a dropdown: the storyline from the data model, what the dataset holds for it now, and the screens to open in order | — |
 | Live prototypes | W1 One view of a bank | Impact rating, core ratios, signals, directives, requests and the tickler, each with its source and date | add a tickler entry |
 | | W7 Risk-area dashboard | Indicator history against the rule of the day and DSA's peer distribution, with the submission behind each value | — |
 | | W3 Signals queue | Thresholds, IDEA, SFI Pulse and compliance monitoring in one queue | record a decision |

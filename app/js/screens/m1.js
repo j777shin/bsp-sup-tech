@@ -26,7 +26,7 @@ export function view(params, query) {
       <label>Department <select name="dept"><option value="">All FSDs</option>${depts.map((d) => `<option value="${d.department_id}" ${d.department_id === dept ? "selected" : ""}>${esc(d.code)} · Sub Sector ${esc(d.sub_sector)}${d.is_srep_live ? " · on SReP" : ""}</option>`).join("")}</select></label>
       <span class="muted small">${banks.length} banks</span>
     </div>
-    <h1><code>M1</code>Management view</h1>
+    <h1>Management view</h1>
     <p class="sub">Sector-wide risk, early warning signals, examination pipeline, corrective-action discipline and operational KPIs, read across every group of the data model. <span class="src">RM para 67; CS 58-66 (director persona)</span></p>
 
     ${sourceStrip("M1")}
@@ -89,7 +89,7 @@ export function view(params, query) {
         { h: "Object", f: (a) => `${esc(a.object_type)} ${code(a.object_id)}${a.object_version ? ` v${a.object_version}` : ""}` },
         { h: "Change", f: (a) => `<span class="mono small">${a.before ? esc(JSON.stringify(a.before)) + " → " : ""}${a.after ? esc(JSON.stringify(a.after)) : ""}</span>${a.reason ? `<div class="muted small">${esc(a.reason)}</div>` : ""}` },
       ], audit)}
-      <p class="note">Every write by a user, the system or AI across W1-W8 and C1 lands here (RM para 44, 59). Actions taken in this session appear at the top with today's date.</p></div>`;
+      <p class="note">Every write by a user, the system or AI on any screen lands here (RM para 44, 59). Actions taken in this session appear at the top with today's date.</p></div>`;
 
   const after = (root) => { root.querySelector("select[name=dept]").onchange = (e) => { location.hash = `/m1${e.target.value ? "?dept=" + e.target.value : ""}`; }; };
   return { html, after };

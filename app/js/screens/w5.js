@@ -15,7 +15,7 @@ export function view(params, query) {
   const nextReviewer = allPending.some((t) => t.reviewer_user_id === "USR-TVILLANUEVA") ? "USR-TVILLANUEVA" : allPending[0]?.reviewer_user_id;
 
   const html = `
-    <h1><code>W5</code>Findings and report review</h1>
+    <h1>Findings and report review</h1>
     <p class="sub">One review queue for every work product (RAM, override, finding, report, decision, threshold), routed by role instead of by email, and one issue register with severity, evidence and owner across banks. <span class="src">RM para 54; CS 22 handoffs 6, 10; CS 61</span></p>
     ${sourceStrip("W5")}
 
@@ -29,7 +29,7 @@ export function view(params, query) {
         { h: "Due", f: (t) => `${fmtDT(t.due_at)}${t.due_at && t.due_at < "2026-12-14" ? ' <span class="badge b-red">late</span>' : ""}`, cls: "nowrap" },
         { h: "", f: (t) => `<div class="pill-row"><button class="small" data-rev="${t.review_id}" data-v="rejected">Return</button><button class="small primary" data-rev="${t.review_id}" data-v="approved">Approve</button></div>` },
       ], mine, { empty: `Nothing waits for ${DB.currentUser.display_name}.` })}
-      ${!mine.length && nextReviewer ? `<p class="small"><button class="small primary" id="as-reviewer">Sign in as ${esc(userName(nextReviewer))}</button> <span class="muted">to see what waits for ${esc(label(get("User", nextReviewer).role))} review${nextReviewer === "USR-TVILLANUEVA" ? ", including the S8 override and Lara's RAM" : ""}. In BSP this would be a separate Active Directory sign-in.</span></p>` : ""}
+      ${!mine.length && nextReviewer ? `<p class="small"><button class="small primary" id="as-reviewer">Sign in as ${esc(userName(nextReviewer))}</button> <span class="muted">to see what waits for ${esc(label(get("User", nextReviewer).role))} review${nextReviewer === "USR-TVILLANUEVA" ? ", including the override and Lara's RAM" : ""}. In BSP this would be a separate Active Directory sign-in.</span></p>` : ""}
       ${allPending.length ? `<p class="muted small">All pending: ${Object.entries(allPending.reduce((m, t) => ((m[t.reviewer_user_id] = (m[t.reviewer_user_id] || 0) + 1), m), {})).map(([u, n]) => `${esc(userName(u))} ${n}`).join(" · ")}.</p>` : ""}</div>
 
     <h2>Issue register <span class="muted small" style="font-weight:400">static in this sprint</span></h2>

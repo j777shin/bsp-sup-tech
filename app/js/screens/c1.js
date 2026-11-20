@@ -12,7 +12,7 @@ export function view(params, query) {
   const rules = rows("ThresholdRule").sort((a, b) => indCode(a.indicator_id).localeCompare(indCode(b.indicator_id)) || a.scope.localeCompare(b.scope) || a.version - b.version);
   const selCode = query.code || "";
   const html = `
-    <h1><code>C1</code>Indicator and threshold library</h1>
+    <h1>Indicator and threshold library</h1>
     <p class="sub">Every dashboard and signal reads this governed library instead of formulas in Excel: one definition per indicator with formula, owner, source system and version; threshold rules with scope, watch and breach levels, the action a breach triggers and the approver. Levels here are illustrative placeholders for BSP to set at the tables on Day 1-2. <span class="src">DD 98, 102, 103; RM para 42-44, 60</span></p>
     ${sourceStrip("C1")}
     <div class="tabs">${TABS.map((t) => `<a href="#/c1/${t}" class="${t === tab ? "active" : ""}">${esc(label(t))}</a>`).join("")}</div>
@@ -104,7 +104,7 @@ function thresholds(rules, defs, selCode) {
         <label>Rationale <input type="text" name="rationale" placeholder="Aligned to peer 75th percentile"></label>
         <div class="actions"><span class="err" id="level-err"></span><button class="primary">Apply as new version</button></div>
       </form>
-      <p class="note">The rule gets a new version effective today and the latest values under it are re-evaluated, so W1, W7, W3 and M1 change at once. In the platform this would route to the SAFr TWG for approval (DD 103); the demo applies it directly so the tables can see the effect. Banks under this rule: ${rows("Institution", (b) => sel && tierApplies(def, b)).length}.</p>` :
+      <p class="note">The rule gets a new version effective today and the latest values under it are re-evaluated, so the bank view, risk-area dashboard, signals queue and management view change at once. In the platform this would route to the SAFr TWG for approval (DD 103); the demo applies it directly so the tables can see the effect. Banks under this rule: ${rows("Institution", (b) => sel && tierApplies(def, b)).length}.</p>` :
       `<p class="muted small">Pick an indicator to change its level.</p>`}
     </div>
   </div>`;
@@ -119,5 +119,5 @@ function peers() {
     { h: "Members", f: (p) => rows("Institution", (b) => b.peer_group_id === p.peer_group_id).map((b) => link(`/w1/${b.institution_id}`, esc(b.short_name), "mono")).join(", ") },
     { h: "Statistics published", f: (p) => rows("PeerStatistic", (s) => s.peer_group_id === p.peer_group_id).length.toLocaleString(), num: true },
   ], rows("PeerGroup"))}
-  <p class="note">Peer groups and their statistics are DSA's (RM para 68.v); the DSP reads them for W7. The definitions DSA uses today are a gap to confirm.</p></div>`;
+  <p class="note">Peer groups and their statistics are DSA's (RM para 68.v); the DSP reads them for the risk-area dashboard. The definitions DSA uses today are a gap to confirm.</p></div>`;
 }

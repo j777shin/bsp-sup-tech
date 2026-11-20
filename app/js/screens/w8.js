@@ -6,7 +6,7 @@ export function view(params, query) {
   const sums = rows("AISummary").sort((a, b) => b.generated_at.localeCompare(a.generated_at) || a.institution_id.localeCompare(b.institution_id));
   const sel = get("AISummary", query.s) || sums[0];
   const html = `
-    <h1><code>W8</code>AI signal summary</h1>
+    <h1>AI signal summary</h1>
     <p class="sub">Weekly AI-drafted summary of a bank's signals. Every line cites a signal with its source and date. Nothing is saved to the supervisory record until a supervisor approves, edits or rejects it. <span class="src">DD 118; RM para 58-59</span></p>
     ${sourceStrip("W8", { systems: ["SFI Pulse", "IDEA", "SAFr QIT"] })}
     <div class="row">
@@ -70,6 +70,6 @@ function detail(s) {
         <label>Reason (required when rejecting) <input type="text" name="review_reason"></label>
         <div class="actions"><span class="err" id="rev-err"></span><button value="rejected">Reject</button><button class="primary" value="approved">Approve</button></div>
       </form>
-      <p class="note">Approving writes the summary to the bank's tickler (W1) and an AuditEvent with actor type “ai” for the generation and “user” for the review. The sandbox model name is to be confirmed (RM para 58).</p>` : ""}
+      <p class="note">Approving writes the summary to the bank's tickler on the bank view and an AuditEvent with actor type “ai” for the generation and “user” for the review. The sandbox model name is to be confirmed (RM para 58).</p>` : ""}
   </div>`;
 }

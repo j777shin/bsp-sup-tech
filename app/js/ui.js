@@ -1,5 +1,22 @@
 import { label, fmtValue, screenSources, DB } from "./data.js";
 
+// Screen names shown to users. The data model's codes (W1-W8, C1, M1) stay
+// internal: routes and the component map use them, the screens never show them.
+export const SCREEN = {
+  W1: { name: "One view of a bank", short: "Bank view" },
+  W7: { name: "Risk-area dashboard", short: "Risk areas" },
+  W3: { name: "Signals queue", short: "Signals" },
+  W2: { name: "RAM working paper", short: "RAM" },
+  W8: { name: "AI signal summary", short: "AI summary" },
+  W4: { name: "Requests and evidence", short: "Requests" },
+  W5: { name: "Findings and review", short: "Findings" },
+  W6: { name: "Decisions and CAPs", short: "Decisions" },
+  C1: { name: "Indicator and threshold library", short: "Library" },
+  M1: { name: "Management view", short: "Management" },
+};
+// Replace codes inside text that comes from the data model ("W3 queue row").
+export const plainCodes = (s) => String(s ?? "").replace(/\b(W[1-8]|C1|M1)\b/g, (c) => SCREEN[c].name);
+
 // The strip under each screen title: where the data on this screen comes from
 // (existing systems, read only) and what the DSP becomes the record for (and
 // where that work lives today). All text comes from the data model.

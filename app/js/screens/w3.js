@@ -16,7 +16,7 @@ export function view(params, query) {
   const counts = Object.fromEntries(TABS.map((t) => [t, all.filter((s) => s.status === t).length]));
 
   const html = `
-    <h1><code>W3</code>Signals queue</h1>
+    <h1>Signals queue</h1>
     <p class="sub">Anything that asks for supervisory attention, from thresholds, IDEA, SFI Pulse, compliance monitoring or a supervisor. Every signal must end in a recorded decision, dismissals included. <span class="src">DD 114, 116; WB 3.5</span></p>
     ${sourceStrip("W3", { systems: ["SAFr QIT", "VisTA FIS", "Credit Tech", "Compliance monitoring", "IDEA", "SFI Pulse"] })}
     <div class="toolbar">
@@ -74,7 +74,7 @@ function detail(s) {
     ["Value", `<b>${fmtValue(iv.value, def.unit)}</b> ${badge(iv.threshold_status)} for ${fmtDate(iv.reference_period)}`],
     ["Source", `${esc(iv.source_system)} · computed ${fmtDT(iv.computed_at)} · from ${code(iv.submission_id)}`],
     ["Rule applied", rule ? `${code(rule.threshold_id)}: watch ${fmtValue(rule.watch_value, def.unit)}, breach ${fmtValue(rule.breach_value, def.unit)} → ${esc(label(rule.action_on_breach))}; decide within ${rule.decide_within_days ?? 5} days` : "—"],
-    ["Peer context", link(`/w7/${s.institution_id}/${def.risk_area}`, `Open W7 ${def.risk_area} dashboard →`)],
+    ["Peer context", link(`/w7/${s.institution_id}/${def.risk_area}`, `Open the ${def.risk_area} dashboard →`)],
   ])}`;
   if (sub && !iv) evidence += `<h3>Submission (DSA)</h3>${dl([["Report", `${esc(sub.report_type)} for ${fmtDate(sub.reference_period)} ${badge(sub.status)}`], ["Due / submitted", `${fmtDT(sub.due_at)} / ${fmtDT(sub.submitted_at)}`], ["Published", fmtDT(sub.published_at)]])}`;
   if (s.source_payload) evidence += `<h3>Source output (${esc(label(s.source))})</h3><pre class="mono small" style="background:#f7f8fa;padding:8px;border-radius:6px;margin:0">${esc(JSON.stringify(s.source_payload, null, 1))}</pre>`;

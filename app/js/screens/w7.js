@@ -19,9 +19,9 @@ export function view(params) {
     <div class="toolbar">
       <label>Bank ${select("bank", banks.map((b) => [b.institution_id, `${b.name} (${b.institution_id})`]), iid)}</label>
       <span class="muted small">peer group: ${esc(get("PeerGroup", inst.peer_group_id).name)} · tier ${badge(inst.proportionality_tier)}</span>
-      ${link(`/w1/${iid}`, "← W1 bank view")}
+      ${link(`/w1/${iid}`, "← Bank view")}
     </div>
-    <h1><code>W7</code>Risk-area dashboard: ${esc(inst.name)}</h1>
+    <h1>Risk-area dashboard: ${esc(inst.name)}</h1>
     <p class="sub">Each indicator with its history, the threshold rule of the day and the peer distribution computed by DSA. Ranges and thresholds are illustrative placeholders, not BSP thresholds. <span class="src">DD 66-69, 98, 117</span></p>
     ${sourceStrip("W7", { systems: [...new Set(applicable.map((d) => d.source_system))] })}
     <div class="tabs">${AREAS.map((a) => `<a href="#/w7/${iid}/${a}" class="${a === area ? "active" : ""}">${esc(label(a))}${areaCounts[a] ? `<span class="badge b-red" style="margin-left:6px">${areaCounts[a]}</span>` : ""}</a>`).join("")}</div>

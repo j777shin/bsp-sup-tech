@@ -58,7 +58,7 @@ function shell() {
   const openSignals = rows("Signal", (s) => (s.status === "new" || s.status === "in_review") && s.assigned_to_user_id === DB.currentUser.user_id).length;
   const counts = { w5: pendingReviews, w3: openSignals };
   const nav = NAV.map((g) => `<div class="group">${esc(g.group)}</div>${g.items.map((i) =>
-    `<a href="#/${i.id}" class="${r.screen === i.id ? "active" : ""}"><code>${i.code}</code><span>${esc(i.title)}</span>${counts[i.id] ? `<span class="count">${counts[i.id]}</span>` : ""}</a>`).join("")}`).join("");
+    `<a href="#/${i.id}" class="${r.screen === i.id ? "active" : ""}"><span>${esc(i.title)}</span>${counts[i.id] ? `<span class="count">${counts[i.id]}</span>` : ""}</a>`).join("")}`).join("");
   const users = rows("User").filter((u) => u.user_id !== "USR-SAFRTWG");
   const me = identity();
   document.getElementById("app").innerHTML = `
