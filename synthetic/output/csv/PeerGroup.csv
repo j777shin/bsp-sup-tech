@@ -1,0 +1,6 @@
+peer_group_id,name,definition,owner_user_id,version
+PGR-UKB,Universal and commercial banks,"All universal and commercial banks, Sub Sector I",USR-PREYES,1
+PGR-THRIFT,Thrift banks,"All thrift banks, Sub Sector II",USR-PREYES,1
+PGR-RURAL,Rural banks,"All rural banks, Sub Sector III",USR-PREYES,1
+PGR-COOP,Cooperative banks,"All cooperative banks, Sub Sector III",USR-PREYES,1
+PGR-DIGITAL,Digital banks,"All digital banks, Sub Sector I",USR-PREYES,1

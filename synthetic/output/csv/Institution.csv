@@ -1,0 +1,21 @@
+institution_id,name,short_name,institution_type,sub_sector,department_id,group_id,total_assets_php_bn,asset_size_band,proportionality_tier,peer_group_id,account_officer_user_id,reporting_channel,srep_site_exists,next_exam_quarter
+INS-0001,Sample Orient Bank,SOB,universal_commercial_bank,I,DEP-FSD2,GRP-ORIENT,1850,large,full,PGR-UKB,USR-RGARCIA,api,true,2027Q4
+INS-0002,Sample Commercial Bank,SCB,universal_commercial_bank,I,DEP-FSD2,,920,large,full,PGR-UKB,USR-RGARCIA,api,true,2027Q2
+INS-0003,Sample Harbor Bank,SHB,universal_commercial_bank,I,DEP-FSD2,GRP-HARBOR,640,large,full,PGR-UKB,USR-RGARCIA,api,false,2027Q4
+INS-0004,Sample Highland Cooperative Bank,SHCB,cooperative_bank,III,DEP-FSD8,,4.2,micro,light,PGR-COOP,USR-JBAUTISTA,manual_upload,true,2027Q1
+INS-0005,Sample Harbor Digital Bank,SHDB,digital_bank,I,DEP-FSD2,GRP-HARBOR,38,medium,standard,PGR-DIGITAL,USR-RGARCIA,api,false,2027Q1
+INS-0006,Sample Orient Digital Bank,SODB,digital_bank,I,DEP-FSD2,GRP-ORIENT,21.5,small,standard,PGR-DIGITAL,USR-RGARCIA,api,false,2027Q2
+INS-0007,Sample Rural Bank,SRB,thrift_bank,II,DEP-FSD5,,18.4,small,standard,PGR-THRIFT,USR-LSANTOS,xml_upload,true,2027Q2
+INS-0008,Sample Thrift Bank,STB,thrift_bank,II,DEP-FSD5,,64,medium,standard,PGR-THRIFT,USR-LSANTOS,xml_upload,true,2027Q2
+INS-0009,Sample Savings Bank,SSB,thrift_bank,II,DEP-FSD5,,52.3,medium,standard,PGR-THRIFT,USR-LSANTOS,xml_upload,true,2027Q1
+INS-0010,Sample Orient Savings Bank,SOSB,thrift_bank,II,DEP-FSD5,GRP-ORIENT,96,medium,standard,PGR-THRIFT,USR-LSANTOS,api,true,2027Q3
+INS-0011,Sample Pacific Thrift Bank,SPTB,thrift_bank,II,DEP-FSD5,GRP-PACIFIC,27.8,small,standard,PGR-THRIFT,USR-LSANTOS,xml_upload,true,2027Q2
+INS-0012,Sample Valley Rural Bank,SVRB,rural_bank,III,DEP-FSD8,,9.6,small,standard,PGR-RURAL,USR-JBAUTISTA,xml_upload,true,2027Q1
+INS-0013,Sample Coastal Rural Bank,SCRB,rural_bank,III,DEP-FSD8,,7.1,small,standard,PGR-RURAL,USR-JBAUTISTA,xml_upload,false,2027Q3
+INS-0014,Sample Pacific Rural Bank,SPRB,rural_bank,III,DEP-FSD8,GRP-PACIFIC,3.3,micro,light,PGR-RURAL,USR-JBAUTISTA,manual_upload,false,2027Q2
+INS-0015,Sample Cooperative Bank,SCOB,cooperative_bank,III,DEP-FSD8,,6.8,small,standard,PGR-COOP,USR-JBAUTISTA,xml_upload,true,2027Q4
+INS-0016,Sample Mountain Rural Bank,SMRB,rural_bank,III,DEP-FSD8,,2.4,micro,light,PGR-RURAL,USR-JBAUTISTA,manual_upload,true,2027Q2
+INS-0017,Sample Lakeside Rural Bank,SLRB,rural_bank,III,DEP-FSD8,,1.9,micro,light,PGR-RURAL,USR-JBAUTISTA,email,false,2027Q1
+INS-0018,Sample Riverside Rural Bank,SRRB,rural_bank,III,DEP-FSD8,,2.9,micro,light,PGR-RURAL,USR-JBAUTISTA,manual_upload,false,2027Q2
+INS-0019,Sample Barrio Rural Bank,SBRB,rural_bank,III,DEP-FSD8,,0.8,micro,light,PGR-RURAL,USR-JBAUTISTA,email,false,2027Q2
+INS-0020,Sample Farmers Cooperative Bank,SFCB,cooperative_bank,III,DEP-FSD8,,1.6,micro,light,PGR-COOP,USR-JBAUTISTA,manual_upload,false,2027Q2

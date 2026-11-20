@@ -1,0 +1,23 @@
+user_id,display_name,role,department_id,persona_ref,supervisor_user_id,can_approve_overrides
+USR-LSANTOS,Lara Santos,account_officer,DEP-FSD5,Persona 01,USR-TVILLANUEVA,false
+USR-RGARCIA,Ramon Garcia,account_officer,DEP-FSD2,,USR-ALIM,false
+USR-JBAUTISTA,Joy Bautista,account_officer,DEP-FSD8,,USR-EFLORES,false
+USR-MDELACRUZ,Miguel Dela Cruz,examiner,DEP-FSD5,Persona 02,USR-IMENDOZA,false
+USR-NLOPEZ,Nina Lopez,examiner,DEP-FSD2,,USR-ALIM,false
+USR-KTAN,Karl Tan,examiner,DEP-FSD8,,USR-EFLORES,false
+USR-IMENDOZA,Isabel Mendoza,examiner_in_charge,DEP-FSD5,Persona 03,USR-TVILLANUEVA,false
+USR-TVILLANUEVA,Teresa Villanueva,division_chief,DEP-FSD5,Persona 04,USR-DIRECTOR5,true
+USR-ALIM,Andres Lim,division_chief,DEP-FSD2,,USR-DIRECTOR5,true
+USR-EFLORES,Elena Flores,division_chief,DEP-FSD8,,USR-DIRECTOR5,true
+USR-DIRECTOR5,Carmen Aquino,director,DEP-FSD5,Persona 05,USR-MSALVADOR,true
+USR-PREYES,Paolo Reyes,dsa_analyst,DEP-DSA,Persona 06,,false
+USR-GCRUZ,Grace Cruz,dsa_analyst,DEP-DSA,,USR-PREYES,false
+USR-RNAVARRO,Rosa Navarro,risk_specialist,DEP-FSSO,Persona 07,,false
+USR-BOCAMPO,Benjamin Ocampo,risk_specialist,DEP-FSSO,,,false
+USR-DSORIANO,Diana Soriano,risk_specialist,DEP-FSSO,,,false
+USR-FPASCUAL,Felipe Pascual,risk_specialist,DEP-FSSO,,,false
+USR-VRAMOS,Victor Ramos,enforcement_officer,DEP-FSSO,Persona 08,,false
+USR-MSALVADOR,Monica Salvador,senior_executive,DEP-FSSO,Persona 09,,false
+USR-KDIZON,Kevin Dizon,platform_champion,DEP-FSD5,,USR-TVILLANUEVA,false
+USR-NCASTRO,Nora Castro,config_admin,DEP-FSSO,,,false
+USR-SAFRTWG,SAFr TWG (approver account),senior_executive,DEP-FSSO,,,false

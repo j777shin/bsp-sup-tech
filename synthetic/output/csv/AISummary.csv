@@ -1,0 +1,7 @@
+summary_id,institution_id,period_start,period_end,generated_at,model_id,prompt_version,suggested_next_step,status,reviewed_by_user_id,reviewed_at,review_reason,edited_text
+AIS-0007-2026W50,INS-0007,2026-12-07,2026-12-13,2026-12-14T07:10,sandbox-llm (name TBC),w8-v0.3,Enhanced monitoring on credit; confirm with the account officer,draft_unreviewed,,,,
+AIS-0008-2026W50,INS-0008,2026-12-07,2026-12-13,2026-12-14T07:10,sandbox-llm (name TBC),w8-v0.3,Ask the bank to explain the movement before the next quarterly review,draft_unreviewed,,,,
+AIS-0009-2026W50,INS-0009,2026-12-07,2026-12-13,2026-12-14T07:10,sandbox-llm (name TBC),w8-v0.3,Log the news in the tickler and check branch-level deposit flows,approved,USR-LSANTOS,2026-12-14T08:48,,
+AIS-0015-2026W50,INS-0015,2026-12-07,2026-12-13,2026-12-14T07:10,sandbox-llm (name TBC),w8-v0.3,Ask the bank to explain the movement before the next quarterly review,edited_and_approved,USR-JBAUTISTA,2026-12-14T08:39,,Liquid assets to deposits fell for a third quarter and is now below the threshold. Request a funding plan from the bank this week.
+AIS-0005-2026W50,INS-0005,2026-12-07,2026-12-13,2026-12-14T07:10,sandbox-llm (name TBC),w8-v0.3,Ask the bank to explain the movement before the next quarterly review,rejected,USR-RGARCIA,2026-12-14T08:31,Summary overstates the issue; the bank already explained the movement,
+AIS-0005-2026W49,INS-0005,2026-11-30,2026-12-06,2026-12-07T07:10,sandbox-llm (name TBC),w8-v0.3,Discuss at the next prudential meeting,approved,USR-RGARCIA,2026-12-07T08:31,,

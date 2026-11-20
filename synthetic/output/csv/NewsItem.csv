@@ -1,0 +1,132 @@
+news_id,institution_id,published_at,channel,headline,risk_type,sentiment_score
+NEWS-00001,INS-0002,2026-04-13T06:43,radio,Sample Commercial Bank exposure to troubled developer questioned,credit,-0.69
+NEWS-00002,INS-0002,2026-04-14T18:29,social_media,Sample Commercial Bank hit by rising defaults among farm borrowers,credit,-0.63
+NEWS-00003,INS-0002,2026-04-14T20:03,online_news,Analysts flag asset quality pressure at Sample Commercial Bank,credit,-0.78
+NEWS-00004,INS-0012,2026-04-17T00:25,radio,Investigators look at transfers through Sample Valley Rural Bank,money_laundering,-0.58
+NEWS-00005,INS-0012,2026-04-18T11:29,social_media,Sample Valley Rural Bank accounts linked to online scam proceeds,money_laundering,-0.65
+NEWS-00006,INS-0012,2026-04-18T21:17,online_news,Sample Valley Rural Bank reviews onboarding after scam reports,money_laundering,-0.68
+NEWS-00007,INS-0010,2026-06-01T18:53,online_news,Sample Orient Savings Bank launches new mobile banking app,operational,0.64
+NEWS-00008,INS-0009,2026-06-07T03:55,radio,Sample Savings Bank posts higher trading income,market,0.2
+NEWS-00009,INS-0013,2026-06-07T05:58,social_media,Sample Coastal Rural Bank joins industry anti-scam campaign,money_laundering,-0.08
+NEWS-00010,INS-0006,2026-06-08T00:39,tv,Sample Orient Digital Bank launches new mobile banking app,operational,-0.14
+NEWS-00011,INS-0012,2026-06-08T06:05,tv,Sample Valley Rural Bank cuts fees on small transfers,conduct,-0.13
+NEWS-00012,INS-0008,2026-06-09T02:11,radio,Sample Thrift Bank joins industry anti-scam campaign,money_laundering,-0
+NEWS-00013,INS-0001,2026-06-10T03:10,online_news,Sample Orient Bank reports steady loan growth in the third quarter,credit,0.2
+NEWS-00014,INS-0020,2026-06-10T13:42,radio,Sample Farmers Cooperative Bank launches new mobile banking app,operational,0.29
+NEWS-00015,INS-0020,2026-06-12T08:54,tv,Sample Farmers Cooperative Bank rolls out financial literacy drive,conduct,0.28
+NEWS-00016,INS-0007,2026-06-13T07:45,online_news,Sample Rural Bank launches new mobile banking app,operational,0.51
+NEWS-00017,INS-0001,2026-06-13T15:10,social_media,Sample Orient Bank strengthens customer onboarding checks,money_laundering,0.21
+NEWS-00018,INS-0012,2026-06-16T07:09,tv,Sample Valley Rural Bank strengthens customer onboarding checks,money_laundering,0.01
+NEWS-00019,INS-0006,2026-06-16T19:28,tv,Sample Orient Digital Bank launches new mobile banking app,operational,0.54
+NEWS-00020,INS-0012,2026-06-23T21:02,social_media,Sample Valley Rural Bank issues peso bonds to fund expansion,market,0.73
+NEWS-00021,INS-0019,2026-07-04T03:43,radio,Sample Barrio Rural Bank expands lending to small farmers,credit,0.09
+NEWS-00022,INS-0012,2026-07-07T00:25,social_media,Sample Valley Rural Bank issues peso bonds to fund expansion,market,0.7
+NEWS-00023,INS-0007,2026-07-08T19:40,social_media,Sample Rural Bank launches housing loan promo,credit,0.52
+NEWS-00024,INS-0016,2026-07-13T03:52,radio,Sample Mountain Rural Bank posts higher trading income,market,-0.03
+NEWS-00025,INS-0011,2026-07-15T00:30,tv,Sample Pacific Thrift Bank completes core banking upgrade,operational,-0.06
+NEWS-00026,INS-0001,2026-07-16T12:00,online_news,Sample Orient Bank joins industry anti-scam campaign,money_laundering,0.72
+NEWS-00027,INS-0004,2026-07-17T19:51,online_news,Sample Highland Cooperative Bank rolls out financial literacy drive,conduct,0.71
+NEWS-00028,INS-0020,2026-07-17T20:03,tv,Sample Farmers Cooperative Bank wins customer service award,conduct,0.55
+NEWS-00029,INS-0004,2026-07-18T15:50,social_media,Sample Highland Cooperative Bank launches housing loan promo,credit,0.05
+NEWS-00030,INS-0014,2026-07-19T04:08,social_media,Sample Pacific Rural Bank launches new mobile banking app,operational,-0.12
+NEWS-00031,INS-0009,2026-07-20T08:42,social_media,Sample Savings Bank joins industry anti-scam campaign,money_laundering,-0.15
+NEWS-00032,INS-0009,2026-07-20T09:05,radio,Sample Savings Bank strengthens customer onboarding checks,money_laundering,-0.01
+NEWS-00033,INS-0001,2026-07-23T12:48,tv,Sample Orient Bank rolls out financial literacy drive,conduct,-0.1
+NEWS-00034,INS-0008,2026-07-23T19:33,online_news,Sample Thrift Bank joins industry anti-scam campaign,money_laundering,0.58
+NEWS-00035,INS-0011,2026-07-27T20:26,online_news,Sample Pacific Thrift Bank expands lending to small farmers,credit,0.52
+NEWS-00036,INS-0010,2026-07-28T22:35,radio,Sample Orient Savings Bank opens new branch in provincial capital,operational,0.49
+NEWS-00037,INS-0006,2026-08-04T13:26,online_news,Sample Orient Digital Bank issues peso bonds to fund expansion,market,0.52
+NEWS-00038,INS-0002,2026-08-13T10:52,online_news,Sample Commercial Bank launches housing loan promo,credit,0.57
+NEWS-00039,INS-0007,2026-08-13T19:29,tv,Sample Rural Bank rolls out financial literacy drive,conduct,0.01
+NEWS-00040,INS-0005,2026-08-14T00:16,online_news,Sample Harbor Digital Bank posts higher trading income,market,0.49
+NEWS-00041,INS-0001,2026-08-14T13:51,tv,Sample Orient Bank completes core banking upgrade,operational,0.79
+NEWS-00042,INS-0018,2026-08-15T11:55,radio,Sample Riverside Rural Bank expands lending to small farmers,credit,0.75
+NEWS-00043,INS-0010,2026-08-16T21:11,social_media,Sample Orient Savings Bank strengthens customer onboarding checks,money_laundering,0.64
+NEWS-00044,INS-0015,2026-08-21T10:39,online_news,Sample Cooperative Bank cuts fees on small transfers,conduct,0.46
+NEWS-00045,INS-0018,2026-08-24T00:20,social_media,Sample Riverside Rural Bank cuts fees on small transfers,conduct,0.6
+NEWS-00046,INS-0006,2026-08-24T02:08,social_media,Sample Orient Digital Bank accounts linked to online scam proceeds,money_laundering,-0.83
+NEWS-00047,INS-0006,2026-08-24T11:46,online_news,Sample Orient Digital Bank reviews onboarding after scam reports,money_laundering,-0.43
+NEWS-00048,INS-0006,2026-08-24T19:29,radio,Sample Orient Digital Bank freezes accounts tied to scam ring,money_laundering,-0.45
+NEWS-00049,INS-0016,2026-08-30T04:11,radio,Sample Mountain Rural Bank joins industry anti-scam campaign,money_laundering,0.4
+NEWS-00050,INS-0018,2026-08-30T13:32,social_media,Sample Riverside Rural Bank posts higher trading income,market,0.2
+NEWS-00051,INS-0013,2026-08-31T21:21,social_media,Sample Coastal Rural Bank rolls out financial literacy drive,conduct,0.22
+NEWS-00052,INS-0002,2026-09-03T13:48,online_news,Sample Commercial Bank issues peso bonds to fund expansion,market,0.66
+NEWS-00053,INS-0007,2026-09-04T02:19,social_media,Sample Rural Bank joins industry anti-scam campaign,money_laundering,0.02
+NEWS-00054,INS-0006,2026-09-04T05:42,online_news,Sample Orient Digital Bank launches new mobile banking app,operational,0.51
+NEWS-00055,INS-0018,2026-09-05T03:47,radio,Sample Riverside Rural Bank strengthens customer onboarding checks,money_laundering,0.47
+NEWS-00056,INS-0019,2026-09-07T08:41,online_news,Sample Barrio Rural Bank launches housing loan promo,credit,0.46
+NEWS-00057,INS-0015,2026-09-11T01:52,online_news,Sample Cooperative Bank strengthens customer onboarding checks,money_laundering,-0.1
+NEWS-00058,INS-0015,2026-09-11T23:24,radio,Sample Cooperative Bank opens new branch in provincial capital,operational,0.75
+NEWS-00059,INS-0016,2026-09-12T17:47,social_media,Sample Mountain Rural Bank strengthens customer onboarding checks,money_laundering,-0.07
+NEWS-00060,INS-0017,2026-09-12T22:20,tv,Sample Lakeside Rural Bank strengthens customer onboarding checks,money_laundering,0.36
+NEWS-00061,INS-0018,2026-09-13T13:52,social_media,Sample Riverside Rural Bank joins industry anti-scam campaign,money_laundering,0.54
+NEWS-00062,INS-0011,2026-09-13T19:31,social_media,Sample Pacific Thrift Bank launches housing loan promo,credit,0.24
+NEWS-00063,INS-0002,2026-09-14T04:50,tv,Sample Commercial Bank opens new branch in provincial capital,operational,-0.03
+NEWS-00064,INS-0018,2026-09-15T04:08,online_news,Sample Riverside Rural Bank issues peso bonds to fund expansion,market,0.52
+NEWS-00065,INS-0017,2026-09-15T12:25,online_news,Sample Lakeside Rural Bank strengthens customer onboarding checks,money_laundering,0.16
+NEWS-00066,INS-0012,2026-09-17T15:18,tv,Sample Valley Rural Bank strengthens customer onboarding checks,money_laundering,0.29
+NEWS-00067,INS-0007,2026-09-18T19:14,radio,Sample Rural Bank joins industry anti-scam campaign,money_laundering,0.61
+NEWS-00068,INS-0016,2026-09-23T21:25,radio,Sample Mountain Rural Bank hit by rising defaults among farm borrowers,credit,-0.45
+NEWS-00069,INS-0016,2026-09-25T02:14,social_media,Sample Mountain Rural Bank exposure to troubled developer questioned,credit,-0.56
+NEWS-00070,INS-0016,2026-09-25T17:24,online_news,Analysts flag asset quality pressure at Sample Mountain Rural Bank,credit,-0.46
+NEWS-00071,INS-0006,2026-09-25T19:07,radio,Sample Orient Digital Bank joins industry anti-scam campaign,money_laundering,0.24
+NEWS-00072,INS-0011,2026-09-25T21:58,online_news,Sample Pacific Thrift Bank wins customer service award,conduct,0.21
+NEWS-00073,INS-0008,2026-09-29T10:49,radio,Sample Thrift Bank joins industry anti-scam campaign,money_laundering,0.53
+NEWS-00074,INS-0019,2026-09-30T18:38,online_news,Sample Barrio Rural Bank posts higher trading income,market,-0.08
+NEWS-00075,INS-0003,2026-10-02T00:33,radio,Sample Harbor Bank joins industry anti-scam campaign,money_laundering,0.34
+NEWS-00076,INS-0003,2026-10-03T07:53,radio,Sample Harbor Bank wins customer service award,conduct,0.68
+NEWS-00077,INS-0006,2026-10-06T04:08,tv,Sample Orient Digital Bank wins customer service award,conduct,0.61
+NEWS-00078,INS-0007,2026-10-09T21:38,tv,Sample Rural Bank joins industry anti-scam campaign,money_laundering,0.36
+NEWS-00079,INS-0003,2026-10-12T09:50,online_news,Sample Harbor Bank strengthens customer onboarding checks,money_laundering,0.25
+NEWS-00080,INS-0009,2026-10-12T14:23,online_news,Sample Savings Bank cuts fees on small transfers,conduct,0.4
+NEWS-00081,INS-0015,2026-10-13T03:41,social_media,Sample Cooperative Bank issues peso bonds to fund expansion,market,0.58
+NEWS-00082,INS-0019,2026-10-15T02:32,tv,Sample Barrio Rural Bank posts higher trading income,market,0.57
+NEWS-00083,INS-0011,2026-10-15T22:58,online_news,Sample Pacific Thrift Bank joins industry anti-scam campaign,money_laundering,0.77
+NEWS-00084,INS-0015,2026-10-16T01:11,radio,Sample Cooperative Bank launches housing loan promo,credit,0.48
+NEWS-00085,INS-0009,2026-10-16T23:47,online_news,Sample Savings Bank issues peso bonds to fund expansion,market,0.57
+NEWS-00086,INS-0018,2026-10-20T11:15,radio,Sample Riverside Rural Bank completes core banking upgrade,operational,-0.06
+NEWS-00087,INS-0013,2026-10-20T14:26,radio,Sample Coastal Rural Bank expands lending to small farmers,credit,0.3
+NEWS-00088,INS-0004,2026-10-21T01:20,radio,Sample Highland Cooperative Bank opens new branch in provincial capital,operational,0.02
+NEWS-00089,INS-0014,2026-10-24T08:48,radio,Sample Pacific Rural Bank joins industry anti-scam campaign,money_laundering,0.24
+NEWS-00090,INS-0019,2026-10-26T13:13,online_news,Sample Barrio Rural Bank posts higher trading income,market,0.49
+NEWS-00091,INS-0020,2026-10-26T18:04,online_news,Sample Farmers Cooperative Bank launches new mobile banking app,operational,0.68
+NEWS-00092,INS-0017,2026-10-29T02:44,social_media,Sample Lakeside Rural Bank completes core banking upgrade,operational,0.11
+NEWS-00093,INS-0010,2026-10-30T15:24,social_media,Sample Orient Savings Bank cuts fees on small transfers,conduct,0.26
+NEWS-00094,INS-0004,2026-10-30T22:04,social_media,Sample Highland Cooperative Bank strengthens customer onboarding checks,money_laundering,0.79
+NEWS-00095,INS-0005,2026-10-31T10:26,tv,Sample Harbor Digital Bank issues peso bonds to fund expansion,market,0.79
+NEWS-00096,INS-0009,2026-11-01T00:11,tv,Sample Savings Bank launches new mobile banking app,operational,0.73
+NEWS-00097,INS-0016,2026-11-01T14:27,online_news,Sample Mountain Rural Bank strengthens customer onboarding checks,money_laundering,0.32
+NEWS-00098,INS-0011,2026-11-03T18:27,tv,Sample Pacific Thrift Bank posts higher trading income,market,0.76
+NEWS-00099,INS-0001,2026-11-08T16:36,social_media,Sample Orient Bank opens new branch in provincial capital,operational,-0.04
+NEWS-00100,INS-0005,2026-11-11T00:26,tv,Sample Harbor Digital Bank strengthens customer onboarding checks,money_laundering,0.21
+NEWS-00101,INS-0005,2026-11-11T21:23,online_news,Sample Harbor Digital Bank posts higher trading income,market,0.67
+NEWS-00102,INS-0005,2026-11-12T18:31,radio,Sample Harbor Digital Bank wins customer service award,conduct,0.71
+NEWS-00103,INS-0019,2026-11-14T23:16,tv,Sample Barrio Rural Bank completes core banking upgrade,operational,0.36
+NEWS-00104,INS-0007,2026-11-15T12:41,online_news,Sample Rural Bank rolls out financial literacy drive,conduct,0.52
+NEWS-00105,INS-0019,2026-11-16T13:31,social_media,Sample Barrio Rural Bank expands lending to small farmers,credit,0.13
+NEWS-00106,INS-0014,2026-11-17T23:45,social_media,Sample Pacific Rural Bank completes core banking upgrade,operational,-0.09
+NEWS-00107,INS-0008,2026-11-18T21:01,online_news,Sample Thrift Bank opens new branch in provincial capital,operational,0.09
+NEWS-00108,INS-0003,2026-11-19T18:38,social_media,Sample Harbor Bank joins industry anti-scam campaign,money_laundering,-0.13
+NEWS-00109,INS-0017,2026-11-19T21:23,online_news,Sample Lakeside Rural Bank cuts fees on small transfers,conduct,0.17
+NEWS-00110,INS-0002,2026-11-20T00:02,tv,Sample Commercial Bank strengthens customer onboarding checks,money_laundering,0.44
+NEWS-00111,INS-0013,2026-11-20T20:04,social_media,Sample Coastal Rural Bank rolls out financial literacy drive,conduct,-0.01
+NEWS-00112,INS-0011,2026-11-22T00:51,social_media,Sample Pacific Thrift Bank strengthens customer onboarding checks,money_laundering,0.61
+NEWS-00113,INS-0010,2026-11-22T18:20,radio,Sample Orient Savings Bank opens new branch in provincial capital,operational,0.46
+NEWS-00114,INS-0008,2026-11-23T04:53,radio,Sample Thrift Bank rolls out financial literacy drive,conduct,0.47
+NEWS-00115,INS-0008,2026-11-25T14:31,online_news,Sample Thrift Bank cuts fees on small transfers,conduct,0.64
+NEWS-00116,INS-0014,2026-12-03T07:31,social_media,Sample Pacific Rural Bank posts higher trading income,market,-0.05
+NEWS-00117,INS-0002,2026-12-05T16:04,tv,Sample Commercial Bank wins customer service award,conduct,-0.1
+NEWS-00118,INS-0009,2026-12-06T19:22,social_media,Sample Savings Bank rolls out financial literacy drive,conduct,0.02
+NEWS-00119,INS-0015,2026-12-07T17:52,online_news,Sample Cooperative Bank launches housing loan promo,credit,0.23
+NEWS-00120,INS-0014,2026-12-09T02:10,social_media,Sample Pacific Rural Bank wins customer service award,conduct,-0
+NEWS-00121,INS-0013,2026-12-09T14:51,radio,Sample Coastal Rural Bank completes core banking upgrade,operational,0.47
+NEWS-00122,INS-0007,2026-12-10T08:30,online_news,Sample Rural Bank to close branches in two provinces,operational,-0.59
+NEWS-00123,INS-0007,2026-12-10T10:15,social_media,Customers worry as Sample Rural Bank shuts rural branches,operational,-0.74
+NEWS-00124,INS-0007,2026-12-10T13:40,tv,Sample Rural Bank branch closures spark local complaints,operational,-0.74
+NEWS-00125,INS-0009,2026-12-10T18:20,social_media,Sample Savings Bank customers report delayed ATM withdrawals,operational,-0.63
+NEWS-00126,INS-0007,2026-12-10T19:05,radio,Local officials raise concerns over Sample Rural Bank branch exits,operational,-0.57
+NEWS-00127,INS-0010,2026-12-10T19:18,social_media,Sample Orient Savings Bank launches new mobile banking app,operational,0.78
+NEWS-00128,INS-0009,2026-12-10T21:45,social_media,Posts claim Sample Savings Bank is limiting withdrawals,operational,-0.7
+NEWS-00129,INS-0009,2026-12-11T09:10,online_news,Sample Savings Bank says systems upgrade behind ATM delays,operational,-0.54
+NEWS-00130,INS-0009,2026-12-11T14:30,tv,Long queues seen at Sample Savings Bank branches,operational,-0.79
+NEWS-00131,INS-0002,2026-12-13T14:19,social_media,Sample Commercial Bank completes core banking upgrade,operational,0.09

@@ -1,0 +1,354 @@
+validation_id,submission_id,rule_code,severity,field_ref,message,resolved_at
+VAL-000001,SUB-0001-2023Q4-FRP,IS-NII-02,warning,"Schedule 4, line 3",Net interest income differs from interest income less interest expense,
+VAL-000002,SUB-0001-2023Q4-FRP,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000003,SUB-0001-2024Q3-FRP,GEN-XSD-02,error,File,File fails schema validation,2024-10-22T22:08
+VAL-000004,SUB-0001-2024M05-MPR,BS-TOTAL-01,error,"Schedule 2, line 14",Total loans differ from sum of segments by 2.4%,2024-06-10T06:23
+VAL-000005,SUB-0001-2025M01-MPR,IS-NII-02,warning,"Schedule 4, line 3",Net interest income differs from interest income less interest expense,
+VAL-000006,SUB-0001-2025M01-MPR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000007,SUB-0001-2025M09-MPR,IS-NII-02,warning,"Schedule 4, line 3",Net interest income differs from interest income less interest expense,
+VAL-000008,SUB-0001-2025M09-MPR,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000009,SUB-0001-2026M03-MPR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000010,SUB-0001-2026M03-MPR,IS-NII-02,warning,"Schedule 4, line 3",Net interest income differs from interest income less interest expense,
+VAL-000011,SUB-0001-2026M07-MPR,IS-NII-02,warning,"Schedule 4, line 3",Net interest income differs from interest income less interest expense,
+VAL-000012,SUB-0001-2026W01-WDR,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000013,SUB-0001-2026W01-WDR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000014,SUB-0001-2026W06-WDR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000015,SUB-0001-2026W06-WDR,IS-NII-02,warning,"Schedule 4, line 3",Net interest income differs from interest income less interest expense,
+VAL-000016,SUB-0001-2026W08-WDR,GEN-DATE-01,error,Header,Reference date does not match the reporting period,2026-02-21T00:21
+VAL-000017,SUB-0001-2026W16-WDR,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000018,SUB-0001-2026W16-WDR,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000019,SUB-0001-2026W17-WDR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000020,SUB-0001-2026W18-WDR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000021,SUB-0001-2026W31-WDR,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000022,SUB-0001-2026W31-WDR,IS-NII-02,warning,"Schedule 4, line 3",Net interest income differs from interest income less interest expense,
+VAL-000023,SUB-0001-2026W33-WDR,GEN-XSD-02,error,File,File fails schema validation,2026-08-15T04:38
+VAL-000024,SUB-0001-2026W33-WDR,GEN-XSD-02,error,File,File fails schema validation,2026-08-15T04:38
+VAL-000025,SUB-0001-2026W33-WDR,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000026,SUB-0001-2026W39-WDR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000027,SUB-0002-2024Q1-FRP,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000028,SUB-0002-2024Q3-FRP,GEN-DATE-01,error,Header,Reference date does not match the reporting period,2024-10-26T14:50
+VAL-000029,SUB-0002-2026Q3-FRP,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000030,SUB-0002-2023M12-MPR,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000031,SUB-0002-2024M09-MPR,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000032,SUB-0002-2024M09-MPR,IS-NII-02,warning,"Schedule 4, line 3",Net interest income differs from interest income less interest expense,
+VAL-000033,SUB-0002-2024M10-MPR,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000034,SUB-0002-2024M11-MPR,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000035,SUB-0002-2025M03-MPR,BS-TOTAL-01,error,"Schedule 2, line 14",Total loans differ from sum of segments by 3.0%,2025-04-04T19:37
+VAL-000036,SUB-0002-2025M03-MPR,BS-TOTAL-01,error,"Schedule 2, line 14",Total loans differ from sum of segments by 0.8%,2025-04-04T19:37
+VAL-000037,SUB-0002-2025M08-MPR,BS-TOTAL-01,error,"Schedule 2, line 14",Total loans differ from sum of segments by 0.9%,2025-09-08T15:57
+VAL-000038,SUB-0002-2026M03-MPR,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000039,SUB-0002-2026M03-MPR,IS-NII-02,warning,"Schedule 4, line 3",Net interest income differs from interest income less interest expense,
+VAL-000040,SUB-0002-2025W52-WDR,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000041,SUB-0002-2025W52-WDR,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000042,SUB-0002-2026W08-WDR,GEN-DATE-01,error,Header,Reference date does not match the reporting period,2026-02-20T19:25
+VAL-000043,SUB-0002-2026W08-WDR,BS-TOTAL-01,error,"Schedule 2, line 14",Total loans differ from sum of segments by 1.6%,2026-02-20T19:25
+VAL-000044,SUB-0002-2026W09-WDR,IS-NII-02,warning,"Schedule 4, line 3",Net interest income differs from interest income less interest expense,
+VAL-000045,SUB-0002-2026W09-WDR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000046,SUB-0002-2026W10-WDR,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000047,SUB-0002-2026W15-WDR,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000048,SUB-0002-2026W15-WDR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000049,SUB-0002-2026W17-WDR,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000050,SUB-0002-2026W21-WDR,GEN-DATE-01,error,Header,Reference date does not match the reporting period,2026-05-23T07:14
+VAL-000051,SUB-0002-2026W21-WDR,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000052,SUB-0002-2026W21-WDR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000053,SUB-0002-2026W22-WDR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000054,SUB-0002-2026W22-WDR,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000055,SUB-0002-2026W23-WDR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000056,SUB-0002-2026W32-WDR,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000057,SUB-0002-2026W33-WDR,IS-NII-02,warning,"Schedule 4, line 3",Net interest income differs from interest income less interest expense,
+VAL-000058,SUB-0002-2026W34-WDR,BS-TOTAL-01,error,"Schedule 2, line 14",Total loans differ from sum of segments by 1.9%,2026-08-22T06:41
+VAL-000059,SUB-0002-2026W38-WDR,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000060,SUB-0002-2026W41-WDR,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000061,SUB-0003-2023Q4-FRP,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000062,SUB-0003-2025Q2-FRP,GEN-XSD-02,error,File,File fails schema validation,2025-07-20T01:03
+VAL-000063,SUB-0003-2025Q2-FRP,GEN-XSD-02,error,File,File fails schema validation,2025-07-20T01:03
+VAL-000064,SUB-0003-2025Q4-FRP,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000065,SUB-0003-2025Q4-FRP,IS-NII-02,warning,"Schedule 4, line 3",Net interest income differs from interest income less interest expense,
+VAL-000066,SUB-0003-2024M01-MPR,GEN-XSD-02,error,File,File fails schema validation,2024-02-13T18:39
+VAL-000067,SUB-0003-2024M06-MPR,BS-TOTAL-01,error,"Schedule 2, line 14",Total loans differ from sum of segments by 2.6%,2024-07-15T05:00
+VAL-000068,SUB-0003-2025M05-MPR,GEN-XSD-02,error,File,File fails schema validation,2025-06-14T14:06
+VAL-000069,SUB-0003-2025M05-MPR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000070,SUB-0003-2025M05-MPR,IS-NII-02,warning,"Schedule 4, line 3",Net interest income differs from interest income less interest expense,
+VAL-000071,SUB-0003-2025M09-MPR,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000072,SUB-0003-2025M09-MPR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000073,SUB-0003-2025W51-WDR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000074,SUB-0003-2026W24-WDR,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000075,SUB-0003-2026W26-WDR,GEN-DATE-01,error,Header,Reference date does not match the reporting period,2026-06-26T23:17
+VAL-000076,SUB-0003-2026W27-WDR,IS-NII-02,warning,"Schedule 4, line 3",Net interest income differs from interest income less interest expense,
+VAL-000077,SUB-0003-2026W27-WDR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000078,SUB-0003-2026W29-WDR,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000079,SUB-0003-2026W33-WDR,IS-NII-02,warning,"Schedule 4, line 3",Net interest income differs from interest income less interest expense,
+VAL-000080,SUB-0003-2026W33-WDR,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000081,SUB-0003-2026W41-WDR,GEN-XSD-02,error,File,File fails schema validation,2026-10-10T07:31
+VAL-000082,SUB-0003-2026W46-WDR,GEN-XSD-02,error,File,File fails schema validation,2026-11-13T21:31
+VAL-000083,SUB-0003-2026W49-WDR,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000084,SUB-0004-2023Q4-FRP,GEN-XSD-02,error,File,File fails schema validation,2024-01-27T08:50
+VAL-000085,SUB-0004-2023Q4-FRP,GEN-XSD-02,error,File,File fails schema validation,2024-01-27T08:50
+VAL-000086,SUB-0004-2025Q1-FRP,IS-NII-02,warning,"Schedule 4, line 3",Net interest income differs from interest income less interest expense,
+VAL-000087,SUB-0004-2025Q1-FRP,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000088,SUB-0004-2025Q2-FRP,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000089,SUB-0004-2025Q4-FRP,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000090,SUB-0004-2024M01-MPR,GEN-DATE-01,error,Header,Reference date does not match the reporting period,2024-02-10T12:17
+VAL-000091,SUB-0004-2024M01-MPR,GEN-XSD-02,error,File,File fails schema validation,2024-02-10T12:17
+VAL-000092,SUB-0004-2024M04-MPR,IS-NII-02,warning,"Schedule 4, line 3",Net interest income differs from interest income less interest expense,
+VAL-000093,SUB-0004-2024M07-MPR,GEN-XSD-02,error,File,File fails schema validation,2024-08-08T23:13
+VAL-000094,SUB-0004-2024M09-MPR,GEN-XSD-02,error,File,File fails schema validation,2024-10-06T06:14
+VAL-000095,SUB-0004-2024M12-MPR,GEN-XSD-02,error,File,File fails schema validation,2025-01-05T12:45
+VAL-000096,SUB-0004-2025M01-MPR,GEN-XSD-02,error,File,File fails schema validation,2025-02-05T15:08
+VAL-000097,SUB-0004-2025M01-MPR,BS-TOTAL-01,error,"Schedule 2, line 14",Total loans differ from sum of segments by 1.3%,2025-02-05T15:08
+VAL-000098,SUB-0004-2025M05-MPR,GEN-XSD-02,error,File,File fails schema validation,2025-06-09T23:43
+VAL-000099,SUB-0004-2025M08-MPR,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000100,SUB-0004-2025M08-MPR,IS-NII-02,warning,"Schedule 4, line 3",Net interest income differs from interest income less interest expense,
+VAL-000101,SUB-0005-2024Q2-FRP,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000102,SUB-0005-2025Q1-FRP,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000103,SUB-0005-2025Q2-FRP,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000104,SUB-0005-2025Q3-FRP,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000105,SUB-0005-2025Q3-FRP,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000106,SUB-0005-2025Q4-FRP,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000107,SUB-0005-2025Q4-FRP,IS-NII-02,warning,"Schedule 4, line 3",Net interest income differs from interest income less interest expense,
+VAL-000108,SUB-0005-2023M11-MPR,GEN-DATE-01,error,Header,Reference date does not match the reporting period,2023-12-21T09:00
+VAL-000109,SUB-0005-2024M11-MPR,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000110,SUB-0005-2025M08-MPR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000111,SUB-0005-2025M10-MPR,IS-NII-02,warning,"Schedule 4, line 3",Net interest income differs from interest income less interest expense,
+VAL-000112,SUB-0005-2026M05-MPR,GEN-DATE-01,error,Header,Reference date does not match the reporting period,2026-06-04T23:38
+VAL-000113,SUB-0005-2026M09-MPR,GEN-XSD-02,error,File,File fails schema validation,2026-10-07T18:22
+VAL-000114,SUB-0006-2024Q2-FRP,GEN-XSD-02,error,File,File fails schema validation,2024-07-27T13:08
+VAL-000115,SUB-0006-2025Q1-FRP,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000116,SUB-0006-2025Q3-FRP,BS-TOTAL-01,error,"Schedule 2, line 14",Total loans differ from sum of segments by 1.8%,2025-10-29T09:02
+VAL-000117,SUB-0006-2025Q3-FRP,BS-TOTAL-01,error,"Schedule 2, line 14",Total loans differ from sum of segments by 1.6%,2025-10-29T09:02
+VAL-000118,SUB-0006-2023M10-MPR,GEN-XSD-02,error,File,File fails schema validation,2023-11-05T23:11
+VAL-000119,SUB-0006-2023M12-MPR,IS-NII-02,warning,"Schedule 4, line 3",Net interest income differs from interest income less interest expense,
+VAL-000120,SUB-0006-2023M12-MPR,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000121,SUB-0006-2024M02-MPR,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000122,SUB-0006-2024M11-MPR,IS-NII-02,warning,"Schedule 4, line 3",Net interest income differs from interest income less interest expense,
+VAL-000123,SUB-0006-2025M02-MPR,GEN-DATE-01,error,Header,Reference date does not match the reporting period,2025-03-11T23:04
+VAL-000124,SUB-0006-2025M02-MPR,GEN-DATE-01,error,Header,Reference date does not match the reporting period,2025-03-11T23:04
+VAL-000125,SUB-0006-2025M03-MPR,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000126,SUB-0006-2025M03-MPR,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000127,SUB-0007-2026Q1-FRP,GEN-XSD-02,error,File,File fails schema validation,2026-04-19T23:25
+VAL-000128,SUB-0007-2026Q3-FRP,BS-TOTAL-01,error,"Schedule 2, line 14",Total loans differ from sum of segments by 0.4%,2026-12-09T15:40
+VAL-000129,SUB-0007-2026Q3-FRP,BS-OTHA-03,warning,"Schedule 1, line 22 (Other assets)",Other assets up 214% quarter on quarter; explanation requested,
+VAL-000130,SUB-0007-2023M12-MPR,GEN-DATE-01,error,Header,Reference date does not match the reporting period,2024-01-09T20:08
+VAL-000131,SUB-0007-2024M03-MPR,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000132,SUB-0007-2024M05-MPR,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000133,SUB-0007-2024M06-MPR,IS-NII-02,warning,"Schedule 4, line 3",Net interest income differs from interest income less interest expense,
+VAL-000134,SUB-0007-2024M08-MPR,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000135,SUB-0007-2024M10-MPR,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000136,SUB-0007-2025M03-MPR,GEN-XSD-02,error,File,File fails schema validation,2025-04-15T04:28
+VAL-000137,SUB-0007-2025M07-MPR,GEN-DATE-01,error,Header,Reference date does not match the reporting period,2025-08-06T18:22
+VAL-000138,SUB-0007-2026M04-MPR,BS-TOTAL-01,error,"Schedule 2, line 14",Total loans differ from sum of segments by 0.6%,2026-05-13T19:16
+VAL-000139,SUB-0007-2026M05-MPR,GEN-XSD-02,error,File,File fails schema validation,2026-06-07T04:50
+VAL-000140,SUB-0008-2024Q4-FRP,IS-NII-02,warning,"Schedule 4, line 3",Net interest income differs from interest income less interest expense,
+VAL-000141,SUB-0008-2024Q4-FRP,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000142,SUB-0008-2025Q1-FRP,GEN-XSD-02,error,File,File fails schema validation,2025-04-20T00:11
+VAL-000143,SUB-0008-2024M03-MPR,BS-TOTAL-01,error,"Schedule 2, line 14",Total loans differ from sum of segments by 1.2%,2024-04-07T09:52
+VAL-000144,SUB-0008-2024M03-MPR,GEN-XSD-02,error,File,File fails schema validation,2024-04-07T09:52
+VAL-000145,SUB-0008-2024M05-MPR,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000146,SUB-0008-2024M09-MPR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000147,SUB-0008-2024M12-MPR,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000148,SUB-0008-2024M12-MPR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000149,SUB-0008-2025M05-MPR,GEN-XSD-02,error,File,File fails schema validation,2025-06-09T15:27
+VAL-000150,SUB-0008-2025M06-MPR,IS-NII-02,warning,"Schedule 4, line 3",Net interest income differs from interest income less interest expense,
+VAL-000151,SUB-0008-2025M07-MPR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000152,SUB-0008-2026M01-MPR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000153,SUB-0008-2026M09-MPR,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000154,SUB-0009-2024Q3-FRP,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000155,SUB-0009-2025Q1-FRP,BS-TOTAL-01,error,"Schedule 2, line 14",Total loans differ from sum of segments by 2.7%,2025-04-25T02:45
+VAL-000156,SUB-0009-2026Q1-FRP,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000157,SUB-0009-2023M10-MPR,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000158,SUB-0009-2024M03-MPR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000159,SUB-0009-2024M07-MPR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000160,SUB-0009-2024M07-MPR,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000161,SUB-0009-2024M09-MPR,GEN-XSD-02,error,File,File fails schema validation,2024-10-04T04:06
+VAL-000162,SUB-0009-2024M09-MPR,BS-TOTAL-01,error,"Schedule 2, line 14",Total loans differ from sum of segments by 2.2%,2024-10-04T04:06
+VAL-000163,SUB-0009-2025M08-MPR,BS-TOTAL-01,error,"Schedule 2, line 14",Total loans differ from sum of segments by 0.6%,2025-09-05T07:40
+VAL-000164,SUB-0009-2025M10-MPR,GEN-DATE-01,error,Header,Reference date does not match the reporting period,2025-11-16T15:00
+VAL-000165,SUB-0009-2026M09-MPR,BS-TOTAL-01,error,"Schedule 2, line 14",Total loans differ from sum of segments by 3.0%,2026-10-05T02:01
+VAL-000166,SUB-0010-2024Q4-FRP,BS-TOTAL-01,error,"Schedule 2, line 14",Total loans differ from sum of segments by 2.1%,2025-01-24T01:32
+VAL-000167,SUB-0010-2024Q4-FRP,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000168,SUB-0010-2025Q3-FRP,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000169,SUB-0010-2025Q3-FRP,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000170,SUB-0010-2026Q3-FRP,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000171,SUB-0010-2026Q3-FRP,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000172,SUB-0010-2023M10-MPR,GEN-XSD-02,error,File,File fails schema validation,2023-11-07T22:57
+VAL-000173,SUB-0010-2023M11-MPR,GEN-XSD-02,error,File,File fails schema validation,2023-12-06T16:56
+VAL-000174,SUB-0010-2023M11-MPR,BS-TOTAL-01,error,"Schedule 2, line 14",Total loans differ from sum of segments by 1.4%,2023-12-06T16:56
+VAL-000175,SUB-0010-2023M12-MPR,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000176,SUB-0010-2024M04-MPR,BS-TOTAL-01,error,"Schedule 2, line 14",Total loans differ from sum of segments by 0.8%,2024-05-08T07:34
+VAL-000177,SUB-0010-2024M09-MPR,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000178,SUB-0010-2024M11-MPR,BS-TOTAL-01,error,"Schedule 2, line 14",Total loans differ from sum of segments by 2.2%,2024-12-12T13:10
+VAL-000179,SUB-0010-2024M11-MPR,BS-TOTAL-01,error,"Schedule 2, line 14",Total loans differ from sum of segments by 1.0%,2024-12-12T13:10
+VAL-000180,SUB-0010-2025M03-MPR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000181,SUB-0010-2025M06-MPR,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000182,SUB-0010-2025M06-MPR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000183,SUB-0010-2025M08-MPR,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000184,SUB-0010-2026M01-MPR,GEN-XSD-02,error,File,File fails schema validation,2026-02-05T00:55
+VAL-000185,SUB-0010-2026M04-MPR,IS-NII-02,warning,"Schedule 4, line 3",Net interest income differs from interest income less interest expense,
+VAL-000186,SUB-0010-2026M04-MPR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000187,SUB-0010-2026M05-MPR,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000188,SUB-0010-2026M05-MPR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000189,SUB-0011-2026Q3-FRP,GEN-XSD-02,error,File,File fails schema validation,2026-10-27T10:10
+VAL-000190,SUB-0011-2023M12-MPR,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000191,SUB-0011-2023M12-MPR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000192,SUB-0011-2024M02-MPR,IS-NII-02,warning,"Schedule 4, line 3",Net interest income differs from interest income less interest expense,
+VAL-000193,SUB-0011-2024M02-MPR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000194,SUB-0011-2025M02-MPR,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000195,SUB-0011-2025M04-MPR,GEN-XSD-02,error,File,File fails schema validation,2025-05-08T19:27
+VAL-000196,SUB-0011-2025M10-MPR,GEN-DATE-01,error,Header,Reference date does not match the reporting period,2025-11-04T05:50
+VAL-000197,SUB-0011-2026M01-MPR,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000198,SUB-0011-2026M03-MPR,BS-TOTAL-01,error,"Schedule 2, line 14",Total loans differ from sum of segments by 0.4%,2026-04-19T14:00
+VAL-000199,SUB-0011-2026M03-MPR,BS-TOTAL-01,error,"Schedule 2, line 14",Total loans differ from sum of segments by 3.0%,2026-04-19T14:00
+VAL-000200,SUB-0011-2026M06-MPR,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000201,SUB-0011-2026M06-MPR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000202,SUB-0011-2026M07-MPR,BS-TOTAL-01,error,"Schedule 2, line 14",Total loans differ from sum of segments by 2.7%,2026-08-06T14:34
+VAL-000203,SUB-0011-2026M07-MPR,GEN-XSD-02,error,File,File fails schema validation,2026-08-06T14:34
+VAL-000204,SUB-0011-2026M07-MPR,IS-NII-02,warning,"Schedule 4, line 3",Net interest income differs from interest income less interest expense,
+VAL-000205,SUB-0011-2026M09-MPR,GEN-DATE-01,error,Header,Reference date does not match the reporting period,2026-10-07T20:23
+VAL-000206,SUB-0012-2024Q2-FRP,GEN-XSD-02,error,File,File fails schema validation,2024-07-20T18:38
+VAL-000207,SUB-0012-2024Q2-FRP,GEN-DATE-01,error,Header,Reference date does not match the reporting period,2024-07-20T18:38
+VAL-000208,SUB-0012-2024Q4-FRP,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000209,SUB-0012-2026Q1-FRP,GEN-DATE-01,error,Header,Reference date does not match the reporting period,2026-04-29T15:32
+VAL-000210,SUB-0012-2026Q1-FRP,BS-TOTAL-01,error,"Schedule 2, line 14",Total loans differ from sum of segments by 1.9%,2026-04-29T15:32
+VAL-000211,SUB-0012-2023M10-MPR,GEN-XSD-02,error,File,File fails schema validation,2023-11-08T04:32
+VAL-000212,SUB-0012-2024M02-MPR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000213,SUB-0012-2024M08-MPR,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000214,SUB-0012-2024M09-MPR,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000215,SUB-0012-2025M09-MPR,IS-NII-02,warning,"Schedule 4, line 3",Net interest income differs from interest income less interest expense,
+VAL-000216,SUB-0012-2025M10-MPR,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000217,SUB-0012-2025M12-MPR,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000218,SUB-0012-2026M03-MPR,GEN-DATE-01,error,Header,Reference date does not match the reporting period,2026-04-04T19:52
+VAL-000219,SUB-0012-2026M10-MPR,BS-TOTAL-01,error,"Schedule 2, line 14",Total loans differ from sum of segments by 1.5%,2026-11-11T07:03
+VAL-000220,SUB-0012-2026M10-MPR,BS-TOTAL-01,error,"Schedule 2, line 14",Total loans differ from sum of segments by 1.5%,2026-11-11T07:03
+VAL-000221,SUB-0013-2024Q2-FRP,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000222,SUB-0013-2024Q4-FRP,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000223,SUB-0013-2024Q4-FRP,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000224,SUB-0013-2025Q3-FRP,BS-TOTAL-01,error,"Schedule 2, line 14",Total loans differ from sum of segments by 0.3%,2025-10-30T05:37
+VAL-000225,SUB-0013-2025Q4-FRP,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000226,SUB-0013-2026Q2-FRP,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000227,SUB-0013-2026Q3-FRP,BS-TOTAL-01,error,"Schedule 2, line 14",Total loans differ from sum of segments by 2.9%,2026-10-25T08:44
+VAL-000228,SUB-0013-2026Q3-FRP,BS-TOTAL-01,error,"Schedule 2, line 14",Total loans differ from sum of segments by 0.3%,2026-10-25T08:44
+VAL-000229,SUB-0013-2023M12-MPR,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000230,SUB-0013-2024M02-MPR,IS-NII-02,warning,"Schedule 4, line 3",Net interest income differs from interest income less interest expense,
+VAL-000231,SUB-0013-2024M02-MPR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000232,SUB-0013-2024M05-MPR,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000233,SUB-0013-2024M07-MPR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000234,SUB-0013-2024M12-MPR,BS-TOTAL-01,error,"Schedule 2, line 14",Total loans differ from sum of segments by 2.7%,2025-01-06T19:09
+VAL-000235,SUB-0013-2025M06-MPR,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000236,SUB-0013-2025M06-MPR,IS-NII-02,warning,"Schedule 4, line 3",Net interest income differs from interest income less interest expense,
+VAL-000237,SUB-0013-2026M04-MPR,BS-TOTAL-01,error,"Schedule 2, line 14",Total loans differ from sum of segments by 1.8%,2026-05-12T13:53
+VAL-000238,SUB-0013-2026M07-MPR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000239,SUB-0013-2026M08-MPR,GEN-XSD-02,error,File,File fails schema validation,2026-09-08T15:44
+VAL-000240,SUB-0013-2026M09-MPR,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000241,SUB-0013-2026M11-MPR,GEN-XSD-02,error,File,File fails schema validation,
+VAL-000242,SUB-0013-2026M11-MPR,GEN-DATE-01,error,Header,Reference date does not match the reporting period,
+VAL-000243,SUB-0014-2024Q1-FRP,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000244,SUB-0014-2024Q1-FRP,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000245,SUB-0014-2025Q1-FRP,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000246,SUB-0014-2025Q2-FRP,GEN-DATE-01,error,Header,Reference date does not match the reporting period,2025-07-28T07:29
+VAL-000247,SUB-0014-2025Q3-FRP,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000248,SUB-0014-2025Q4-FRP,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000249,SUB-0014-2026Q3-FRP,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000250,SUB-0014-2024M06-MPR,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000251,SUB-0014-2024M07-MPR,IS-NII-02,warning,"Schedule 4, line 3",Net interest income differs from interest income less interest expense,
+VAL-000252,SUB-0014-2024M08-MPR,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000253,SUB-0014-2024M08-MPR,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000254,SUB-0014-2024M10-MPR,GEN-DATE-01,error,Header,Reference date does not match the reporting period,2024-11-06T13:52
+VAL-000255,SUB-0014-2025M03-MPR,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000256,SUB-0014-2025M10-MPR,BS-TOTAL-01,error,"Schedule 2, line 14",Total loans differ from sum of segments by 2.9%,2025-11-08T03:50
+VAL-000257,SUB-0014-2025M10-MPR,IS-NII-02,warning,"Schedule 4, line 3",Net interest income differs from interest income less interest expense,
+VAL-000258,SUB-0014-2025M10-MPR,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000259,SUB-0014-2026M01-MPR,GEN-XSD-02,error,File,File fails schema validation,2026-02-11T23:17
+VAL-000260,SUB-0014-2026M02-MPR,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000261,SUB-0014-2026M02-MPR,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000262,SUB-0014-2026M05-MPR,GEN-XSD-02,error,File,File fails schema validation,2026-06-12T10:28
+VAL-000263,SUB-0014-2026M05-MPR,GEN-XSD-02,error,File,File fails schema validation,2026-06-12T10:28
+VAL-000264,SUB-0014-2026M06-MPR,GEN-DATE-01,error,Header,Reference date does not match the reporting period,2026-07-11T16:40
+VAL-000265,SUB-0014-2026M06-MPR,GEN-DATE-01,error,Header,Reference date does not match the reporting period,2026-07-11T16:40
+VAL-000266,SUB-0014-2026M06-MPR,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000267,SUB-0015-2024Q3-FRP,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000268,SUB-0015-2024Q3-FRP,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000269,SUB-0015-2024Q4-FRP,GEN-XSD-02,error,File,File fails schema validation,2025-01-21T22:25
+VAL-000270,SUB-0015-2024Q4-FRP,GEN-DATE-01,error,Header,Reference date does not match the reporting period,2025-01-21T22:25
+VAL-000271,SUB-0015-2025Q4-FRP,IS-NII-02,warning,"Schedule 4, line 3",Net interest income differs from interest income less interest expense,
+VAL-000272,SUB-0015-2026Q3-FRP,GEN-DATE-01,error,Header,Reference date does not match the reporting period,2026-10-22T07:40
+VAL-000273,SUB-0015-2026Q3-FRP,GEN-XSD-02,error,File,File fails schema validation,2026-10-22T07:40
+VAL-000274,SUB-0015-2024M02-MPR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000275,SUB-0015-2024M03-MPR,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000276,SUB-0015-2024M03-MPR,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000277,SUB-0015-2025M10-MPR,BS-TOTAL-01,error,"Schedule 2, line 14",Total loans differ from sum of segments by 1.1%,2025-11-13T18:15
+VAL-000278,SUB-0015-2025M10-MPR,GEN-XSD-02,error,File,File fails schema validation,2025-11-13T18:15
+VAL-000279,SUB-0015-2025M12-MPR,GEN-DATE-01,error,Header,Reference date does not match the reporting period,2026-01-14T01:34
+VAL-000280,SUB-0015-2025M12-MPR,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000281,SUB-0015-2026M11-MPR,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000282,SUB-0015-2026M11-MPR,IS-NII-02,warning,"Schedule 4, line 3",Net interest income differs from interest income less interest expense,
+VAL-000283,SUB-0016-2024Q1-FRP,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000284,SUB-0016-2024Q1-FRP,IS-NII-02,warning,"Schedule 4, line 3",Net interest income differs from interest income less interest expense,
+VAL-000285,SUB-0016-2024Q2-FRP,GEN-XSD-02,error,File,File fails schema validation,2024-07-22T00:24
+VAL-000286,SUB-0016-2025Q1-FRP,GEN-XSD-02,error,File,File fails schema validation,2025-05-03T09:00
+VAL-000287,SUB-0016-2025Q1-FRP,GEN-XSD-02,error,File,File fails schema validation,2025-05-03T09:00
+VAL-000288,SUB-0016-2024M01-MPR,BS-TOTAL-01,error,"Schedule 2, line 14",Total loans differ from sum of segments by 0.6%,2024-02-18T16:00
+VAL-000289,SUB-0016-2024M01-MPR,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000290,SUB-0016-2024M05-MPR,GEN-DATE-01,error,Header,Reference date does not match the reporting period,2024-06-09T19:54
+VAL-000291,SUB-0016-2026M02-MPR,GEN-DATE-01,error,Header,Reference date does not match the reporting period,2026-03-10T05:58
+VAL-000292,SUB-0016-2026M03-MPR,BS-TOTAL-01,error,"Schedule 2, line 14",Total loans differ from sum of segments by 1.1%,2026-04-15T02:57
+VAL-000293,SUB-0016-2026M03-MPR,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000294,SUB-0016-2026M03-MPR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000295,SUB-0016-2026M06-MPR,IS-NII-02,warning,"Schedule 4, line 3",Net interest income differs from interest income less interest expense,
+VAL-000296,SUB-0016-2026M07-MPR,GEN-DATE-01,error,Header,Reference date does not match the reporting period,2026-08-07T08:57
+VAL-000297,SUB-0016-2026M07-MPR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000298,SUB-0017-2025Q3-FRP,GEN-DATE-01,error,Header,Reference date does not match the reporting period,2025-10-20T08:02
+VAL-000299,SUB-0017-2026Q1-FRP,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000300,SUB-0017-2026Q2-FRP,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000301,SUB-0017-2026Q3-FRP,BS-TOTAL-01,error,"Schedule 2, line 14",Total loans differ from sum of segments by 1.2%,2026-10-26T02:22
+VAL-000302,SUB-0017-2024M01-MPR,GEN-DATE-01,error,Header,Reference date does not match the reporting period,2024-02-16T12:00
+VAL-000303,SUB-0017-2024M01-MPR,BS-TOTAL-01,error,"Schedule 2, line 14",Total loans differ from sum of segments by 2.0%,2024-02-16T12:00
+VAL-000304,SUB-0017-2024M02-MPR,BS-TOTAL-01,error,"Schedule 2, line 14",Total loans differ from sum of segments by 1.2%,2024-03-13T07:39
+VAL-000305,SUB-0017-2024M02-MPR,GEN-XSD-02,error,File,File fails schema validation,2024-03-13T07:39
+VAL-000306,SUB-0017-2025M04-MPR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000307,SUB-0017-2025M04-MPR,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000308,SUB-0017-2025M08-MPR,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000309,SUB-0017-2026M04-MPR,GEN-DATE-01,error,Header,Reference date does not match the reporting period,2026-05-04T12:12
+VAL-000310,SUB-0017-2026M06-MPR,IS-NII-02,warning,"Schedule 4, line 3",Net interest income differs from interest income less interest expense,
+VAL-000311,SUB-0017-2026M06-MPR,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000312,SUB-0018-2023M11-MPR,GEN-DATE-01,error,Header,Reference date does not match the reporting period,2023-12-15T02:20
+VAL-000313,SUB-0018-2024M03-MPR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000314,SUB-0018-2024M05-MPR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000315,SUB-0018-2024M05-MPR,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000316,SUB-0018-2024M09-MPR,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000317,SUB-0018-2024M09-MPR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000318,SUB-0018-2025M01-MPR,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000319,SUB-0018-2025M06-MPR,GEN-DATE-01,error,Header,Reference date does not match the reporting period,2025-07-04T06:45
+VAL-000320,SUB-0018-2025M07-MPR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000321,SUB-0018-2025M07-MPR,IS-NII-02,warning,"Schedule 4, line 3",Net interest income differs from interest income less interest expense,
+VAL-000322,SUB-0018-2025M08-MPR,GEN-XSD-02,error,File,File fails schema validation,2025-09-12T03:17
+VAL-000323,SUB-0018-2026M03-MPR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000324,SUB-0018-2026M03-MPR,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000325,SUB-0019-2025Q3-FRP,IS-NII-02,warning,"Schedule 4, line 3",Net interest income differs from interest income less interest expense,
+VAL-000326,SUB-0019-2024M05-MPR,BS-TOTAL-01,error,"Schedule 2, line 14",Total loans differ from sum of segments by 0.9%,2024-06-11T16:28
+VAL-000327,SUB-0019-2024M06-MPR,GEN-DATE-01,error,Header,Reference date does not match the reporting period,2024-07-06T21:25
+VAL-000328,SUB-0019-2024M09-MPR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000329,SUB-0019-2024M10-MPR,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000330,SUB-0019-2025M01-MPR,GEN-XSD-02,error,File,File fails schema validation,2025-02-14T23:14
+VAL-000331,SUB-0019-2025M01-MPR,GEN-XSD-02,error,File,File fails schema validation,2025-02-14T23:14
+VAL-000332,SUB-0019-2026M01-MPR,IS-NII-02,warning,"Schedule 4, line 3",Net interest income differs from interest income less interest expense,
+VAL-000333,SUB-0019-2026M01-MPR,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000334,SUB-0019-2026M05-MPR,GEN-DATE-01,error,Header,Reference date does not match the reporting period,2026-06-12T23:06
+VAL-000335,SUB-0019-2026M08-MPR,IS-NII-02,warning,"Schedule 4, line 3",Net interest income differs from interest income less interest expense,
+VAL-000336,SUB-0020-2025Q1-FRP,GEN-XSD-02,error,File,File fails schema validation,2025-04-25T14:58
+VAL-000337,SUB-0020-2026Q1-FRP,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000338,SUB-0020-2023M10-MPR,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000339,SUB-0020-2024M01-MPR,GEN-DATE-01,error,Header,Reference date does not match the reporting period,2024-02-05T10:54
+VAL-000340,SUB-0020-2024M08-MPR,GEN-DATE-01,error,Header,Reference date does not match the reporting period,2024-09-12T02:42
+VAL-000341,SUB-0020-2024M08-MPR,GEN-DATE-01,error,Header,Reference date does not match the reporting period,2024-09-12T02:42
+VAL-000342,SUB-0020-2024M08-MPR,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000343,SUB-0020-2024M10-MPR,DP-TOP20-01,warning,"Schedule D3, line 2",Top 20 depositor list missing account identifiers,
+VAL-000344,SUB-0020-2024M12-MPR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000345,SUB-0020-2025M01-MPR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000346,SUB-0020-2025M03-MPR,LQ-HQLA-01,warning,"Schedule L1, line 8",Level 2 HQLA cap applied in the calculation,
+VAL-000347,SUB-0020-2025M04-MPR,IS-NII-02,warning,"Schedule 4, line 3",Net interest income differs from interest income less interest expense,
+VAL-000348,SUB-0020-2025M06-MPR,GEN-DATE-01,error,Header,Reference date does not match the reporting period,2025-07-05T20:36
+VAL-000349,SUB-0020-2026M01-MPR,GEN-XSD-02,error,File,File fails schema validation,2026-02-09T09:04
+VAL-000350,SUB-0020-2026M04-MPR,GEN-XSD-02,error,File,File fails schema validation,2026-05-17T16:00
+VAL-000351,SUB-0020-2026M08-MPR,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,
+VAL-000352,SUB-0020-2026M11-MPR,GEN-XSD-02,error,File,File fails schema validation,2026-12-05T00:11
+VAL-000353,SUB-0020-2026M11-MPR,CA-RWA-04,warning,"Schedule C2, line 31",Credit RWA fell more than 20% against the prior period,

@@ -1,0 +1,57 @@
+cap_item_id,institution_id,sup_decision_id,finding_id,action,target_date,status,last_update_at,closure_evidence_ids,validated_by_user_id,validated_at
+CAP-00001,INS-0001,SDC-00001,FND-00001,Clear the backlog and report complaint ageing monthly,2027-01-05,open,2026-10-22T21:11,,,
+CAP-00002,INS-0001,SDC-00001,FND-00002,Complete beneficial owner records for all corporate accounts,2026-12-16,in_progress,2026-12-01T07:12,,,
+CAP-00003,INS-0001,SDC-00001,FND-00003,Run a full business continuity test and report results,2027-02-17,in_progress,2026-09-16T05:35,,,
+CAP-00004,INS-0001,SDC-00001,FND-00004,Bring exposure within limit and report breaches to the board,2027-02-24,open,2026-08-31T15:18,,,
+CAP-00005,INS-0002,SDC-00003,FND-00005,Complete a full access review and set a quarterly cycle,2026-09-26,validated_closed,2026-09-09T20:33,EVD-00146,USR-RGARCIA,2026-09-28T02:45
+CAP-00006,INS-0002,SDC-00002,FND-00006,Commission an independent model validation,2026-09-23,overdue,2026-07-21T15:30,,,
+CAP-00007,INS-0002,SDC-00002,FND-00007,Bring exposure within limit and report breaches to the board,2026-11-11,validated_closed,2026-11-10T15:20,EVD-00147,USR-RGARCIA,2026-11-30T20:27
+CAP-00008,INS-0002,SDC-00003,FND-00008,Add reviewers and report alert ageing to the compliance committee,2026-11-17,validated_closed,2026-11-09T20:58,EVD-00148,USR-RGARCIA,2026-12-03T02:20
+CAP-00009,INS-0003,SDC-00005,FND-00009,Commission an independent model validation,2026-10-16,validated_closed,2026-09-13T20:36,EVD-00149,USR-RGARCIA,2026-10-06T16:08
+CAP-00010,INS-0003,SDC-00004,FND-00010,Re-appraise collateral for all loans above PHP 5 million,2026-12-14,in_progress,2026-07-21T05:02,,,
+CAP-00011,INS-0003,SDC-00004,FND-00011,Bring exposure within limit and report breaches to the board,2026-12-29,open,2026-12-08T07:57,,,
+CAP-00012,INS-0003,SDC-00004,FND-00012,Commission an independent model validation,2027-01-08,in_progress,2026-07-26T02:14,,,
+CAP-00013,INS-0004,SDC-00006,FND-00013,Add reviewers and report alert ageing to the compliance committee,2026-03-08,claimed_closed,2025-12-09T00:30,EVD-00150,,
+CAP-00014,INS-0004,SDC-00006,FND-00014,Commission an independent model validation,2026-02-10,overdue,2025-12-25T21:21,,,
+CAP-00015,INS-0005,SDC-00008,FND-00015,Complete a full access review and set a quarterly cycle,2025-12-29,validated_closed,2025-10-10T08:38,EVD-00151,USR-RGARCIA,2025-11-07T21:21
+CAP-00016,INS-0005,SDC-00008,FND-00016,Bring exposure within limit and report breaches to the board,2026-02-06,overdue,2025-10-20T10:43,,,
+CAP-00017,INS-0005,SDC-00007,FND-00017,Clear the backlog and report complaint ageing monthly,2026-03-09,validated_closed,2025-11-25T02:35,EVD-00152,USR-RGARCIA,2025-12-01T12:48
+CAP-00018,INS-0006,SDC-00009,FND-00018,Clear the backlog and report complaint ageing monthly,2025-10-04,validated_closed,2025-10-10T14:17,EVD-00153,USR-RGARCIA,2025-10-31T21:27
+CAP-00019,INS-0006,SDC-00009,FND-00019,Complete a full access review and set a quarterly cycle,2025-09-17,validated_closed,2025-09-02T19:35,EVD-00154,USR-RGARCIA,2025-09-23T00:29
+CAP-00020,INS-0006,SDC-00009,FND-00020,Commission an independent model validation,2025-09-14,validated_closed,2025-09-10T04:05,EVD-00155,USR-RGARCIA,2025-09-26T02:57
+CAP-00021,INS-0007,SDC-00011,FND-00021,Re-grade all restructured SME loans and report monthly,2026-12-31,in_progress,2026-11-08T20:34,,,
+CAP-00022,INS-0007,SDC-00011,FND-00022,Report provincial concentration to the board quarterly and set limits,2027-03-31,in_progress,2026-09-18T07:52,,,
+CAP-00023,INS-0007,SDC-00012,FND-00023,Enforce dual control and add branch spot checks,2027-02-26,in_progress,2026-09-06T23:56,,,
+CAP-00024,INS-0008,SDC-00013,FND-00024,Add reviewers and report alert ageing to the compliance committee,2027-01-17,in_progress,2026-08-13T17:00,,,
+CAP-00025,INS-0008,SDC-00014,FND-00025,Revise disclosure statements and refund undisclosed fees,2026-12-12,validated_closed,2026-11-17T21:29,EVD-00156,USR-LSANTOS,2026-12-09T11:17
+CAP-00026,INS-0008,SDC-00013,FND-00026,Clear the backlog and report complaint ageing monthly,2027-01-18,open,2026-11-21T00:36,,,
+CAP-00027,INS-0009,SDC-00015,FND-00027,Re-appraise collateral for all loans above PHP 5 million,2025-12-28,validated_closed,2025-11-28T23:13,EVD-00157,USR-LSANTOS,2025-12-13T18:24
+CAP-00028,INS-0009,SDC-00015,FND-00028,Commission an independent model validation,2025-12-17,validated_closed,2025-08-11T19:34,EVD-00158,USR-LSANTOS,2025-08-19T04:43
+CAP-00029,INS-0009,SDC-00015,FND-00029,Run a full business continuity test and report results,2025-12-19,validated_closed,2025-08-16T17:45,EVD-00159,USR-LSANTOS,2025-09-01T08:08
+CAP-00030,INS-0010,SDC-00016,FND-00030,Re-appraise collateral for all loans above PHP 5 million,2026-11-07,overdue,2026-08-05T22:38,,,
+CAP-00031,INS-0010,SDC-00016,FND-00031,Complete beneficial owner records for all corporate accounts,2026-07-30,validated_closed,2026-06-13T00:52,EVD-00160,USR-LSANTOS,2026-06-16T04:00
+CAP-00032,INS-0010,SDC-00016,FND-00032,Revise disclosure statements and refund undisclosed fees,2026-10-24,validated_closed,2026-07-01T02:36,EVD-00161,USR-LSANTOS,2026-07-06T15:50
+CAP-00033,INS-0011,SDC-00018,FND-00033,Clear the backlog and report complaint ageing monthly,2026-04-18,overdue,2026-01-02T01:10,,,
+CAP-00034,INS-0011,SDC-00017,FND-00034,Move limit monitoring to the risk management unit,2026-03-14,overdue,2026-02-10T14:27,,,
+CAP-00035,INS-0011,SDC-00018,FND-00035,Clear the backlog and report complaint ageing monthly,2026-03-20,claimed_closed,2026-02-22T02:29,EVD-00162,,
+CAP-00036,INS-0012,SDC-00019,FND-00036,Complete a full access review and set a quarterly cycle,2026-09-08,validated_closed,2026-08-12T17:37,EVD-00163,USR-JBAUTISTA,2026-08-17T18:37
+CAP-00037,INS-0012,SDC-00019,FND-00037,Align loan grading with days past due and re-run provisioning,2026-12-22,in_progress,2026-08-13T20:49,,,
+CAP-00038,INS-0012,SDC-00019,FND-00038,Commission an independent model validation,2026-12-12,validated_closed,2026-11-14T10:54,EVD-00164,USR-JBAUTISTA,2026-11-21T00:38
+CAP-00039,INS-0013,SDC-00020,FND-00039,Enforce dual control and add branch spot checks,2026-11-06,validated_closed,2026-10-04T21:57,EVD-00165,USR-JBAUTISTA,2026-10-16T01:38
+CAP-00040,INS-0013,SDC-00020,FND-00040,Re-appraise collateral for all loans above PHP 5 million,2027-01-17,in_progress,2026-10-03T18:54,,,
+CAP-00041,INS-0013,SDC-00021,FND-00041,Move limit monitoring to the risk management unit,2026-12-13,validated_closed,2026-10-19T05:42,EVD-00166,USR-JBAUTISTA,2026-11-06T00:40
+CAP-00042,INS-0014,SDC-00022,FND-00042,Bring exposure within limit and report breaches to the board,2026-03-13,overdue,2026-02-28T11:31,,,
+CAP-00043,INS-0014,SDC-00022,FND-00043,Revise disclosure statements and refund undisclosed fees,2026-02-09,validated_closed,2026-02-11T09:05,EVD-00167,USR-JBAUTISTA,2026-02-26T18:28
+CAP-00044,INS-0015,SDC-00024,FND-00044,Enforce dual control and add branch spot checks,2027-01-14,in_progress,2026-12-02T11:58,,,
+CAP-00045,INS-0015,SDC-00023,FND-00045,Align loan grading with days past due and re-run provisioning,2027-01-04,open,2026-12-01T17:44,,,
+CAP-00046,INS-0015,SDC-00023,FND-00046,Commission an independent model validation,2026-11-15,validated_closed,2026-08-18T23:09,EVD-00168,USR-JBAUTISTA,2026-08-22T17:30
+CAP-00047,INS-0016,SDC-00025,FND-00047,Commission an independent model validation,2025-12-01,validated_closed,2025-08-08T20:27,EVD-00169,USR-JBAUTISTA,2025-08-19T00:18
+CAP-00048,INS-0016,SDC-00025,FND-00048,Bring exposure within limit and report breaches to the board,2025-11-28,overdue,2025-11-27T17:34,,,
+CAP-00049,INS-0017,SDC-00026,FND-00049,Add reviewers and report alert ageing to the compliance committee,2026-04-19,claimed_closed,2025-12-07T09:45,EVD-00170,,
+CAP-00050,INS-0017,SDC-00027,FND-00050,Complete beneficial owner records for all corporate accounts,2026-01-27,validated_closed,2025-12-23T04:47,EVD-00171,USR-JBAUTISTA,2026-01-17T12:40
+CAP-00051,INS-0018,SDC-00028,FND-00051,Re-appraise collateral for all loans above PHP 5 million,2026-06-04,validated_closed,2026-01-03T16:03,EVD-00172,USR-JBAUTISTA,2026-01-05T22:30
+CAP-00052,INS-0018,SDC-00028,FND-00052,Add reviewers and report alert ageing to the compliance committee,2026-05-30,validated_closed,2026-03-07T23:15,EVD-00173,USR-JBAUTISTA,2026-03-21T14:40
+CAP-00053,INS-0019,SDC-00029,FND-00053,Complete beneficial owner records for all corporate accounts,2026-03-30,validated_closed,2026-02-18T13:20,EVD-00174,USR-JBAUTISTA,2026-03-06T00:25
+CAP-00054,INS-0019,SDC-00029,FND-00054,Add reviewers and report alert ageing to the compliance committee,2026-02-20,validated_closed,2026-02-05T04:09,EVD-00175,USR-JBAUTISTA,2026-02-10T16:34
+CAP-00055,INS-0020,SDC-00030,FND-00055,Run a full business continuity test and report results,2025-08-17,validated_closed,2025-06-26T06:06,EVD-00176,USR-JBAUTISTA,2025-07-15T19:06
+CAP-00056,INS-0020,SDC-00030,FND-00056,Add reviewers and report alert ageing to the compliance committee,2025-09-02,validated_closed,2025-07-27T22:18,EVD-00177,USR-JBAUTISTA,2025-08-12T04:17

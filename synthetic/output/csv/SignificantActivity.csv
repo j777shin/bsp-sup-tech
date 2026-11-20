@@ -1,0 +1,100 @@
+sig_activity_id,institution_id,name,materiality,description
+SA-0001-CORP1,INS-0001,Corporate lending: large corporates,4,"Loans to corporate and retail customers, mainly secured"
+SA-0001-CORP2,INS-0001,Corporate lending: middle market,3,"Loans to corporate and retail customers, mainly secured"
+SA-0001-CORP3,INS-0001,Corporate lending: project finance,3,"Loans to corporate and retail customers, mainly secured"
+SA-0001-CORP4,INS-0001,Corporate lending: real estate developers,3,"Loans to corporate and retail customers, mainly secured"
+SA-0001-RET1,INS-0001,Retail lending: housing,3,"Loans to corporate and retail customers, mainly secured"
+SA-0001-RET2,INS-0001,Retail lending: auto,2,"Loans to corporate and retail customers, mainly secured"
+SA-0001-RET3,INS-0001,Retail lending: credit cards,3,"Loans to corporate and retail customers, mainly secured"
+SA-0001-RET4,INS-0001,Retail lending: personal loans,2,"Loans to corporate and retail customers, mainly secured"
+SA-0001-RET5,INS-0001,Retail lending: salary loans,2,"Loans to corporate and retail customers, mainly secured"
+SA-0001-SME1,INS-0001,SME lending: small enterprises,2,"Loans to corporate and retail customers, mainly secured"
+SA-0001-SME2,INS-0001,SME lending: medium enterprises,3,"Loans to corporate and retail customers, mainly secured"
+SA-0001-SME3,INS-0001,SME lending: agribusiness,2,"Loans to corporate and retail customers, mainly secured"
+SA-0001-SME4,INS-0001,SME lending: supply-chain finance,2,"Loans to corporate and retail customers, mainly secured"
+SA-0001-TRY1,INS-0001,Treasury: fixed income trading,3,Investment portfolio and liquidity management
+SA-0001-TRY2,INS-0001,Treasury: foreign exchange,3,Investment portfolio and liquidity management
+SA-0001-TRY3,INS-0001,Treasury: liquidity management,4,Investment portfolio and liquidity management
+SA-0001-TRY4,INS-0001,Treasury: derivatives,2,Investment portfolio and liquidity management
+SA-0001-DEP1,INS-0001,Deposits: retail,4,"Savings, current and time deposits and payment services"
+SA-0001-DEP2,INS-0001,Deposits: corporate,3,"Savings, current and time deposits and payment services"
+SA-0001-PAY1,INS-0001,Payments: cash management,3,"E-wallet, transfers and bill payments"
+SA-0001-PAY2,INS-0001,Payments: remittances,3,"E-wallet, transfers and bill payments"
+SA-0001-PAY3,INS-0001,Payments: digital channels,3,"E-wallet, transfers and bill payments"
+SA-0001-PAY4,INS-0001,Payments: card acquiring,2,"E-wallet, transfers and bill payments"
+SA-0001-TF1,INS-0001,Trade finance: letters of credit,2,Import and export finance for corporate clients
+SA-0001-TF2,INS-0001,Trade finance: export finance,2,Import and export finance for corporate clients
+SA-0001-TF3,INS-0001,Trade finance: import finance,2,Import and export finance for corporate clients
+SA-0001-TRU1,INS-0001,Trust,2,Fiduciary and wealth services
+SA-0001-TRU2,INS-0001,Wealth management,2,Fiduciary and wealth services
+SA-0001-TRU3,INS-0001,Investment management,2,Fiduciary and wealth services
+SA-0001-OTH1,INS-0001,Bancassurance distribution,1,Fiduciary and wealth services
+SA-0001-OTH2,INS-0001,Leasing,1,"Loans to corporate and retail customers, mainly secured"
+SA-0001-OTH3,INS-0001,Overseas branches,2,"Loans to corporate and retail customers, mainly secured"
+SA-0001-OTH4,INS-0001,Capital markets underwriting,2,Investment portfolio and liquidity management
+SA-0001-OTH5,INS-0001,Custody,1,Fiduciary and wealth services
+SA-0001-MF1,INS-0001,Microfinance,1,"Loans to corporate and retail customers, mainly secured"
+SA-0001-AGRI1,INS-0001,Agrarian reform lending,1,"Loans to corporate and retail customers, mainly secured"
+SA-0002-CORP,INS-0002,Corporate lending,4,"Loans to corporate and retail customers, mainly secured"
+SA-0002-RET,INS-0002,Retail lending,3,"Loans to corporate and retail customers, mainly secured"
+SA-0002-SME,INS-0002,SME lending,3,"Loans to corporate and retail customers, mainly secured"
+SA-0002-TRY,INS-0002,Treasury and investments,3,Investment portfolio and liquidity management
+SA-0002-DEP,INS-0002,Deposits and payments,3,"Savings, current and time deposits and payment services"
+SA-0002-TF,INS-0002,Trade finance,2,Import and export finance for corporate clients
+SA-0003-CORP,INS-0003,Corporate lending,4,"Loans to corporate and retail customers, mainly secured"
+SA-0003-RET,INS-0003,Retail lending,3,"Loans to corporate and retail customers, mainly secured"
+SA-0003-SME,INS-0003,SME lending,3,"Loans to corporate and retail customers, mainly secured"
+SA-0003-TRY,INS-0003,Treasury and investments,3,Investment portfolio and liquidity management
+SA-0003-DEP,INS-0003,Deposits and payments,3,"Savings, current and time deposits and payment services"
+SA-0003-TF,INS-0003,Trade finance,2,Import and export finance for corporate clients
+SA-0004-MEM,INS-0004,Member lending,4,"Loans to member customers, mainly secured"
+SA-0004-DEP,INS-0004,Deposits,2,"Savings, current and time deposits and payment services"
+SA-0005-DCL,INS-0005,Digital consumer lending,4,Unsecured consumer loans originated through the app
+SA-0005-PAY,INS-0005,Payments and e-wallet,4,"E-wallet, transfers and bill payments"
+SA-0005-DEP,INS-0005,Deposits,3,"Savings, current and time deposits and payment services"
+SA-0005-TRY,INS-0005,Treasury,2,Investment portfolio and liquidity management
+SA-0006-DCL,INS-0006,Digital consumer lending,4,Unsecured consumer loans originated through the app
+SA-0006-PAY,INS-0006,Payments and e-wallet,4,"E-wallet, transfers and bill payments"
+SA-0006-DEP,INS-0006,Deposits,3,"Savings, current and time deposits and payment services"
+SA-0006-TRY,INS-0006,Treasury,2,Investment portfolio and liquidity management
+SA-0007-RET,INS-0007,Retail lending,4,"Loans to retail and SME customers, mainly secured"
+SA-0007-SME,INS-0007,SME lending,3,Working-capital loans to SMEs in Luzon
+SA-0007-TRY,INS-0007,Treasury,2,Investment portfolio and liquidity management
+SA-0007-DEP,INS-0007,Deposits and payments,3,"Savings, current and time deposits and payment services"
+SA-0008-RET,INS-0008,Retail lending,4,"Loans to retail and SME customers, mainly secured"
+SA-0008-SME,INS-0008,SME lending,3,"Loans to retail and SME customers, mainly secured"
+SA-0008-TRY,INS-0008,Treasury,2,Investment portfolio and liquidity management
+SA-0008-DEP,INS-0008,Deposits and payments,3,"Savings, current and time deposits and payment services"
+SA-0009-RET,INS-0009,Retail lending,4,"Loans to retail and SME customers, mainly secured"
+SA-0009-SME,INS-0009,SME lending,3,"Loans to retail and SME customers, mainly secured"
+SA-0009-TRY,INS-0009,Treasury,2,Investment portfolio and liquidity management
+SA-0009-DEP,INS-0009,Deposits and payments,3,"Savings, current and time deposits and payment services"
+SA-0010-RET,INS-0010,Retail lending,4,"Loans to retail and SME customers, mainly secured"
+SA-0010-SME,INS-0010,SME lending,3,"Loans to retail and SME customers, mainly secured"
+SA-0010-TRY,INS-0010,Treasury,2,Investment portfolio and liquidity management
+SA-0010-DEP,INS-0010,Deposits and payments,3,"Savings, current and time deposits and payment services"
+SA-0011-RET,INS-0011,Retail lending,4,"Loans to retail and SME customers, mainly secured"
+SA-0011-SME,INS-0011,SME lending,3,"Loans to retail and SME customers, mainly secured"
+SA-0011-TRY,INS-0011,Treasury,2,Investment portfolio and liquidity management
+SA-0011-DEP,INS-0011,Deposits and payments,3,"Savings, current and time deposits and payment services"
+SA-0012-AGRI,INS-0012,Agricultural lending,4,"Loans to farming and rural customers, mainly secured"
+SA-0012-DEP,INS-0012,Deposits and payments,2,"Savings, current and time deposits and payment services"
+SA-0012-MF,INS-0012,Microfinance,3,"Loans to farming and rural customers, mainly secured"
+SA-0013-AGRI,INS-0013,Agricultural lending,4,"Loans to farming and rural customers, mainly secured"
+SA-0013-DEP,INS-0013,Deposits and payments,2,"Savings, current and time deposits and payment services"
+SA-0013-MF,INS-0013,Microfinance,3,"Loans to farming and rural customers, mainly secured"
+SA-0014-AGRI,INS-0014,Agricultural lending,4,"Loans to farming and rural customers, mainly secured"
+SA-0014-DEP,INS-0014,Deposits and payments,2,"Savings, current and time deposits and payment services"
+SA-0015-MEM,INS-0015,Member lending,4,"Loans to member customers, mainly secured"
+SA-0015-DEP,INS-0015,Deposits,2,"Savings, current and time deposits and payment services"
+SA-0015-AGRI,INS-0015,Agricultural lending,3,"Loans to member customers, mainly secured"
+SA-0016-AGRI,INS-0016,Agricultural lending,4,"Loans to farming and rural customers, mainly secured"
+SA-0016-DEP,INS-0016,Deposits and payments,2,"Savings, current and time deposits and payment services"
+SA-0017-AGRI,INS-0017,Agricultural lending,4,"Loans to farming and rural customers, mainly secured"
+SA-0017-DEP,INS-0017,Deposits and payments,2,"Savings, current and time deposits and payment services"
+SA-0018-AGRI,INS-0018,Agricultural lending,4,"Loans to farming and rural customers, mainly secured"
+SA-0018-DEP,INS-0018,Deposits and payments,2,"Savings, current and time deposits and payment services"
+SA-0019-AGRI,INS-0019,Agricultural lending,4,"Loans to farming and rural customers, mainly secured"
+SA-0019-DEP,INS-0019,Deposits and payments,2,"Savings, current and time deposits and payment services"
+SA-0020-MEM,INS-0020,Member lending,4,"Loans to member customers, mainly secured"
+SA-0020-DEP,INS-0020,Deposits,2,"Savings, current and time deposits and payment services"

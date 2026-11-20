@@ -1,0 +1,12 @@
+department_id,code,name,sub_sector,is_srep_live
+DEP-FSD1,FSD1,Financial Supervision Department I,I,false
+DEP-FSD2,FSD2,Financial Supervision Department II,I,false
+DEP-FSD3,FSD3,Financial Supervision Department III,I,false
+DEP-FSD4,FSD4,Financial Supervision Department IV,II,false
+DEP-FSD5,FSD5,Financial Supervision Department V,II,true
+DEP-FSD6,FSD6,Financial Supervision Department VI,II,false
+DEP-FSD7,FSD7,Financial Supervision Department VII,III,false
+DEP-FSD8,FSD8,Financial Supervision Department VIII,III,false
+DEP-FSD9,FSD9,Financial Supervision Department IX,III,false
+DEP-DSA,DSA,Department of Supervisory Analytics,,false
+DEP-FSSO,FSSO,Financial Supervision Sector Office,,false

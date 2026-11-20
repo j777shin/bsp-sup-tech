@@ -1,0 +1,4 @@
+group_id,name,lead_institution_id,is_dsib
+GRP-ORIENT,Sample Orient Financial Group,INS-0001,true
+GRP-HARBOR,Sample Harbor Financial Group,INS-0003,false
+GRP-PACIFIC,Sample Pacific Banking Group,INS-0011,false

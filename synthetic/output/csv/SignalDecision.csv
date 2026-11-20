@@ -1,0 +1,34 @@
+decision_id,signal_id,decision_type,reason,decided_by_user_id,decided_at,follow_up_due,activity_id,tickler_entry_id
+DEC-00001,SIG-00001,enhanced_monitoring,Monthly monitoring until the indicator is back within range,USR-LSANTOS,2025-07-21T11:21,2025-09-10,,
+DEC-00002,SIG-00002,enhanced_monitoring,Monitor against the bank's capital plan each month,USR-JBAUTISTA,2025-08-09T08:41,2025-10-01,,
+DEC-00003,SIG-00003,escalate_to_rmod,Repeated issue; escalated to RMOD for enforcement review,USR-EFLORES,2025-08-23T11:29,,,
+DEC-00004,SIG-00004,log_event,Noted; consistent with what the bank told us at the last meeting,USR-RGARCIA,2025-10-28T02:28,,,TIC-00001
+DEC-00005,SIG-00005,log_event,Noted; consistent with what the bank told us at the last meeting,USR-JBAUTISTA,2025-10-28T10:40,,,TIC-00002
+DEC-00006,SIG-00006,log_event,Logged in the tickler; revisit at the next quarterly review,USR-RGARCIA,2025-10-26T07:57,,,TIC-00003
+DEC-00007,SIG-00007,enhanced_monitoring,Monitor against the bank's capital plan each month,USR-LSANTOS,2025-10-29T13:06,2025-12-07,,
+DEC-00008,SIG-00008,request_to_bank,Requested the loan-level data behind the movement,USR-JBAUTISTA,2026-01-16T06:59,2026-02-26,,
+DEC-00009,SIG-00009,log_event,Logged in the tickler; revisit at the next quarterly review,USR-JBAUTISTA,2026-01-26T04:33,,,TIC-00004
+DEC-00010,SIG-00010,log_event,Noted; consistent with what the bank told us at the last meeting,USR-JBAUTISTA,2026-03-18T22:26,,,TIC-00005
+DEC-00011,SIG-00011,request_to_bank,Asked the bank for an explanation and supporting data,USR-RGARCIA,2026-03-25T15:53,2026-04-28,,
+DEC-00012,SIG-00012,enhanced_monitoring,Monitor against the bank's capital plan each month,USR-RGARCIA,2026-04-16T17:32,2026-06-06,,
+DEC-00013,SIG-00013,escalate_to_rmod,Repeated issue; escalated to RMOD for enforcement review,USR-EFLORES,2026-04-23T15:13,,,
+DEC-00014,SIG-00014,dismiss,Movement reversed in the following period; no action needed,USR-JBAUTISTA,2026-04-21T17:15,,,
+DEC-00015,SIG-00015,enhanced_monitoring,Monthly monitoring until the indicator is back within range,USR-JBAUTISTA,2026-05-05T23:54,2026-06-08,,
+DEC-00016,SIG-00016,enhanced_monitoring,Monitor against the bank's capital plan each month,USR-JBAUTISTA,2026-05-01T11:15,2026-06-27,,
+DEC-00017,SIG-00017,log_event,Logged in the tickler; revisit at the next quarterly review,USR-JBAUTISTA,2026-04-29T03:07,,,TIC-00006
+DEC-00018,SIG-00018,enhanced_monitoring,Monthly monitoring until the indicator is back within range,USR-JBAUTISTA,2026-04-28T23:31,2026-06-14,,
+DEC-00019,SIG-00019,request_to_bank,Requested the loan-level data behind the movement,USR-JBAUTISTA,2026-05-25T06:16,2026-07-12,,
+DEC-00020,SIG-00020,log_event,Logged in the tickler; revisit at the next quarterly review,USR-RGARCIA,2026-06-30T12:41,,,TIC-00007
+DEC-00021,SIG-00021,log_event,Noted; consistent with what the bank told us at the last meeting,USR-LSANTOS,2026-07-14T18:25,,,TIC-00008
+DEC-00022,SIG-00022,log_event,Logged in the tickler; revisit at the next quarterly review,USR-LSANTOS,2026-07-26T05:23,,,TIC-00009
+DEC-00023,SIG-00023,enhanced_monitoring,Monitor against the bank's capital plan each month,USR-LSANTOS,2026-07-22T11:46,2026-09-01,,
+DEC-00024,SIG-00024,log_event,Noted; consistent with what the bank told us at the last meeting,USR-LSANTOS,2026-07-24T23:39,,,TIC-00010
+DEC-00025,SIG-00025,escalate_to_rmod,Repeated issue; escalated to RMOD for enforcement review,USR-EFLORES,2026-07-30T10:44,,,
+DEC-00026,SIG-00026,request_to_bank,Requested the loan-level data behind the movement,USR-RGARCIA,2026-07-26T02:05,2026-08-28,,
+DEC-00027,SIG-00027,deep_dive,Stage 2 rise concentrated in the SME book; deep dive on SME staging ahead of the 2027 examination,USR-LSANTOS,2026-07-25T16:47,2026-09-18,,
+DEC-00028,SIG-00028,enhanced_monitoring,Growth driven by new SME lending targets; monitor quarterly against the capital plan,USR-LSANTOS,2026-07-29T11:52,2026-09-23,,
+DEC-00029,SIG-00029,propose_examination,Drivers need onsite testing; proposed a targeted examination,USR-JBAUTISTA,2026-07-30T22:16,,ACT-0012-2027-EX2,
+DEC-00030,SIG-00030,deep_dive,Deep dive on portfolio quality ahead of the next examination,USR-RGARCIA,2026-08-01T22:06,2026-09-16,,
+DEC-00031,SIG-00031,escalate_to_rmod,Repeated issue; escalated to RMOD for enforcement review,USR-EFLORES,2026-07-25T19:41,,,
+DEC-00032,SIG-00034,escalate_to_rmod,Repeated issue; escalated to RMOD for enforcement review,USR-EFLORES,2026-08-07T23:58,,,
+DEC-00033,SIG-00052,escalate_to_rmod,Monthly report 5 days late after earlier late filings; referred to RMOD for enforcement review,USR-ALIM,2026-11-22T23:12,,,

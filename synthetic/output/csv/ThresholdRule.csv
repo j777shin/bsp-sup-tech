@@ -1,0 +1,34 @@
+threshold_id,indicator_id,scope,scope_value,watch_value,breach_value,action_on_breach,decide_within_days,set_by_user_id,approved_by_user_id,version,effective_from,effective_to,status,rationale
+THR-NPL_RATIO-ALL-v1,IND-NPL_RATIO-v1,all,,0.055,0.065,enhanced_monitoring,5,USR-RNAVARRO,USR-SAFRTWG,1,2023-01-01,,approved,Illustrative placeholder for synthetic data; not a BSP threshold
+THR-LLR_NPL-ALL-v1,IND-LLR_NPL-v1,all,,1,0.8,request_to_bank,5,USR-RNAVARRO,USR-SAFRTWG,1,2023-01-01,,approved,Illustrative placeholder for synthetic data; not a BSP threshold
+THR-STAGE2_SHARE-ALL-v1,IND-STAGE2_SHARE-v1,all,,0.15,0.2,deep_dive,10,USR-RNAVARRO,USR-SAFRTWG,1,2023-01-01,,approved,Illustrative placeholder for synthetic data; not a BSP threshold
+THR-STAGE2_MIGRATION-ALL-v1,IND-STAGE2_MIGRATION-v1,all,,0.02,0.03,deep_dive,10,USR-RNAVARRO,USR-SAFRTWG,1,2023-01-01,,approved,Illustrative placeholder for synthetic data; not a BSP threshold
+THR-EARLY_ARREARS-ALL-v1,IND-EARLY_ARREARS-v1,all,,0.04,0.06,enhanced_monitoring,10,USR-RNAVARRO,USR-SAFRTWG,1,2023-01-01,,approved,Illustrative placeholder for synthetic data; not a BSP threshold
+THR-LOAN_GROWTH_YOY-ALL-v1,IND-LOAN_GROWTH_YOY-v1,all,,0.1,0.13,enhanced_monitoring,10,USR-RNAVARRO,USR-SAFRTWG,1,2023-01-01,,approved,Illustrative placeholder for synthetic data; not a BSP threshold
+THR-TOP20_BORROWERS-ALL-v1,IND-TOP20_BORROWERS-v1,all,,0.4,0.45,deep_dive,10,USR-RNAVARRO,USR-SAFRTWG,1,2023-01-01,,approved,Illustrative placeholder for synthetic data; not a BSP threshold
+THR-RESTRUCTURED_SHARE-ALL-v1,IND-RESTRUCTURED_SHARE-v1,all,,0.04,0.06,deep_dive,10,USR-RNAVARRO,USR-SAFRTWG,1,2023-01-01,,approved,Illustrative placeholder for synthetic data; not a BSP threshold
+THR-LIQ_ASSETS_DEPOSITS-ALL-v1,IND-LIQ_ASSETS_DEPOSITS-v1,all,,0.25,0.2,enhanced_monitoring,10,USR-BOCAMPO,USR-SAFRTWG,1,2023-01-01,,approved,Illustrative placeholder for synthetic data; not a BSP threshold
+THR-LDR-ALL-v1,IND-LDR-v1,all,,0.9,1,enhanced_monitoring,10,USR-BOCAMPO,USR-SAFRTWG,1,2023-01-01,,approved,Illustrative placeholder for synthetic data; not a BSP threshold
+THR-LCR-ALL-v1,IND-LCR-v1,all,,1.15,1.05,request_to_bank,5,USR-BOCAMPO,USR-SAFRTWG,1,2023-01-01,,approved,Illustrative placeholder for synthetic data; not a BSP threshold
+THR-NSFR-ALL-v1,IND-NSFR-v1,all,,1.1,1.03,request_to_bank,5,USR-BOCAMPO,USR-SAFRTWG,1,2023-01-01,,approved,Illustrative placeholder for synthetic data; not a BSP threshold
+THR-DEPOSIT_CONC_TOP20-ALL-v1,IND-DEPOSIT_CONC_TOP20-v1,all,,0.3,0.4,deep_dive,10,USR-BOCAMPO,USR-SAFRTWG,1,2023-01-01,,approved,Illustrative placeholder for synthetic data; not a BSP threshold
+THR-DEPOSIT_TREND_WOW-ALL-v1,IND-DEPOSIT_TREND_WOW-v1,all,,-0.02,-0.04,request_to_bank,5,USR-BOCAMPO,USR-SAFRTWG,1,2023-01-01,,approved,Illustrative placeholder for synthetic data; not a BSP threshold
+THR-WHOLESALE_FUNDING-ALL-v1,IND-WHOLESALE_FUNDING-v1,all,,0.2,0.3,deep_dive,10,USR-BOCAMPO,USR-SAFRTWG,1,2023-01-01,,approved,Illustrative placeholder for synthetic data; not a BSP threshold
+THR-RESERVE_DEFICIENCY-ALL-v1,IND-RESERVE_DEFICIENCY-v1,all,,1,3,request_to_bank,5,USR-VRAMOS,USR-SAFRTWG,1,2023-01-01,,approved,Illustrative placeholder for synthetic data; not a BSP threshold
+THR-CAR-ALL-v1,IND-CAR-v1,all,,0.125,0.105,enhanced_monitoring,5,USR-DSORIANO,USR-SAFRTWG,1,2023-01-01,,approved,Illustrative placeholder for synthetic data; not a BSP threshold
+THR-CET1-ALL-v1,IND-CET1-v1,all,,0.095,0.08,enhanced_monitoring,10,USR-DSORIANO,USR-SAFRTWG,1,2023-01-01,,approved,Illustrative placeholder for synthetic data; not a BSP threshold
+THR-CAPITAL_HEADROOM-ALL-v1,IND-CAPITAL_HEADROOM-v1,all,,0.02,0.01,deep_dive,10,USR-DSORIANO,USR-SAFRTWG,1,2023-01-01,,approved,Illustrative placeholder for synthetic data; not a BSP threshold
+THR-LEVERAGE-ALL-v1,IND-LEVERAGE-v1,all,,0.06,0.05,enhanced_monitoring,10,USR-DSORIANO,USR-SAFRTWG,1,2023-01-01,,approved,Illustrative placeholder for synthetic data; not a BSP threshold
+THR-RWA_VS_CAPITAL_GROWTH-ALL-v1,IND-RWA_VS_CAPITAL_GROWTH-v1,all,,0.05,0.08,deep_dive,10,USR-DSORIANO,USR-SAFRTWG,1,2023-01-01,,approved,Illustrative placeholder for synthetic data; not a BSP threshold
+THR-STRESSED_CAR-ALL-v1,IND-STRESSED_CAR-v1,all,,0.11,0.1,deep_dive,10,USR-DSORIANO,USR-SAFRTWG,1,2023-01-01,,approved,Illustrative placeholder for synthetic data; not a BSP threshold
+THR-ROA-ALL-v1,IND-ROA-v1,all,,0.008,0.002,enhanced_monitoring,5,USR-FPASCUAL,USR-SAFRTWG,1,2023-01-01,,approved,Illustrative placeholder for synthetic data; not a BSP threshold
+THR-ROE-ALL-v1,IND-ROE-v1,all,,0.06,0.02,enhanced_monitoring,10,USR-FPASCUAL,USR-SAFRTWG,1,2023-01-01,,approved,Illustrative placeholder for synthetic data; not a BSP threshold
+THR-NIM-ALL-v1,IND-NIM-v1,all,,0.035,0.025,deep_dive,10,USR-FPASCUAL,USR-SAFRTWG,1,2023-01-01,,approved,Illustrative placeholder for synthetic data; not a BSP threshold
+THR-COST_INCOME-ALL-v1,IND-COST_INCOME-v1,all,,0.75,0.85,deep_dive,10,USR-FPASCUAL,USR-SAFRTWG,1,2023-01-01,,approved,Illustrative placeholder for synthetic data; not a BSP threshold
+THR-NONRECURRING_SHARE-ALL-v1,IND-NONRECURRING_SHARE-v1,all,,0.2,0.3,deep_dive,10,USR-FPASCUAL,USR-SAFRTWG,1,2023-01-01,,approved,Illustrative placeholder for synthetic data; not a BSP threshold
+THR-CREDIT_COST_PPOP-ALL-v1,IND-CREDIT_COST_PPOP-v1,all,,0.5,0.7,deep_dive,10,USR-FPASCUAL,USR-SAFRTWG,1,2023-01-01,,approved,Illustrative placeholder for synthetic data; not a BSP threshold
+THR-LATE_SUBMISSION_DAYS-ALL-v1,IND-LATE_SUBMISSION_DAYS-v1,all,,1,5,request_to_bank,5,USR-VRAMOS,USR-SAFRTWG,1,2023-01-01,,approved,Illustrative placeholder for synthetic data; not a BSP threshold
+THR-NPL_RATIO-SS1-v1,IND-NPL_RATIO-v1,sub_sector,I,0.045,0.055,enhanced_monitoring,5,USR-RNAVARRO,USR-SAFRTWG,1,2026-07-01,,approved,Aligned to peer 75th percentile (illustrative)
+THR-NPL_RATIO-SS2-v1,IND-NPL_RATIO-v1,sub_sector,II,0.055,0.065,enhanced_monitoring,5,USR-RNAVARRO,USR-SAFRTWG,1,2026-07-01,,approved,Aligned to peer 75th percentile (illustrative)
+THR-NPL_RATIO-SS3-v1,IND-NPL_RATIO-v1,sub_sector,III,0.07,0.085,enhanced_monitoring,5,USR-RNAVARRO,USR-SAFRTWG,1,2026-07-01,,approved,Aligned to peer 75th percentile (illustrative)
+THR-CAR-ALL-v2,IND-CAR-v1,all,,0.13,0.11,enhanced_monitoring,5,USR-DSORIANO,,2,2027-01-01,,in_approval,Proposed: earlier warning on capital (illustrative)

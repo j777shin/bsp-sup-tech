@@ -1,0 +1,10 @@
+item_id,summary_id,order,text,signal_id,source_label,source_date
+AISI-0007-W50-1,AIS-0007-2026W50,1,NPL ratio above threshold (6.8% against 6.5% (Sub Sector II rule v1)),SIG-00060,SAFr QIT,2026-09-30
+AISI-0007-W50-2,AIS-0007-2026W50,2,SFI Pulse: 4 negative news items on branch closures (Sample Rural Bank to close branches in two provinces),SIG-00062,SFI Pulse,2026-12-10
+AISI-0007-W50-3,AIS-0007-2026W50,3,Atypical movement in Other assets (Other assets moved 214% against the previous period (z-score 3.4)),SIG-00064,IDEA,2026-09-30
+AISI-0008-W50-1,AIS-0008-2026W50,1,Atypical movement in Due from other banks (Due from other banks moved 79% against the previous period (z-score 3.1)),SIG-00065,IDEA,2026-11-30
+AISI-0009-W50-1,AIS-0009-2026W50,1,SFI Pulse: 4 negative news items on withdrawal delays (Sample Savings Bank customers report delayed ATM withdrawals),SIG-00063,SFI Pulse,2026-12-11
+AISI-0015-W50-1,AIS-0015-2026W50,1,Atypical movement in Sundry credits (Sundry credits moved 236% against the previous period (z-score 2.8)),SIG-00057,IDEA,2026-11-30
+AISI-0015-W50-2,AIS-0015-2026W50,2,Liquid assets to deposits below threshold (19.0% against 20.0% (all-bank rule v1)),SIG-00059,SAFr QIT,2026-11-30
+AISI-0005-W50-1,AIS-0005-2026W50,1,Atypical movement in Due from other banks (Due from other banks moved 87% against the previous period (z-score 3.1)),SIG-00058,IDEA,2026-11-30
+AISI-0005-W49-1,AIS-0005-2026W49,1,Bank disclosed resignation of two independent directors (Raised by the account officer from a call with the bank),SIG-00056,Supervisor,2026-12-03
