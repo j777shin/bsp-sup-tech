@@ -1,0 +1,11 @@
+{
+  "name": "bsp-supervision-local",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node scripts/check-js.mjs",
+    "test": "python3 -m unittest discover -s tests -v",
+    "test:ui": "playwright test"
+  },
+  "devDependencies": { "@playwright/test": "1.58.2" }
+}

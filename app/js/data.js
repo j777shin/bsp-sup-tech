@@ -1,14 +1,13 @@
-// Mock integration layer over the synthetic JSON dataset.
-// Reads are indexed lookups over the tables; writes mutate the in-memory
-// tables and append an AuditEvent, as the data model requires for every
-// user action. Nothing is persisted: reload the page to reset the demo.
+// Read-only compatibility layer for the preserved About pages.
+// Operational reads and commands use the server-backed workspace. Legacy
+// mutation entry points deliberately reject writes rather than imply persistence.
 
 export const DB = {
   meta: null, t: null, by: {}, currentUser: null, listeners: [],
 };
 
 export const AS_OF = "2026-12-14";
-export const NOW = new Date("2026-12-14T09:00:00");
+export const NOW = new Date("2026-12-14T01:00:00Z");
 
 const PK = {
   Department: "department_id", User: "user_id", FinancialGroup: "group_id", Institution: "institution_id",
@@ -27,7 +26,7 @@ const PREFIX = {
   CELL: "RAMCell", SUP: "SupportAssessment", AIS: "AISummary", INS: "Institution", USR: "User", IMP: "ImpactRating",
 };
 
-export async function load(url = "../synthetic/output/dsp_synthetic_data.json") {
+export async function load(url = "/api/bootstrap") {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Could not load ${url}: ${res.status}`);
   const doc = await res.json();
@@ -149,38 +148,18 @@ export function newId(prefix) {
   c.n += 1;
   return `${prefix}-${String(c.n).padStart(c.width, "0")}`;
 }
-export const nowStr = () => {
-  // demo clock: prototype "today" with the real wall-clock time of day
-  const d = new Date();
-  return `${AS_OF}T${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-};
+export const nowStr = () => new Date().toISOString();
 
-export function insert(en, row) {
-  DB.t[en].push(row);
-  DB.by[en].set(row[PK[en]], row);
-  if (en === "IndicatorValue") buildIndexes();
-  return row;
+export function insert() {
+  throw new Error("Use the persistent supervisory workspace to make changes.");
 }
 
-export function audit(action, objectType, objectId, { before = null, after = null, reason = null, version = null, actorType = "user" } = {}) {
-  const ev = {
-    event_id: newId("AUD"), occurred_at: nowStr() + ":00", actor_type: actorType,
-    actor_user_id: actorType === "user" ? DB.currentUser.user_id : null, action, object_type: objectType, object_id: objectId,
-    object_version: version, before, after, reason,
-  };
-  insert("AuditEvent", ev);
-  return ev;
+export function audit() {
+  throw new Error("Use the persistent supervisory workspace to make changes.");
 }
 
-export function update(en, id, patch, action = "update", reason = null) {
-  const row = get(en, id);
-  const before = {}, after = {};
-  for (const [k, v] of Object.entries(patch)) {
-    if (row[k] !== v) { before[k] = row[k]; after[k] = v; row[k] = v; }
-  }
-  audit(action, en, id, { before, after, reason, version: row.version ?? null });
-  notify();
-  return row;
+export function update() {
+  throw new Error("Use the persistent supervisory workspace to make changes.");
 }
 
 export function notify() { for (const fn of DB.listeners) fn(); }
