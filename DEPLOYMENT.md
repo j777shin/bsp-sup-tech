@@ -1,5 +1,7 @@
 # Docker and HTTPS deployment
 
+> This guide describes the legacy static prototype. The supervision-upgrade branch adds a local Python/SQLite API that this nginx setup does not serve. Do not deploy this branch with these scripts; see README.md for local operation and the separate production-hosting limitation.
+
 This serves the static app at `https://<server-ip>.nip.io` with Nginx and
 Let's Encrypt. The server needs Docker Compose, a public IPv4 address, and
 inbound TCP ports 80 and 443 allowed by its firewall and hosting provider.

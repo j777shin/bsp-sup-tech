@@ -269,6 +269,9 @@ class WorkflowTests(unittest.TestCase):
         self.issue()
         assessment = self.store.get('Assessment', AID)
         proposal = {'assessmentVersionId': assessment['approvedVersionId'], 'openActionIds': ['ACT-test'], 'receivingPartyId': 'reviewer', 'recordsCustodian': 'Separate synthetic records custodian', 'reason': 'Explicit ownership transfer; no offsite prerequisite.'}
+        self.assertEqual('officer',self.store.get('Action','ACT-test')['commitments'][0]['ownerId'])
+        self.assert_error('DOMAIN_VALIDATION',lambda:self.command('handback.propose',{**proposal,'receivingPartyId':'restricted'},rid='HND-forbidden'))
+        self.assert_error('DOMAIN_VALIDATION',lambda:self.command('concern.update',{'ownerId':'restricted','rationale':'Invalid owner outside scope','nextReviewDate':'2026-12-20'},rid=CID))
         handback = self.command('handback.propose', proposal, rid='HND-initial')
         package = self.store.get('HandbackVersion', handback['versionId'])
         self.assertEqual('reviewer', package['openWorkManifest'][0]['newOwnerId'])
@@ -281,6 +284,7 @@ class WorkflowTests(unittest.TestCase):
         accepted = self.command('handback.accept', {'versionId': latest_package['id'], 'contentHash': latest_package['contentHash'], 'reason': 'Exact revised package accepted.'}, rid=latest['id'], actor=REVIEWER)
         self.assertEqual('accepted', accepted['status'])
         self.assertEqual('reviewer', self.store.get('Action', 'ACT-test')['ownerId'])
+        self.assertEqual('reviewer',self.store.get('Action','ACT-test')['commitments'][0]['ownerId'])
         self.assertEqual('Separate synthetic records custodian', latest_package['recordsCustodian'])
 
     def test_failed_transition_rolls_back_state_audit_and_outbox(self):
