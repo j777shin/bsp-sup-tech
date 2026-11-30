@@ -413,11 +413,11 @@
   "scenario_seeds": [
    {
     "id": "S1",
-    "institution": "Sample Rural Bank",
+    "institution": "Sample Thrift Bank — Review Fixture",
     "institution_id": "INS-0007",
     "used_for": "Wireframe bank for W1, W2, W7, W8 and vendor scenarios 1, 2, 3, 5",
     "storyline": "CAR 14.2%, LCR 128%, ROA 0.6% (watch), NPL 6.8% vs 6.5% threshold (signal 3 days old, new); stage 2 21%; top 20 borrowers 38%; loan growth 14% (above threshold); IDEA atypical movement in other assets (FRP submission 9 Dec, 1 day); SFI Pulse 4 negative items on branch closures (10 Dec, 2 days); impact Medium published 12 Dec; composite Adequate; RAM: retail lending (4) moderate/low/moderate net moderate, SME lending (3) high/low/moderate net high, treasury (2) low/moderate/low net low, deposits and payments (3) low/low/moderate net low; support Strong; 2 outstanding directives, 1 CAP item due, 0 requests pending, next exam 2027Q2; tickler 10 Dec 'Board approved new SME lending targets', 3 Dec 'Branch closures announced in two provinces'",
-    "note": "Wireframe labels it 'Thrift bank, Sub Sector II' despite the name; keep or rename before printing"
+    "note": "Fixture ID retained; name corrected to match thrift-bank classification and peers."
    },
    {
     "id": "S2",
@@ -1125,8 +1125,8 @@
    },
    {
     "institution_id": "INS-0007",
-    "name": "Sample Rural Bank",
-    "short_name": "SRB",
+    "name": "Sample Thrift Bank — Review Fixture",
+    "short_name": "STB",
     "institution_type": "thrift_bank",
     "sub_sector": "II",
     "department_id": "DEP-FSD5",
@@ -134912,7 +134912,7 @@
     "institution_id": "INS-0007",
     "published_at": "2026-06-13T07:45",
     "channel": "online_news",
-    "headline": "Sample Rural Bank launches new mobile banking app",
+    "headline": "Sample Thrift Bank — Review Fixture launches new mobile banking app",
     "risk_type": "operational",
     "sentiment_score": 0.51
    },
@@ -134975,7 +134975,7 @@
     "institution_id": "INS-0007",
     "published_at": "2026-07-08T19:40",
     "channel": "social_media",
-    "headline": "Sample Rural Bank launches housing loan promo",
+    "headline": "Sample Thrift Bank — Review Fixture launches housing loan promo",
     "risk_type": "credit",
     "sentiment_score": 0.52
    },
@@ -135119,7 +135119,7 @@
     "institution_id": "INS-0007",
     "published_at": "2026-08-13T19:29",
     "channel": "tv",
-    "headline": "Sample Rural Bank rolls out financial literacy drive",
+    "headline": "Sample Thrift Bank — Review Fixture rolls out financial literacy drive",
     "risk_type": "conduct",
     "sentiment_score": 0.01
    },
@@ -135245,7 +135245,7 @@
     "institution_id": "INS-0007",
     "published_at": "2026-09-04T02:19",
     "channel": "social_media",
-    "headline": "Sample Rural Bank joins industry anti-scam campaign",
+    "headline": "Sample Thrift Bank — Review Fixture joins industry anti-scam campaign",
     "risk_type": "money_laundering",
     "sentiment_score": 0.02
    },
@@ -135371,7 +135371,7 @@
     "institution_id": "INS-0007",
     "published_at": "2026-09-18T19:14",
     "channel": "radio",
-    "headline": "Sample Rural Bank joins industry anti-scam campaign",
+    "headline": "Sample Thrift Bank — Review Fixture joins industry anti-scam campaign",
     "risk_type": "money_laundering",
     "sentiment_score": 0.61
    },
@@ -135470,7 +135470,7 @@
     "institution_id": "INS-0007",
     "published_at": "2026-10-09T21:38",
     "channel": "tv",
-    "headline": "Sample Rural Bank joins industry anti-scam campaign",
+    "headline": "Sample Thrift Bank — Review Fixture joins industry anti-scam campaign",
     "risk_type": "money_laundering",
     "sentiment_score": 0.36
    },
@@ -135704,7 +135704,7 @@
     "institution_id": "INS-0007",
     "published_at": "2026-11-15T12:41",
     "channel": "online_news",
-    "headline": "Sample Rural Bank rolls out financial literacy drive",
+    "headline": "Sample Thrift Bank — Review Fixture rolls out financial literacy drive",
     "risk_type": "conduct",
     "sentiment_score": 0.52
    },
@@ -135866,7 +135866,7 @@
     "institution_id": "INS-0007",
     "published_at": "2026-12-10T08:30",
     "channel": "online_news",
-    "headline": "Sample Rural Bank to close branches in two provinces",
+    "headline": "Sample Thrift Bank — Review Fixture to close branches in two provinces",
     "risk_type": "operational",
     "sentiment_score": -0.59
    },
@@ -135875,7 +135875,7 @@
     "institution_id": "INS-0007",
     "published_at": "2026-12-10T10:15",
     "channel": "social_media",
-    "headline": "Customers worry as Sample Rural Bank shuts rural branches",
+    "headline": "Customers worry as Sample Thrift Bank — Review Fixture shuts rural branches",
     "risk_type": "operational",
     "sentiment_score": -0.74
    },
@@ -135884,7 +135884,7 @@
     "institution_id": "INS-0007",
     "published_at": "2026-12-10T13:40",
     "channel": "tv",
-    "headline": "Sample Rural Bank branch closures spark local complaints",
+    "headline": "Sample Thrift Bank — Review Fixture branch closures spark local complaints",
     "risk_type": "operational",
     "sentiment_score": -0.74
    },
@@ -135902,7 +135902,7 @@
     "institution_id": "INS-0007",
     "published_at": "2026-12-10T19:05",
     "channel": "radio",
-    "headline": "Local officials raise concerns over Sample Rural Bank branch exits",
+    "headline": "Local officials raise concerns over Sample Thrift Bank — Review Fixture branch exits",
     "risk_type": "operational",
     "sentiment_score": -0.57
    },
@@ -137120,7 +137120,7 @@
     "source": "sfi_pulse",
     "signal_type": "negative_news",
     "title": "SFI Pulse: 4 negative news items on branch closures",
-    "detail": "Sample Rural Bank to close branches in two provinces",
+    "detail": "Sample Thrift Bank — Review Fixture to close branches in two provinces",
     "severity": "high",
     "indicator_value_id": null,
     "threshold_id": null,
@@ -155816,7 +155816,7 @@
     "item_id": "AISI-0007-W50-2",
     "summary_id": "AIS-0007-2026W50",
     "order": 2,
-    "text": "SFI Pulse: 4 negative news items on branch closures (Sample Rural Bank to close branches in two provinces)",
+    "text": "SFI Pulse: 4 negative news items on branch closures (Sample Thrift Bank — Review Fixture to close branches in two provinces)",
     "signal_id": "SIG-00062",
     "source_label": "SFI Pulse",
     "source_date": "2026-12-10"

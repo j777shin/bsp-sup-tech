@@ -190,7 +190,7 @@ INSTITUTIONS = [
     (4, "Sample Highland Cooperative Bank", "SHCB", "cooperative_bank", "micro", "light", "manual_upload", None, 4.2, 0.35),
     (5, "Sample Harbor Digital Bank", "SHDB", "digital_bank", "medium", "standard", "api", "GRP-HARBOR", 38.0, 0.3),
     (6, "Sample Orient Digital Bank", "SODB", "digital_bank", "small", "standard", "api", "GRP-ORIENT", 21.5, 0.25),
-    (7, "Sample Rural Bank", "SRB", "thrift_bank", "small", "standard", "xml_upload", None, 18.4, 0.35),
+    (7, "Sample Thrift Bank — Review Fixture", "STB", "thrift_bank", "small", "standard", "xml_upload", None, 18.4, 0.35),
     (8, "Sample Thrift Bank", "STB", "thrift_bank", "medium", "standard", "xml_upload", None, 64.0, 0.3),
     (9, "Sample Savings Bank", "SSB", "thrift_bank", "medium", "standard", "xml_upload", None, 52.3, 0.3),
     (10, "Sample Orient Savings Bank", "SOSB", "thrift_bank", "medium", "standard", "api", "GRP-ORIENT", 96.0, 0.15),
@@ -832,8 +832,8 @@ class Generator:
                                   headline=pick(NEWS_POSITIVE[rt]).format(n=inst["name"]), risk_type=rt,
                                   sentiment=round(rng.uniform(-0.15, 0.8), 2), cluster=None))
         # negative clusters that SFI Pulse turns into signals
-        s1 = ["Sample Rural Bank to close branches in two provinces", "Customers worry as Sample Rural Bank shuts rural branches",
-              "Sample Rural Bank branch closures spark local complaints", "Local officials raise concerns over Sample Rural Bank branch exits"]
+        s1 = ["Sample Thrift Bank — Review Fixture to close branches in two provinces", "Customers worry as Sample Thrift Bank — Review Fixture shuts rural branches",
+              "Sample Thrift Bank — Review Fixture branch closures spark local complaints", "Local officials raise concerns over Sample Thrift Bank — Review Fixture branch exits"]
         for k, (h, m) in enumerate(((8, 30), (10, 15), (13, 40), (19, 5))):
             items.append(dict(num=7, when=datetime(2026, 12, 10, h, m), channel=channels[k], headline=s1[k], risk_type="operational",
                               sentiment=round(rng.uniform(-0.75, -0.5), 2), cluster="S1"))
