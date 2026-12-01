@@ -84,7 +84,7 @@ class WorkflowTests(unittest.TestCase):
         returned = self.command('assessment.review', {'decision': 'returned', 'versionId': review['versionId'], 'reason': 'Clarify the credit rationale.'}, actor=REVIEWER)
         self.assertIsNone(returned['activeReviewId'])
         self.assertEqual(review['versionId'], self.draft()['baselineVersionId'])
-        self.assertTrue(all(s['state'] == 'not_assessed' for s in self.draft()['sections']))
+        self.assertTrue(all(s['state'] == 'carried_forward_pending' for s in self.draft()['sections']))
         sections = self.reviewed_sections()
         sections[0].update(state='updated', rationale='Updated officer judgment after reviewing the cited source.')
         self.command('assessment.save', {'sections': sections})
@@ -205,7 +205,7 @@ class WorkflowTests(unittest.TestCase):
         sections = self.reviewed_sections()
         sections[0]['evidenceVersionIds'] = ['EVDV-INS-0011-1']
         self.assert_error('CONTEXT_MISMATCH', lambda: self.command('assessment.save', {'sections': sections}))
-        self.assertTrue(all(x['state'] == 'not_assessed' for x in self.draft()['sections']))
+        self.assertTrue(all(x['state'] == 'carried_forward_pending' for x in self.draft()['sections']))
 
     def test_immutable_response_and_reopen_history(self):
         self.issue()
@@ -223,6 +223,7 @@ class WorkflowTests(unittest.TestCase):
     def test_precise_citation_range_validated_and_frozen_in_submission(self):
         sections = self.reviewed_sections()
         sections[0]['evidenceCitations'] = [{'versionId': EVID, 'locator': {'section': 'Credit file review', 'startLine': 6, 'endLine': 8}}]
+        sections[0]['state'] = 'updated'
         self.command('assessment.save', {'sections': sections})
         assessment = self.command('assessment.submit')
         version = self.store.get('AssessmentVersion', assessment['lastSubmittedVersionId'])
@@ -244,7 +245,7 @@ class WorkflowTests(unittest.TestCase):
             sections = self.reviewed_sections()
             sections[0]['evidenceCitations'] = [citation]
             self.assert_error('INVALID_CITATION', lambda: self.command('assessment.save', {'sections': sections}))
-        self.assertEqual('not_assessed', self.draft()['sections'][0]['state'])
+        self.assertEqual('carried_forward_pending', self.draft()['sections'][0]['state'])
 
     def test_overdue_work_needs_explicit_authorized_escalation(self):
         from app.backend.service import evaluate_overdue

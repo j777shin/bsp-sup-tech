@@ -8,7 +8,7 @@ import copy
 import re
 from .core import DomainError, require, uid, digest, utc_now
 
-SECTION_STATES = {'not_assessed', 'evidence_missing', 'carried_forward_reviewed', 'updated', 'not_applicable'}
+SECTION_STATES = {'carried_forward_pending', 'not_assessed', 'evidence_missing', 'carried_forward_reviewed', 'updated', 'not_applicable'}
 RISK = {'low', 'moderate', 'above_average', 'high'}
 QRM = {'strong', 'acceptable', 'needs_improvement', 'weak'}
 ACTION_ACTIVE = {'awaiting_response', 'under_follow_up', 'escalated'}
@@ -97,6 +97,88 @@ def _save(store, kind, row, patch):
     return store.save(kind, row['id'], data)
 
 
+
+# Carry-forward is a confirmation of unchanged approved work, never a completion
+# shortcut. Existing drafts are assessed by immutable source identity and content;
+# no migration rewrites historical snapshots or supplies a rationale.
+_CARRY_METADATA = {'state', 'reviewedBy', 'reviewedAt', 'carryOrigin', 'baselineSectionId', 'adoptionProvenance'}
+
+
+def _section_content(section):
+    return {k: v for k, v in section.items() if k not in _CARRY_METADATA}
+
+
+def _carry_reason(store, assessment, section, before=None, allow_reviewed=False, allow_unassessed=False):
+    baseline_id = assessment.get('approvedVersionId')
+    baseline = store.get('AssessmentVersion', baseline_id) if baseline_id else None
+    if not baseline or baseline.get('assessmentId') != assessment['id'] or baseline['institutionId'] != assessment['institutionId']:
+        return 'No identified approved assessment baseline.'
+    source = next((item for item in baseline['sections'] if item['id'] == section['id']), None)
+    if source is None:
+        return 'This section has not been carried from the approved assessment.'
+    current_state = (before or section).get('state')
+    if current_state == 'not_assessed' and not allow_unassessed:
+        return 'This section is unassessed; review it individually.'
+    if current_state == 'carried_forward_pending':
+        origin = section.get('carryOrigin', {})
+        if origin.get('kind') != 'approved_assessment' or origin.get('versionId') != baseline_id or section.get('baselineSectionId') != section['id']:
+            return 'The carried section has no identified approved source.'
+    if current_state == 'evidence_missing':
+        return 'Evidence is missing; resolve this section individually.'
+    if current_state in {'updated', 'not_applicable'}:
+        return 'An explicit current judgment is already recorded.'
+    if current_state == 'carried_forward_reviewed' and not allow_reviewed:
+        return 'This carried section is already reviewed.'
+    if source.get('state') in {'not_assessed', 'evidence_missing', 'not_applicable'}:
+        return 'The approved source does not contain an assessed judgment to carry.'
+    if _section_content(section) != _section_content(source):
+        return 'The content differs from the approved baseline; record an updated judgment.'
+    if not isinstance(section.get('rationale'), str) or not section['rationale'].strip():
+        return 'A supervisory rationale is missing.'
+    refs = section.get('evidenceVersionIds', [])
+    if not refs:
+        return 'Select adequate evidence for this section.'
+    try:
+        _evidence(store, refs, assessment['institutionId'], required=True, citations=section.get('evidenceCitations'))
+    except DomainError:
+        return 'Review the selected evidence and its cited passages.'
+    for ref in refs:
+        version = store.get('EvidenceVersion', ref)
+        if not version or version.get('qualityStatus') != 'verified':
+            return 'Selected evidence is not verified; assess this section individually.'
+        document = store.get('EvidenceDocument', version.get('documentId'))
+        if not document or document.get('currentVersionId') != ref:
+            return 'Evidence has changed since approval; review the corrected source individually.'
+    return None
+
+
+def carry_forward_preview(store, assessment):
+    draft = store.get('AssessmentDraft', assessment.get('currentDraftId')) if assessment.get('currentDraftId') else None
+    result = {'assessmentId': assessment['id'], 'baselineVersionId': assessment.get('approvedVersionId'), 'eligible': [], 'manualEligible': [], 'unresolved': [], 'policy': 'Only unchanged sections from the approved assessment with verified current evidence can be reviewed together. Missing or changed work needs an individual judgment.'}
+    if not draft or draft.get('status') != 'editable' or assessment.get('activeReviewId'):
+        return result
+    for section in draft['sections']:
+        reason = _carry_reason(store, assessment, section)
+        item = {'sectionId': section['id'], 'label': section['label'], 'state': section['state']}
+        if _carry_reason(store, assessment, section, allow_reviewed=True, allow_unassessed=True) is None:
+            result['manualEligible'].append(item)
+        if reason:
+            result['unresolved'].append({**item, 'reason': reason})
+        else:
+            result['eligible'].append({**item, 'baselineSectionId': section['id']})
+    return result
+
+
+def _carry_metadata(section, approved_version):
+    source = next((s for s in approved_version['sections'] if s['id'] == section['id']), None) if approved_version else None
+    if source and _section_content(section) == _section_content(source):
+        section['carryOrigin'] = {'kind': 'approved_assessment', 'versionId': approved_version['id']}
+        section['baselineSectionId'] = source['id']
+    else:
+        section.pop('carryOrigin', None)
+        section.pop('baselineSectionId', None)
+
+
 def seed(store, fixture):
     """Add a prior approved synthetic RAM and an explicitly unreviewed successor.
 
@@ -139,7 +221,11 @@ def seed(store, fixture):
         draft_id = 'DRF-' + iid + '-initial'
         draft_sections = copy.deepcopy(sections)
         for section in draft_sections:
-            section['state'] = 'not_assessed'
+            section['state'] = 'carried_forward_pending'
+            section['carryOrigin'] = {'kind': 'approved_assessment', 'versionId': approved_id}
+            section['baselineSectionId'] = section['id']
+            if _carry_reason(store, {'id': aid, 'institutionId': iid, 'approvedVersionId': approved_id}, section) is not None:
+                section['state'] = 'not_assessed'
         store.create('AssessmentDraft', draft_id, iid, {'assessmentId': aid, 'concernId': cid, 'period': '2026Q3', 'baselineVersionId': approved_id, 'sections': draft_sections, 'status': 'editable', 'createdBy': 'synthetic-fixture'})
         store.create('Assessment', aid, iid, {'concernId': cid, 'period': '2026Q3', 'assessmentType': 'continuing_offsite', 'approvedVersionId': approved_id, 'currentDraftId': draft_id, 'activeReviewId': None, 'lastSubmittedVersionId': None, 'policyStatus': 'Demonstration policy awaiting BSP validation; no automated risk aggregation.'})
         fid = 'FNG-' + iid
@@ -150,12 +236,16 @@ def seed(store, fixture):
         store.create('Finding', fid, iid, {'concernId': cid, 'currentVersionId': fvid, 'approvedVersionId': fvid, 'approval': {'actorId': 'synthetic-fixture', 'reason': 'Scenario prior approval', 'contentHash': digest(content), 'versionId': fvid}})
 
 
-def _validate_sections(store, draft, incoming, actor, institution_id):
+def _validate_sections(store, draft, incoming, actor, institution_id, reviewed_section_ids=None):
     require(isinstance(incoming, list) and len(incoming) <= 250, 422, 'DOMAIN_VALIDATION', 'Sections must be a bounded array.')
     require(all(isinstance(s, dict) and isinstance(s.get('id'), str) for s in incoming), 422, 'DOMAIN_VALIDATION', 'Every section needs a valid identifier.')
     current = {s['id']: s for s in draft['sections']}
     require(len(incoming) == len(current) and {s.get('id') for s in incoming if isinstance(s, dict)} == set(current), 422, 'DOMAIN_VALIDATION', 'Keep the complete RAM, support and overlay section manifest.')
+    if reviewed_section_ids is not None:
+        require(isinstance(reviewed_section_ids, list) and all(isinstance(value, str) for value in reviewed_section_ids) and len(set(reviewed_section_ids)) == len(reviewed_section_ids) and set(reviewed_section_ids) <= set(current), 422, 'DOMAIN_VALIDATION', 'Choose valid sections to save.')
     result = []
+    assessment = _get(store, 'Assessment', draft['assessmentId'], institution_id)
+    approved_version = store.get('AssessmentVersion', assessment.get('approvedVersionId')) if assessment.get('approvedVersionId') else None
     editable = {'id', 'state', 'rationale', 'inherentRisk', 'riskManagement', 'netRisk', 'rating', 'evidenceVersionIds', 'evidenceCitations'}
     for raw in incoming:
         require(isinstance(raw, dict), 422, 'DOMAIN_VALIDATION', 'Invalid section.')
@@ -164,6 +254,7 @@ def _validate_sections(store, draft, incoming, actor, institution_id):
         require(not (set(raw) - set(before) - editable), 400, 'UNSUPPORTED_FIELD', 'Unsupported section field.')
         state = raw.get('state', before['state'])
         require(isinstance(state, str) and state in SECTION_STATES, 422, 'DOMAIN_VALIDATION', 'Unknown section state.')
+        require(state != 'carried_forward_pending' or before['state'] == 'carried_forward_pending', 422, 'INVALID_CARRY_FORWARD', 'Pending carried sections are created only from a verified approved source.')
         rationale = _text(raw.get('rationale', ''), 'Section rationale', required=state != 'not_assessed')
         refs = raw.get('evidenceVersionIds', [])
         citation_manifest = _evidence(store, refs, institution_id, required=state in {'updated', 'carried_forward_reviewed'}, citations=raw.get('evidenceCitations'))
@@ -178,19 +269,33 @@ def _validate_sections(store, draft, incoming, actor, institution_id):
             require(section.get('netRisk') in tuple(RISK) or state in {'not_assessed', 'not_applicable', 'evidence_missing'}, 422, 'DOMAIN_VALIDATION', 'Net risk is an explicit officer judgment.')
         elif section.get('rating') is not None:
             require(section['rating'] in tuple(QRM | RISK | {'adequate', 'critical'}), 422, 'DOMAIN_VALIDATION', 'Choose a valid support/overlay rating.')
-        if state in {'updated', 'carried_forward_reviewed', 'not_applicable', 'evidence_missing'}:
+        content_changed = state != before['state'] or _section_content(section) != _section_content(before)
+        explicitly_reviewed = reviewed_section_ids is not None and section['id'] in reviewed_section_ids
+        if state == 'carried_forward_reviewed' and (content_changed or explicitly_reviewed):
+            carry_reason = _carry_reason(store, assessment, section, before=before, allow_reviewed=True, allow_unassessed=True)
+            require(carry_reason is None, 422, 'INVALID_CARRY_FORWARD', carry_reason or 'Carry-forward requires an unchanged approved judgment.')
+        if content_changed or explicitly_reviewed:
+            _carry_metadata(section, approved_version)
+        if state in {'updated', 'carried_forward_reviewed', 'not_applicable', 'evidence_missing'} and (content_changed or explicitly_reviewed):
             section['reviewedBy'] = actor['id']
             section['reviewedAt'] = utc_now()
+        if state in {'not_assessed', 'carried_forward_pending'} and (content_changed or explicitly_reviewed):
+            section.pop('reviewedBy', None)
+            section.pop('reviewedAt', None)
         result.append(section)
     return result
 
 
 def _successor(store, assessment, version, actor):
     sections = copy.deepcopy(version['sections'])
+    approved_version = store.get('AssessmentVersion', assessment.get('approvedVersionId')) if assessment.get('approvedVersionId') else None
     for section in sections:
         section['state'] = 'not_assessed'
         section.pop('reviewedBy', None)
         section.pop('reviewedAt', None)
+        _carry_metadata(section, approved_version)
+        if _carry_reason(store, assessment, section, allow_unassessed=True) is None:
+            section['state'] = 'carried_forward_pending'
     draft = store.create('AssessmentDraft', uid('DRF'), assessment['institutionId'], {'assessmentId': assessment['id'], 'concernId': assessment['concernId'], 'period': assessment['period'], 'baselineVersionId': version['id'], 'sections': sections, 'status': 'editable', 'createdBy': actor['id'], 'createdAt': utc_now()})
     return draft
 
@@ -213,21 +318,40 @@ def _assessment(store, actor, command, resource_id, iid, payload):
     assessment = _get(store, 'Assessment', resource_id, iid)
     if command == 'assessment.save':
         _role(actor, 'officer')
-        _fields(payload, {'sections'})
+        _fields(payload, {'sections', 'sectionIds'})
         require(assessment.get('currentDraftId') and not assessment.get('activeReviewId'), 409, 'INVALID_TRANSITION', 'No editable draft while an exact submission is in review.')
         draft = _get(store, 'AssessmentDraft', assessment['currentDraftId'], iid)
         require(draft['status'] == 'editable', 409, 'INVALID_TRANSITION', 'This draft is frozen.')
-        sections = _validate_sections(store, draft, payload.get('sections'), actor, iid)
+        sections = _validate_sections(store, draft, payload.get('sections'), actor, iid, reviewed_section_ids=payload.get('sectionIds'))
         _save(store, 'AssessmentDraft', draft, {'sections': sections, 'updatedBy': actor['id'], 'updatedAt': utc_now()})
         assessment = _save(store, 'Assessment', assessment, {})
         return _event(store, actor, command, 'Assessment', assessment)
+    if command == 'assessment.reviewCarried':
+        _role(actor, 'officer')
+        _fields(payload, {'sectionIds', 'baselineVersionId'})
+        require(assessment.get('currentDraftId') and not assessment.get('activeReviewId'), 409, 'INVALID_TRANSITION', 'An editable assessment draft is required.')
+        require(payload.get('baselineVersionId') == assessment.get('approvedVersionId'), 409, 'EXACT_VERSION_MISMATCH', 'The approved baseline changed. Review the current baseline before carrying sections.')
+        chosen = payload.get('sectionIds')
+        require(isinstance(chosen, list) and chosen and len(chosen) <= 250 and all(isinstance(value, str) for value in chosen) and len(set(chosen)) == len(chosen), 422, 'DOMAIN_VALIDATION', 'Choose the carried sections you have reviewed.')
+        preview = carry_forward_preview(store, assessment)
+        allowed = {item['sectionId'] for item in preview['eligible']}
+        require(set(chosen) <= allowed, 422, 'INVALID_CARRY_FORWARD', 'Selected sections include missing, changed or unassessed work that cannot be carried from the approved assessment.')
+        draft = _get(store, 'AssessmentDraft', assessment['currentDraftId'], iid)
+        sections = copy.deepcopy(draft['sections'])
+        for section in sections:
+            if section['id'] in chosen:
+                section['state'] = 'carried_forward_reviewed'
+        validated = _validate_sections(store, draft, sections, actor, iid, reviewed_section_ids=chosen)
+        _save(store, 'AssessmentDraft', draft, {'sections': validated, 'updatedBy': actor['id'], 'updatedAt': utc_now()})
+        assessment = _save(store, 'Assessment', assessment, {})
+        return _event(store, actor, command, 'Assessment', assessment, details={'approvedBaselineVersionId': payload['baselineVersionId'], 'sectionIds': chosen})
     if command == 'assessment.submit':
         _role(actor, 'officer')
         _fields(payload, set())
         require(assessment.get('currentDraftId') and not assessment.get('activeReviewId'), 409, 'INVALID_TRANSITION', 'An editable draft is required and no other review may be open.')
         draft = _get(store, 'AssessmentDraft', assessment['currentDraftId'], iid)
         require(draft['status'] == 'editable', 409, 'INVALID_TRANSITION', 'The draft is already frozen.')
-        require(draft['sections'] and all(s['state'] != 'not_assessed' and s.get('reviewedBy') for s in draft['sections']), 422, 'SECTIONS_NOT_REVIEWED', 'Explicitly review every section before submission.')
+        require(draft['sections'] and all(s['state'] not in {'not_assessed', 'carried_forward_pending'} and s.get('reviewedBy') for s in draft['sections']), 422, 'SECTIONS_NOT_REVIEWED', 'Explicitly review every section before submission.')
         refs = sorted({ref for s in draft['sections'] for ref in s.get('evidenceVersionIds', [])})
         content = {'assessmentId': assessment['id'], 'concernId': assessment['concernId'], 'period': assessment['period'], 'sections': copy.deepcopy(draft['sections']), 'baselineVersionId': draft['baselineVersionId'], 'evidenceManifest': _evidence(store, refs, iid, citations=[citation for section in draft['sections'] for citation in section.get('evidenceCitations', _flatten_citations(_evidence(store, section.get('evidenceVersionIds', []), iid)))])}
         version = store.create('AssessmentVersion', uid('ASV'), iid, {**content, 'contentHash': digest(content), 'submittedBy': actor['id'], 'submittedAt': utc_now()}, immutable=True)

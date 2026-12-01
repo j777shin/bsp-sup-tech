@@ -19,10 +19,7 @@ IDENTITIES = {
 
 
 def fixture():
-    doc = json.loads((ROOT/'synthetic/output/dsp_synthetic_data.json').read_text())
-    bank = next(x for x in doc['tables']['Institution'] if x['institution_id']=='INS-0007')
-    bank.update(name='Sample Thrift Bank — Review Fixture', short_name='STB')
-    return doc
+    return json.loads((ROOT/'synthetic/output/dsp_synthetic_data.json').read_text())
 
 
 def initialize(path):
@@ -129,46 +126,108 @@ def metrics(store, scopes, period, instant=EVALUATION_INSTANT):
             'overdueCAP':'Distinct required, unverified commitments before the business date, after issuance and in an eligible follow-up state. All open obligations; not limited to the originating quarter.'}}
 
 
-def workspace(store,actor,query):
+def workspace(store, actor, query):
+    """Read one authorized snapshot and resolve explicit/unique context only.
+
+    Queues remain available through the portfolio read model. A selected record
+    is never inferred from the order of the stored Assessment or Concern arrays.
+    """
     inst = query.get('institution') or actor['institutions'][0]
-    authorize(actor,inst)
-    document=fixture()
-    permitted_institutions=[i for i in document['tables']['Institution'] if i['institution_id'] in actor['institutions']]
-    permitted_group_ids={i.get('group_id') for i in permitted_institutions}
-    groups=[{**g,'lead_institution_id':g['lead_institution_id'] if g['lead_institution_id'] in actor['institutions'] else None} for g in document['tables']['FinancialGroup'] if g['group_id'] in permitted_group_ids]
-    group_id=query.get('group')
-    group=next((g for g in groups if g['group_id']==group_id),None) if group_id else None
+    authorize(actor, inst)
+    document = fixture()
+    all_permitted = [i for i in document['tables']['Institution'] if i['institution_id'] in actor['institutions']]
+    permitted_institutions = list(all_permitted)
+    permitted_group_ids = {i.get('group_id') for i in permitted_institutions}
+    groups = [{**g, 'lead_institution_id': g['lead_institution_id'] if g['lead_institution_id'] in actor['institutions'] else None} for g in document['tables']['FinancialGroup'] if g['group_id'] in permitted_group_ids]
+    group_id = query.get('group')
+    group = next((g for g in groups if g['group_id'] == group_id), None) if group_id else None
     if group_id:
-        require(group,403,'FORBIDDEN','This identity has no permitted members in the selected group.')
-        permitted_institutions=[i for i in permitted_institutions if i.get('group_id')==group_id]
-        require(inst in {i['institution_id'] for i in permitted_institutions},422,'CONTEXT_MISMATCH','The institution is outside the selected group.')
-    period_id = query.get('period','2026Q3')
-    require(period_id in PERIODS,422,'INVALID_PERIOD','Choose a supported reporting period.')
-    for name,kind in [('concern','Concern'),('assessment','Assessment')]:
-        if query.get(name):
-            value = store.get(kind,query[name])
-            require(value and value['institutionId']==inst,422,'CONTEXT_MISMATCH',name+' does not belong to this institution.')
-            if name=='assessment':
-                require(value.get('period')==period_id,422,'CONTEXT_MISMATCH','Assessment belongs to a different reporting period.')
-    concern_id=query.get('concern')
-    assessment_id=query.get('assessment')
-    if assessment_id and concern_id:
-        require(store.get('Assessment',assessment_id).get('concernId')==concern_id,422,'CONTEXT_MISMATCH','The assessment is linked to a different concern.')
+        require(group, 403, 'FORBIDDEN', 'This identity has no permitted members in the selected group.')
+        permitted_institutions = [i for i in permitted_institutions if i.get('group_id') == group_id]
+        require(inst in {i['institution_id'] for i in permitted_institutions}, 422, 'CONTEXT_MISMATCH', 'The institution is outside the selected group.')
+    period_id = query.get('period', '2026Q3')
+    require(period_id in PERIODS, 422, 'INVALID_PERIOD', 'Choose a supported reporting period.')
+    clock = {'evaluationInstant': EVALUATION_INSTANT, 'businessTimezone': BUSINESS_TIMEZONE, 'businessDate': business_date(), 'mode': 'Scenario clock'}
     with store.transaction():
         resources = {}
-        for row in store.conn.execute('SELECT * FROM resources WHERE institution_id=? OR institution_id IS NULL ORDER BY rowid',(inst,)):
-            resource=store._row(row)
-            if row['kind'] in ('Observation','Evaluation','Assessment') and resource.get('period') != period_id:
+        for row in store.conn.execute('SELECT * FROM resources WHERE institution_id=? OR institution_id IS NULL ORDER BY rowid', (inst,)):
+            resource = store._row(row)
+            if row['kind'] in ('Observation', 'Evaluation') and resource.get('period') != period_id:
                 continue
-            resources.setdefault(row['kind'],[]).append(resource)
-        result_metrics = metrics(store,[inst],PERIODS[period_id])
-        events = [dict(r) for r in store.conn.execute('SELECT * FROM audit WHERE institution_id=? ORDER BY sequence DESC LIMIT 100',(inst,))]
-    institutions = permitted_institutions
-    return {'actor':actor,'institutions':institutions,'allPermittedInstitutions':[i for i in document['tables']['Institution'] if i['institution_id'] in actor['institutions']],'groups':groups,'group':group,'groupCoverage':{'authorizedMembers':len(permitted_institutions) if group else None,'description':'Only authorized member institutions are shown; judgments remain institution-specific.'},'institution':next(i for i in institutions if i['institution_id']==inst),
-            'period':PERIODS[period_id],'resources':resources,'metrics':result_metrics,'audit':events,
-            'clock':{'evaluationInstant':EVALUATION_INSTANT,'businessTimezone':BUSINESS_TIMEZONE,'businessDate':business_date(),'mode':'Scenario clock'},
-            'capabilities':{'workflow':'Working','evidence':'Working','manualImport':'Working','indicators':'Working','identity':'Local demo identity',
-                            'AI':'Simulated','externalIssuance':'Simulated or manually recorded','enterpriseSSO':'Disabled','externalConnectors':'Planned'}}
+            resources.setdefault(row['kind'], []).append(resource)
+        assessment_candidates = [a for a in resources.get('Assessment', []) if a.get('period') == period_id]
+        concerns = resources.get('Concern', [])
+        requested_assessment, requested_concern, requested_review = (query.get(k) for k in ('assessment', 'concern', 'review'))
+        assessment = concern = review = None
+        assessment_selection = concern_selection = 'none'
+        if requested_concern:
+            concern = next((c for c in concerns if c['id'] == requested_concern), None)
+            require(concern, 422, 'CONTEXT_MISMATCH', 'The concern does not belong to this institution.')
+            concern_selection = 'explicit'
+        if requested_review:
+            review = next((r for r in resources.get('Review', []) if r['id'] == requested_review), None)
+            require(review, 422, 'CONTEXT_MISMATCH', 'The review does not belong to this institution.')
+            require(not requested_assessment or requested_assessment == review.get('assessmentId'), 422, 'CONTEXT_MISMATCH', 'The review belongs to a different assessment.')
+            requested_assessment = review.get('assessmentId')
+        if requested_assessment:
+            assessment = next((a for a in assessment_candidates if a['id'] == requested_assessment), None)
+            require(assessment, 422, 'CONTEXT_MISMATCH', 'The assessment does not belong to this institution and reporting period.')
+            require(not concern or assessment.get('concernId') == concern['id'], 422, 'CONTEXT_MISMATCH', 'The assessment is linked to a different concern.')
+            assessment_selection = 'explicit'
+        else:
+            candidates = [a for a in assessment_candidates if not concern or a.get('concernId') == concern['id']]
+            if len(candidates) == 1:
+                assessment, assessment_selection = candidates[0], 'unique'
+            elif len(candidates) > 1:
+                assessment_selection = 'ambiguous'
+        if assessment:
+            linked_concern = next((c for c in concerns if c['id'] == assessment.get('concernId')), None)
+            require(linked_concern, 422, 'CONTEXT_MISMATCH', 'The assessment has no valid linked concern in this institution.')
+            concern = linked_concern
+            if concern_selection != 'explicit':
+                concern_selection = 'assessment'
+            if review:
+                require(review.get('assessmentId') == assessment['id'], 422, 'CONTEXT_MISMATCH', 'The review belongs to a different assessment.')
+                submitted = store.get('AssessmentVersion', review.get('versionId'))
+                require(submitted and submitted.get('assessmentId') == assessment['id'] and submitted.get('period') == period_id and submitted['institutionId'] == inst, 422, 'CONTEXT_MISMATCH', 'The submitted review version does not match this assessment context.')
+            elif assessment.get('activeReviewId'):
+                review = next((r for r in resources.get('Review', []) if r['id'] == assessment['activeReviewId']), None)
+        elif not concern:
+            if len(concerns) == 1:
+                concern, concern_selection = concerns[0], 'unique'
+            elif len(concerns) > 1:
+                concern_selection = 'ambiguous'
+        selectable_assessments = [a for a in assessment_candidates if not requested_concern or a.get('concernId') == requested_concern]
+        resources['Assessment'] = [assessment] if assessment else selectable_assessments
+        if assessment:
+            aid = assessment['id']
+            for kind in ('AssessmentDraft', 'AssessmentVersion', 'Review'):
+                resources[kind] = [r for r in resources.get(kind, []) if r.get('assessmentId') == aid]
+            manifests = [r for r in resources.get('GenerationManifest', []) if r.get('assessmentId') == aid]
+            manifest_ids = {r['id'] for r in manifests}
+            resources['GenerationManifest'] = manifests
+            resources['GenerationRun'] = [r for r in resources.get('GenerationRun', []) if r.get('manifestId') in manifest_ids]
+            resources['GenerationAdoption'] = [r for r in resources.get('GenerationAdoption', []) if r.get('manifestId') in manifest_ids]
+        result_metrics = metrics(store, [inst], PERIODS[period_id])
+        events = [dict(r) for r in store.conn.execute('SELECT * FROM audit WHERE institution_id=? ORDER BY sequence DESC LIMIT 100', (inst,))]
+        from .workflow import carry_forward_preview
+        carry_preview = carry_forward_preview(store, assessment) if assessment else None
+        from .readmodels import portfolio
+        portfolio_data = portfolio(store, actor, query, document, clock)
+    return {
+        'actor': actor, 'institutions': permitted_institutions, 'allPermittedInstitutions': all_permitted,
+        'groups': groups, 'group': group,
+        'groupCoverage': {'authorizedMembers': len(permitted_institutions) if group else None, 'description': 'Only authorized member institutions are shown; judgments remain institution-specific.'},
+        'institution': next(i for i in permitted_institutions if i['institution_id'] == inst), 'period': PERIODS[period_id],
+        'selectedAssessmentId': assessment['id'] if assessment else None, 'selectedConcernId': concern['id'] if concern else None,
+        'selectedReviewId': review['id'] if review else None,
+        'selection': {'assessment': assessment_selection, 'concern': concern_selection},
+        'selectionOptions': {'assessments': [{'id': a['id'], 'title': a.get('title') or 'Supervisory assessment', 'period': a.get('period'), 'concernId': a.get('concernId')} for a in selectable_assessments],
+                             'concerns': [{'id': c['id'], 'title': c['title'], 'status': c['status']} for c in concerns]},
+        'carryForwardPreview': carry_preview, 'resources': resources, 'metrics': result_metrics, 'portfolio': portfolio_data,
+        'audit': events, 'clock': clock,
+        'directory': [{'id': p['id'], 'name': p['name'], 'role': p['role']} for p in IDENTITIES.values() if set(p['institutions']) & set(actor['institutions'])],
+        'capabilities': {'workflow': 'Working', 'evidence': 'Working', 'manualImport': 'Working', 'indicators': 'Working', 'identity': 'Local demo identity', 'AI': 'Simulated', 'externalIssuance': 'Simulated or manually recorded', 'enterpriseSSO': 'Disabled', 'externalConnectors': 'Planned'}}
 
 
 FORBIDDEN_FIELDS = {'actor','actorId','actor_id','role','approvedBy','approved_by','approved_by_user_id','reviewerId','authority'}
