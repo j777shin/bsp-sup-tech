@@ -11,8 +11,9 @@ Open http://127.0.0.1:8765/app/ . Records persist in ignored `.local/supervision
 See the root [README](../README.md) for verified macOS setup, identities, repeatable demonstration, tests and safe reset; [CONTRIBUTING](../CONTRIBUTING.md) for collaboration; [implementation status](../docs/implementation-status.md) and [architecture](../docs/architecture.md) for decisions and limitations.
 
 - `js/main.js`: shell, hash navigation, shared context, save/retry/conflict recovery.
-- `js/workspace.js`: operational screens, forms and exact-version evidence viewer.
-- `styles.css`: visual tokens and responsive layout; upgrade tokens retain aliases for About.
+- `js/workspace.js`: small route dispatcher; `js/workspace/*.js` contain focused operational screens.
+- `styles.css`: one visual-token and shared-component system; `about.css` scopes historical layouts and `assessment.css` supplies workbench components.
+- `js/components.js` and `js/evidence.js`: shared labels, dates, tables, confirmations, deliberate evidence choices and responsive exact-version viewer.
 - `backend/`: SQLite storage, local sessions, authoritative domain workflows, evidence/indicator imports, management/evaluator and simulated drafting.
 - `js/screens/{home,flow,coverage,scenarios}.js`: retained read-only historical explanatory content under About.
 - `js/data.js` and `js/m365.js`: compatibility reads for About; operational writes use the service. Old individual screen modules remain in the tree for historical reference but are not operational route handlers.

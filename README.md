@@ -24,13 +24,13 @@ No `.env` is read for this local service. The existing `.env.example` concerns t
 
 ## Repeatable demonstration
 
-1. Select **Lara Santos (demo) · officer**, `Sample Thrift Bank — Review Fixture` (`INS-0007`), `2026Q3`. Open Evidence and inspect the synthetic document and its cited lines.
-2. Open Assessments & reviews. Inspect the prior approved version and RAM, confirm review of carried sections, then edit a section’s state, ratings, rationale and citation lines. Save and submit. The editable draft disappears; the immutable submitted card remains.
-3. Switch to **Teresa Villanueva (demo) · reviewer**, open Reviews, compare the exact submitted version with its declared baseline, enter a rationale and return it.
-4. Switch to officer. Review the successor draft, revise and resubmit. Switch to reviewer and approve this exact version. Finding wording has its own amendment and approval workflow.
-5. As officer, propose an action linked to the approved finding, three required items and a commitment. As reviewer authorize the exact terms. As officer record **simulated issuance** and a simulation reference. No messages are sent.
-6. Record response items and an institution completion claim. As reviewer explicitly accept adequate items, verify the commitment with evidence, then authorize closure. Partial receipt or self-reported completion cannot close work. The concern remains open.
-7. Reload or restart the service. The record, immutable versions and audit remain. Management counts and drilldowns share the same snapshot and deadline predicate. An already-past deadline is eligible only after issuance. Evaluate overdue work, then make a separate authorized escalation decision.
+1. Open **Demo settings** from the header identity menu and select **Lara Santos · officer**, `Sample Thrift Bank 07` (`INS-0007`), `2026Q3`. Open Evidence and inspect the synthetic document and its cited lines.
+2. Open the selected assessment from My work, the institution detail or Assessments & reviews. Inspect its approved version and full RAM. New synthetic drafts identify genuine carried sections as **Carried forward · review needed**: preview, select and confirm only unchanged eligible sections. **Not assessed** and **Evidence missing** are never bulk-promoted. Existing local drafts keep their original states; review their sections individually rather than resetting data. Select a matrix cell, review its rationale/ratings and deliberately chosen evidence/cited lines, then Save section and Submit for review. Submitted content is preserved and no competing draft opens.
+3. In Demo settings switch to **Teresa Villanueva · reviewer**. Open the eligible review pool or Reviews queue. Compare the selected submitted version with its declared baseline, filter changed/unchanged sections, enter a rationale and choose **Return for revision**. Confirm the displayed submission.
+4. Switch to officer, select that successor assessment, review unresolved sections, revise and resubmit. Switch to reviewer and choose **Approve assessment**, confirming this exact submission. Finding wording has its own amendment and approval workflow.
+5. As officer, open the selected institution’s Actions register and choose **Propose action**, linked to the approved finding, three required items and a commitment. As reviewer authorize the exact terms. As officer record **simulated issuance** and a simulation reference. No messages are sent.
+6. Record only the response items actually received, deliberately select relevant evidence for each, and record any institution completion claim. As reviewer explicitly accept adequate items, verify the commitment with evidence, then authorize closure. Partial receipt or self-reported completion cannot close work. The concern remains open.
+7. My work distinguishes explicit personal assignment from an eligible team pool across permitted institutions. Counts open the matching filtered queues. Reload or restart the service. The record, immutable versions and audit remain. Management counts and drilldowns share the same snapshot and deadline predicate. An already-past deadline is eligible only after issuance. Evaluate overdue work, then make a separate authorized escalation decision.
 
 Officer and reviewer are scoped to `INS-0007` and `INS-0011`. **Restricted officer (demo)** is scoped only to `INS-0001`; switching to this identity demonstrates server enforcement. Group context lists only permitted member institutions and never invents an aggregated group rating. These are server sessions in explicit demo mode, **not enterprise SSO**.
 
@@ -58,7 +58,7 @@ This evaluates overdue obligations transactionally using the fixed scenario cloc
 
 Evidence supports UTF-8 **plain text** only. Other formats receive an explicit rejection; convert them to text for this demo while retaining originals in the approved source repository. Evidence text is rendered as text and downloaded as `text/plain`, never executed. Limits: 1 MiB HTTP request; evidence batch 256 KB, up to 50 items, 100 KB per text document; indicator batch up to 100 items.
 
-Evidence → Controlled manual import takes a JSON **array**, previews row errors and requires an explicit commit. Example:
+Evidence → **Import evidence** supports structured metadata and optional UTF-8 `.txt` file content. Preview validation, correct errors and explicitly commit. Indicator observations have a structured entry form with decimal source units; Advanced JSON accepts the arrays below:
 
 ```json
 [{"title":"Synthetic credit file review","sourceOwner":"Institution reporting team","period":"2026Q3","receivedDate":"2026-10-15","version":"1","content":"Section 1. Review\nThree files require verification.","qualityStatus":"unverified"}]
@@ -77,30 +77,32 @@ Identical document versions/hashes and observation identities/hashes are idempot
 | Change | Entry point |
 |---|---|
 | Navigation, hash/deep links, context, save recovery | `app/js/main.js` |
-| Operational screens, forms and evidence viewer | `app/js/workspace.js` |
-| Visual tokens, responsive layout, focus | `app/styles.css` (`:root` upgrade tokens near end) |
+| Screen map and operational modules | `docs/ui-screen-map.md`, `app/js/workspace/*.js` |
+| Shared labels/dates/tables, evidence choices/viewer | `app/js/components.js`, `app/js/evidence.js` |
+| Visual tokens, responsive layout, focus | `app/styles.css`, scoped `app/about.css` and `app/assessment.css` |
 | Static explanatory pages | `app/js/screens/{home,flow,coverage,scenarios}.js` |
 | Transactional storage, immutable records, audit/outbox | `app/backend/core.py` |
 | Scope, local identities, command concurrency/retry, metrics/clock | `app/backend/service.py` |
+| Authorized portfolio queues, institution summaries and observation history | `app/backend/readmodels.py` |
 | Assessments, findings, action rules, handback | `app/backend/workflow.py` |
 | Evidence limits/import/correction | `app/backend/evidence.py` |
 | Decimal calculations, definitions, rules/evaluations | `app/backend/indicators.py` |
 | Simulated provider interface and persisted runs | `app/backend/generation.py` |
 | HTTP transport/static allowlist | `app/backend/http.py` |
 
-See [implementation status](docs/implementation-status.md), [architecture and migrations](docs/architecture.md), [verification evidence](docs/verification.md) and [contribution guide](CONTRIBUTING.md).
+See the [screen map and UI editing guide](docs/ui-screen-map.md), [before/after screenshot gallery](docs/ui-refinement-screenshots.md), [implementation status](docs/implementation-status.md), [architecture and migrations](docs/architecture.md), [verification evidence](docs/verification.md) and [contribution guide](CONTRIBUTING.md).
 
 ## Modes, boundaries and troubleshooting
 
 Working: SQLite persistence, exact-version assessment/finding review, evidence content/citations/imports, observations/rules, actions/responses/verification/closure, approved extensions, escalation reviews, handback, scoped exports and management drilldowns.
 
-Simulated: identities, fixture approvals/history, drafting provider, explicitly simulated dispatch. Manually recorded dispatch is a local record of an external reference, not transmission. Live AI, institutional connectors, enterprise authentication and external reporting queues remain unconfigured/planned. No inference or institutional data transmission occurs. Provider integration requires approved configuration and a separately authorized credential setup; there is no key in this project.
+Simulated: identities, fixture approvals/history, drafting provider, explicitly simulated dispatch. Manually recorded dispatch is a local record of an external reference, not transmission. Drafting assistance is secondary within the selected editable assessment and requires explicit sources, preview and insertion. Live AI, institutional connectors, enterprise authentication and external reporting queues remain unconfigured/planned. No inference or institutional data transmission occurs. Provider integration requires approved configuration and a separately authorized credential setup; there is no key in this project.
 
 BSP confirmation is still needed for legal deadlines, approval authority, scope precedence, threshold levels, SAFr scales/aggregation, the proposed NPL formula’s overlapping inputs, and exceptional closure. No automatic supervisory rating calculation is asserted.
 
-If a port is busy, stop your local process or use another port. A stale-save error preserves your text; use **Load latest alongside my edits**, compare, and explicitly reload when ready. An uncertain save exposes **Recover original save**, retaining the original command key across reload. Evidence access is rechecked per request; changing to the restricted identity removes previously authorized access. SQLite locks return a recoverable storage error; retry the original command key.
+If a port is busy, stop your local process or use another port. A stale-save error preserves your text; use **Compare changes** to compare local and current field values and deliberately reconcile before saving. Dirty context/identity switches offer Save and switch, Discard and switch, or Cancel. Record/actor/draft-scoped edit buffers survive reloads; later workflow transitions keep earlier unsaved wording available for recovery. An uncertain save exposes **Recover original save**, retaining the original command key across reload. Evidence access is rechecked per request; changing to the restricted identity removes previously authorized access. SQLite locks return a recoverable storage error; retry the original command key.
 
-Stop the local service before resetting **only its synthetic data**:
+Reset is optional and destroys that local synthetic workspace. Preserve existing work when verifying UI changes: use a separate `.local/refinement-*.sqlite3` database as documented in the screen map. Only if you deliberately want to reset your own stopped local demo:
 
 ```sh
 python3 scripts/reset-local.py
