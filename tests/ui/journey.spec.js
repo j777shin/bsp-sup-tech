@@ -113,3 +113,23 @@ test('portfolio destinations clear an incompatible inherited institution group',
   await expect(page.locator('#screen h1')).toContainText('Credit quality');
   await expect(page.locator('#notice')).not.toContainText('outside the selected group');
 });
+
+
+test('officer escalation drilldown opens the actual action record',async({page})=>{
+  await open(page,'m1',otherFixture);
+  const action=await command(page,'action.propose','ACT-'+crypto.randomUUID(),{concernId:'CON-'+otherFixture,findingVersionId:'FNV-'+otherFixture+'-baseline',terms:'Inspect the action behind this escalation review.',deadline:'2026-12-10',requiredItems:[{id:'return',label:'Portfolio return'}],commitments:[{id:'verify',label:'Verify portfolio review',required:true,deadline:'2026-12-10'}]},otherFixture);
+  await identity(page,'reviewer');
+  await command(page,'action.authorize',action.id,{termsHash:action.termsHash,reason:'Authorize exact terms for a synthetic escalation fixture.'},otherFixture);
+  await identity(page,'officer');
+  await command(page,'action.issue',action.id,{mode:'simulated',dispatchReference:'SIM-ESCALATION-DRILLDOWN',reason:'Record explicit synthetic issuance.'},otherFixture);
+  const evaluated=await command(page,'overdue.evaluate','OVERDUE-'+crypto.randomUUID(),{},otherFixture);
+  const escalation=evaluated.created.find(r=>r.actionId===action.id);expect(escalation).toBeTruthy();
+  await open(page,'m1',otherFixture,{managementQueue:'escalations',escalation:escalation.id});
+  const panel=page.locator('.linked-record').filter({hasText:'Verify portfolio review'});
+  const link=panel.getByRole('link',{name:'Open action',exact:true});
+  await expect(link).toHaveAttribute('href',new RegExp('#/w6\\?.*action='+action.id));
+  await link.click();
+  await expect(page.locator('#screen')).toHaveAttribute('data-screen','w6');
+  await expect(page).toHaveURL(new RegExp('action='+action.id));
+  await expect(page.locator('#screen')).toContainText('Inspect the action behind this escalation review.');
+});

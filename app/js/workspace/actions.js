@@ -22,23 +22,45 @@ function due(d, action) {
 function form(type, action, content, extra = '', className = '') {
   return `<form data-form="${type}" data-id="${esc(action?.id || '')}" data-resource-id="${esc(action?.id || '')}" ${extra} class="${className}">${content}<p class="field-error" data-action-error role="alert" hidden></p></form>`;
 }
+function responseDecisions(d, response) {
+  const received = new Set(response.items.map(item => item.itemId));
+  const decisions = new Map();
+  // Match the server's insertion-ordered immutable item-decision history.
+  for (const assessment of list(d, 'ResponseAssessment')) {
+    if (assessment.responseId !== response.id || assessment.actionId !== response.actionId || assessment.institutionId !== response.institutionId) continue;
+    for (const item of assessment.itemAssessments || []) if (received.has(item.itemId)) decisions.set(item.itemId, item);
+  }
+  return decisions;
+}
+function adequateClaim(d, action, commitmentId) {
+  return list(d, 'Response').filter(response => response.actionId === action.id && response.commitmentClaims?.includes(commitmentId)).some(response => {
+    const decisions = responseDecisions(d, response);
+    return response.items.every(item => decisions.get(item.itemId)?.accepted === true);
+  });
+}
 function responseHistory(d, action) {
   const reviewer = d.actor.role === 'reviewer';
   return list(d, 'Response').filter(response => response.actionId === action.id).map((response, index) => {
-    const assessments = list(d, 'ResponseAssessment').filter(assessment => assessment.responseId === response.id).sort((a, b) => String(a.recordedAt).localeCompare(String(b.recordedAt)));
-    const latest = assessments.at(-1);
-    return `<details class="record-panel"><summary>Response ${index + 1} · ${date(response.recordedAt)} · ${latest ? 'Assessed' : 'Awaiting assessment'}</summary><p class="small muted">Recorded by ${owner(d, response.recordedBy)} · ${dateTime(response.recordedAt)}</p>${(response.items || []).map(item => {
+    const assessments = list(d, 'ResponseAssessment').filter(assessment => assessment.responseId === response.id && assessment.actionId === action.id && assessment.institutionId === response.institutionId);
+    const decisions = responseDecisions(d, response);
+    const assessedCount = response.items.filter(item => decisions.has(item.itemId)).length;
+    const progress = assessedCount === response.items.length ? 'Assessed' : assessedCount ? 'Partially assessed' : 'Awaiting assessment';
+    return `<details class="record-panel" data-response-record="${esc(response.id)}"><summary>Response ${index + 1} · ${date(response.recordedAt)} · ${progress} · ${assessedCount}/${response.items.length} items assessed</summary><p class="small muted">Recorded by ${owner(d, response.recordedBy)} · ${dateTime(response.recordedAt)}</p>${response.items.map(item => {
       const definition = action.requiredItems.find(value => value.id === item.itemId);
-      const assessment = latest?.itemAssessments.find(value => value.itemId === item.itemId);
-      return `<article class="response-item"><h4>${text(definition?.label || 'Requested information')}</h4><p>${text(item.content)}</p>${citations(d, item.evidenceVersionIds)}<p class="small">Adequacy · ${assessment ? assessment.accepted ? 'Accepted' : 'Needs follow-up' : 'Not yet assessed'}${assessment ? ' · ' + text(assessment.reason) : ''}</p></article>`;
-    }).join('')}<p><b>Completion claims:</b> ${(response.commitmentClaims || []).map(id => text(action.commitments.find(c => c.id === id)?.label || 'Commitment')).join(', ') || 'None'}</p>${reviewer && activeStates.includes(action.status) ? `<details class="edit-panel"><summary>${latest ? 'Record a revised adequacy assessment' : 'Assess response'}</summary>${form('action-assess-response', action, response.items.map(item => { const assessment = latest?.itemAssessments.find(value => value.itemId === item.itemId); return `<fieldset><legend>${text(action.requiredItems.find(value => value.id === item.itemId)?.label || 'Received item')}</legend><label>Adequacy<select name="decision-${esc(item.itemId)}" required><option value="">Choose a decision</option>${options([['accepted', 'Accept as adequate'], ['not_adequate', 'Needs follow-up']], assessment ? assessment.accepted ? 'accepted' : 'not_adequate' : '')}</select></label>${area('itemReason-' + item.itemId, 'Item assessment rationale', assessment?.reason || '')}</fieldset>`; }).join('') + reason('Overall coverage and adequacy rationale') + submit('Save response assessment'), `data-response="${esc(response.id)}"`)}</details>` : ''}${assessments.length ? `<details><summary>Assessment history · ${assessments.length}</summary>${table(['Recorded (UTC)', 'Reviewer', 'Rationale'], assessments.map(value => [dateTime(value.recordedAt), owner(d, value.recordedBy), text(value.reason)]))}</details>` : ''}</details>`;
+      const decision = decisions.get(item.itemId);
+      return `<article class="response-item" data-response-item-status="${esc(item.itemId)}"><h4>${text(definition?.label || 'Requested information')}</h4><p>${text(item.content)}</p>${citations(d, item.evidenceVersionIds)}<p class="small">Adequacy · ${decision ? decision.accepted ? 'Accepted' : 'Needs follow-up' : 'Not yet assessed'}${decision ? ' · ' + text(decision.reason) : ''}</p></article>`;
+    }).join('')}<p><b>Completion claims:</b> ${(response.commitmentClaims || []).map(id => text(action.commitments.find(c => c.id === id)?.label || 'Commitment')).join(', ') || 'None'}</p>${reviewer && activeStates.includes(action.status) ? `<details class="edit-panel"><summary>${assessedCount === response.items.length ? 'Record a revised adequacy assessment' : assessedCount ? 'Assess remaining response items' : 'Assess response'}</summary><p class="small muted">Choose the items you assessed. Leaving an item unchanged preserves its earlier decision; items without a decision stay in the assessment queue.</p>${form('action-assess-response', action, response.items.map(item => {
+      const decision = decisions.get(item.itemId);
+      return `<fieldset class="form-grid"><legend>${text(action.requiredItems.find(value => value.id === item.itemId)?.label || 'Received item')} · ${decision ? decision.accepted ? 'Accepted' : 'Needs follow-up' : 'Not assessed'}</legend><label>Adequacy<select name="decision-${esc(item.itemId)}"><option value="">${decision ? 'Keep existing decision' : 'Leave unassessed'}</option>${options([['accepted', 'Accept as adequate'], ['not_adequate', 'Needs follow-up']], '')}</select></label>${area('itemReason-' + item.itemId, 'Item assessment rationale', decision?.reason || '', false)}</fieldset>`;
+    }).join('') + reason('Overall coverage and adequacy rationale') + submit('Save response assessment'), `data-response="${esc(response.id)}"`)}</details>` : ''}${assessments.length ? `<details><summary>Assessment history · ${assessments.length}</summary>${table(['Recorded (UTC)', 'Reviewer', 'Item decisions', 'Rationale'], assessments.map(value => [dateTime(value.recordedAt), owner(d, value.recordedBy), (value.itemAssessments || []).map(item => `${text(action.requiredItems.find(required => required.id === item.itemId)?.label || item.itemId)} · ${item.accepted ? 'Accepted' : 'Needs follow-up'} · ${text(item.reason)}`).join('<br>'), text(value.reason)]))}</details>` : ''}</details>`;
   }).join('') || empty('No response has been recorded.');
 }
+
 function responseForm(d, action) {
   return `<details class="edit-panel" id="record-response"><summary>Record response</summary><p class="small muted">Select the items actually received and attach relevant evidence to each. Receipt and an institution’s completion claim require separate assessment.</p>${form('action-response', action, (action.requiredItems || []).map(item => `<fieldset data-response-item="${esc(item.id)}"><legend>${text(item.label)}</legend><label class="check"><input type="checkbox" name="receivedItems" value="${esc(item.id)}">Included in this response</label><div class="form-grid" data-response-content>${area('content-' + item.id, 'Received content', '', false)}${evidenceChoice(d, 'evidence-' + item.id)}</div></fieldset>`).join('') + `<fieldset><legend>Institution completion claims</legend>${action.commitments.map(commitment => `<label class="check"><input type="checkbox" name="commitmentClaims" value="${esc(commitment.id)}" ${commitment.status === 'verified_complete' ? 'disabled' : ''}>${text(commitment.label)}</label>`).join('')}</fieldset>` + reason('Receipt note') + submit('Record response'))}</details>`;
 }
 function commitmentControls(d, action) {
-  return action.commitments.filter(commitment => commitment.status !== 'verified_complete').map(commitment => `<details class="record-panel"><summary>${text(commitment.label)} · ${label(commitment.status)}</summary>${['institution_reported_complete', 'under_verification'].includes(commitment.status) ? `<details class="edit-panel"><summary>Verify completion</summary>${form('action-verify', action, evidenceChoice(d) + reason('Evidence-backed verification rationale') + submit('Verify completion'), `data-commitment="${esc(commitment.id)}"`)}</details>` : '<p class="small muted">Verification becomes available after a completion claim and response assessment.</p>'}<details class="edit-panel"><summary>Approve deadline extension</summary>${form('action-extend', action, field('deadline', 'Approved extended deadline', '', 'date') + `<p class="small muted">Current deadline ${date(commitment.effectiveDeadline || commitment.deadline)}. The original deadline stays in the record.</p>` + reason('Extension rationale') + submit('Approve extension'), `data-commitment="${esc(commitment.id)}"`)}</details></details>`).join('');
+  return action.commitments.filter(commitment => commitment.status !== 'verified_complete').map(commitment => `<details class="record-panel"><summary>${text(commitment.label)} · ${label(commitment.status)}</summary>${adequateClaim(d, action, commitment.id) && ['institution_reported_complete', 'under_verification'].includes(commitment.status) ? `<details class="edit-panel"><summary>Verify completion</summary>${form('action-verify', action, evidenceChoice(d) + reason('Evidence-backed verification rationale') + submit('Verify completion'), `data-commitment="${esc(commitment.id)}"`)}</details>` : '<p class="small muted">Assess and accept the received items in this completion claim before independent verification.</p>'}<details class="edit-panel"><summary>Approve deadline extension</summary>${form('action-extend', action, field('deadline', 'Approved extended deadline', '', 'date') + `<p class="small muted">Current deadline ${date(commitment.effectiveDeadline || commitment.deadline)}. The original deadline stays in the record.</p>` + reason('Extension rationale') + submit('Approve extension'), `data-commitment="${esc(commitment.id)}"`)}</details></details>`).join('');
 }
 function actionDetail(d, action, href) {
   const reviewer = d.actor.role === 'reviewer';
@@ -135,6 +157,7 @@ export function bind(root, api) {
     };
   }
   root.querySelectorAll('form[data-form]').forEach(formElement => {
+    formElement.querySelectorAll('select[name^="decision-"]').forEach(select => { select.addEventListener('change', () => { const itemId = select.name.slice('decision-'.length); const rationale = formElement.elements.namedItem('itemReason-' + itemId); if (rationale) rationale.required = Boolean(select.value); }); });
     formElement.save = async () => {
       if (!formElement.reportValidity()) return null;
       const f = new FormData(formElement), values = Object.fromEntries(f), type = formElement.dataset.form;
@@ -158,7 +181,10 @@ export function bind(root, api) {
       }
       if (type === 'action-assess-response') {
         const response = find(d, 'Response', formElement.dataset.response);
-        return call('action.assessResponse', action, { responseId: response.id, itemAssessments: response.items.map(item => ({ itemId: item.itemId, accepted: values['decision-' + item.itemId] === 'accepted', reason: values['itemReason-' + item.itemId] })), reason: values.reason });
+        const assessedItems = response.items.filter(item => ['accepted', 'not_adequate'].includes(values['decision-' + item.itemId]));
+        if (!assessedItems.length) return validation('Choose at least one received item to assess.');
+        if (assessedItems.some(item => !values['itemReason-' + item.itemId]?.trim())) return validation('Give a rationale for each item you assessed.');
+        return call('action.assessResponse', action, { responseId: response.id, itemAssessments: assessedItems.map(item => ({ itemId: item.itemId, accepted: values['decision-' + item.itemId] === 'accepted', reason: values['itemReason-' + item.itemId] })), reason: values.reason });
       }
       if (type === 'action-verify') {
         if (!getAll('evidenceVersionIds').length) return validation('Choose the evidence supporting independent verification.');

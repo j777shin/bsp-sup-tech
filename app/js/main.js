@@ -175,6 +175,15 @@ function showPendingRecovery(pending,keyName=pendingKey()){
   };
 }
 function valueText(value){if(value==null)return 'Unset';if(Array.isArray(value))return value.map(v=>typeof v==='object'?Object.entries(v).map(([k,x])=>`${k}: ${typeof x==='object'?JSON.stringify(x):x}`).join(', '):v).join('; ');return typeof value==='object'?JSON.stringify(value):String(value);}
+function comparisonValues(data,body,resource){
+  // Versioned aggregates point to the editable content; their own fields are
+  // identities and workflow metadata, not the saved wording or rule values.
+  if(body.command==='finding.save')return find(data,'FindingVersion',resource?.currentVersionId)||{};
+  if(body.command==='rule.publish')return find(data,'RuleVersion',resource?.currentVersionId)||{};
+  if(body.command==='evidence.correct')return find(data,'EvidenceVersion',resource?.currentVersionId)||{};
+  if(body.command==='concern.link')return {signalIds:resource?.signalIds||[],rationale:resource?.linkRationale||''};
+  return resource||{};
+}
 async function compareConflict(pending,form){
   try{
     const latest=await request(`/api/workspace?${new URLSearchParams(state.route.query)}`),body=JSON.parse(pending.body);
@@ -183,9 +192,12 @@ async function compareConflict(pending,form){
     if(body.command==='assessment.save'&&draft){
       const sectionId=form?.dataset.sectionId||form?.dataset.id;
       for(const section of body.payload.sections||[]){if(sectionId&&section.id!==sectionId)continue;const current=draft.sections.find(s=>s.id===section.id);for(const name of ['state','rationale','inherentRisk','riskManagement','netRisk','rating','evidenceVersionIds','evidenceCitations'])if(canonical(section[name])!==canonical(current?.[name]))comparisons.push({name,title:(section.label||'Section')+' · '+(name==='rationale'?'Rationale':name==='state'?'Section state':name.replace(/([A-Z])/g,' $1')),local:section[name],server:current?.[name],sectionId:section.id});}
-    }else for(const [name,value]of Object.entries(body.payload))comparisons.push({name,title:name.replace(/([A-Z])/g,' $1'),local:value,server:resource?.[name]});
+    }else {
+      const current=comparisonValues(latest,body,resource);
+      for(const [name,value]of Object.entries(body.payload))comparisons.push({name,title:name.replace(/([A-Z])/g,' $1'),local:value,server:current[name],canUseCurrent:Object.hasOwn(current,name)});
+    }
     const target=document.getElementById('latest-comparison');
-    target.innerHTML=`<section class="panel conflict-panel" aria-labelledby="conflict-title"><h2 id="conflict-title">Compare your changes</h2><p>Your text is kept. Choose which values to continue editing, then save deliberately.</p>${!draft&&body.command==='assessment.save'?'<p class="form-error">This assessment no longer has an editable draft. Your local text remains available below.</p>':''}<div class="table-scroll"><table><thead><tr><th scope="col">Field</th><th scope="col">Your edit</th><th scope="col">Current record</th><th scope="col">Keep</th></tr></thead><tbody>${comparisons.map((item,index)=>`<tr><th scope="row">${text(item.title)}</th><td class="compare-text">${text(valueText(item.local))}</td><td class="compare-text">${text(valueText(item.server))}</td><td><label><input type="radio" name="compare-${index}" value="local" checked> My edit</label><label><input type="radio" name="compare-${index}" value="server"> Current</label></td></tr>`).join('')}</tbody></table></div>${resource&&(draft||body.command!=='assessment.save')?'<button type="button" class="primary" id="apply-comparison">Continue with selected values</button>':''}<button type="button" id="close-comparison">Keep editing without changes</button></section>`;
+    target.innerHTML=`<section class="panel conflict-panel" aria-labelledby="conflict-title"><h2 id="conflict-title">Compare your changes</h2><p>Your text is kept. Choose which values to continue editing, then save deliberately. New entries keep your edit.</p>${!draft&&body.command==='assessment.save'?'<p class="form-error">This assessment no longer has an editable draft. Your local text remains available below.</p>':''}<div class="table-scroll"><table><thead><tr><th scope="col">Field</th><th scope="col">Your edit</th><th scope="col">Current record</th><th scope="col">Keep</th></tr></thead><tbody>${comparisons.map((item,index)=>`<tr><th scope="row">${text(item.title)}</th><td class="compare-text">${text(valueText(item.local))}</td><td class="compare-text">${item.canUseCurrent===false?'New entry':text(valueText(item.server))}</td><td><label><input type="radio" name="compare-${index}" value="local" checked> My edit</label>${item.canUseCurrent===false?'':`<label><input type="radio" name="compare-${index}" value="server"> Current</label>`}</td></tr>`).join('')}</tbody></table></div>${resource&&(draft||body.command!=='assessment.save')?'<button type="button" class="primary" id="apply-comparison">Continue with selected values</button>':''}<button type="button" id="close-comparison">Keep editing without changes</button></section>`;
     target.scrollIntoView({block:'start'});target.querySelector('#close-comparison').onclick=()=>{target.innerHTML='';form?.querySelector('textarea')?.focus();};
     const apply=target.querySelector('#apply-comparison');if(apply)apply.onclick=async()=>{
       const edit=state.localEdits.get(pending.editKey);
