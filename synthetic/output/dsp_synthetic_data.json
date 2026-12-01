@@ -1125,8 +1125,8 @@
    },
    {
     "institution_id": "INS-0007",
-    "name": "Sample Thrift Bank — Review Fixture",
-    "short_name": "STB",
+    "name": "Sample Thrift Bank 07",
+    "short_name": "STB07",
     "institution_type": "thrift_bank",
     "sub_sector": "II",
     "department_id": "DEP-FSD5",

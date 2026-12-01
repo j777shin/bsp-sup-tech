@@ -26,10 +26,11 @@ const PREFIX = {
   CELL: "RAMCell", SUP: "SupportAssessment", AIS: "AISummary", INS: "Institution", USR: "User", IMP: "ImpactRating",
 };
 
-export async function load(url = "/api/bootstrap") {
-  const res = await fetch(url);
+export async function load(url = "/api/bootstrap", { signal, commitIf = () => true } = {}) {
+  const res = await fetch(url, { signal, cache: "no-store", credentials: "same-origin" });
   if (!res.ok) throw new Error(`Could not load ${url}: ${res.status}`);
   const doc = await res.json();
+  if (!commitIf()) return false;
   DB.meta = doc.meta;
   DB.model = doc.model;
   DB.t = doc.tables;

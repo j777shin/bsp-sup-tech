@@ -98,20 +98,20 @@ const AROUND = [
   },
 ];
 
-const TAG = { live: '<span class="badge b-green">live</span>', shown: '<span class="badge b-blue">shown</span>' };
+const TAG = { live: '<span class="badge b-green">historically interactive</span>', shown: '<span class="badge b-blue">shown</span>' };
 
 export function view() {
   const rowHtml = (m) => `<tr>
     <td><b>${esc(m.module)}</b><div class="small muted">${esc(m.caps)}</div></td>
     <td class="small">${esc(m.area)}</td>
-    <td class="small">${m.shows.length ? m.shows.map(([st, h, t]) => `<div>${TAG[st]} ${link(h, esc(t))}</div>`).join("") : '<span class="badge b-gray">not in prototype</span>'}</td>
+    <td class="small">${m.shows.length ? m.shows.map(([st, h, t]) => `<div>${TAG[st]} ${link(h, esc(t))}</div>`).join("") : '<span class="badge b-gray">target capability</span>'}</td>
     <td class="small muted">${esc(typeof m.gaps === "function" ? m.gaps() : m.gaps)}</td>
     <td class="small">${esc(m.phase)}</td></tr>`;
   const head = `<thead><tr><th>Module</th><th>Functional area</th><th>In this prototype</th><th>Not shown</th><th>Roadmap phase</th></tr></thead>`;
   const html = `
     <h1>Architecture coverage</h1>
     <p class="sub">The target architecture and what this sprint demonstrates are not the same thing. This maps the seven core DSP modules of the Strategy and Roadmap, and the layers around them, to the functional areas of the revised architecture, to the screens that show them here, and to the roadmap phase that delivers them. <span class="src">RM para 61, 68, 72-76; FSS feedback on the revised diagram</span></p>
-    <p class="small"><span class="badge b-green">live</span> works in the demo · <span class="badge b-blue">shown</span> visible as a record, not edited · <span class="badge b-gray">not in prototype</span> target only</p>
+    <p class="small"><span class="badge b-green">historically interactive</span> in the earlier prototype · <span class="badge b-blue">shown</span> historical record view · <span class="badge b-gray">target capability</span> target only</p>
     <h2>The seven core modules</h2>
     <div class="panel" style="overflow-x:auto;padding:4px 12px"><table class="cov">${head}<tbody>${MODULES.map(rowHtml).join("")}</tbody></table></div>
     <h2>Layers and areas around them</h2>

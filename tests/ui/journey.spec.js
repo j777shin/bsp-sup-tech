@@ -1,209 +1,115 @@
 import { test, expect } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 
-async function open(page, screen='home', institution='INS-0007') {
-  await page.goto(`/app/#/${screen}?institution=${institution}&period=2026Q3`);
+const fixture='INS-0007',otherFixture='INS-0011';
+async function open(page,screen='home',institution=fixture,extra={}){
+  await page.goto(`/app/?testNavigation=${crypto.randomUUID()}#/${screen}?${new URLSearchParams({institution,period:'2026Q3',...extra})}`);
   await expect(page.locator('.contextbar')).toBeVisible();
+  await expect(page.locator('#screen h1').first()).toBeVisible();
 }
-async function save(form, button) {
-  const page=form.page();
-  await form.getByRole('button',{name:button,exact:true}).focus();
-  await Promise.all([page.waitForResponse(r=>r.url().endsWith('/api/command')&&r.request().method()==='POST'),page.waitForResponse(r=>r.url().includes('/api/workspace?')),page.keyboard.press('Enter')]);
-  await expect(page.locator('main')).not.toHaveAttribute('aria-busy','true');
+async function workspace(page,institution=fixture,extra={}){const r=await page.request.get('/api/workspace?'+new URLSearchParams({institution,period:'2026Q3',...extra}));expect(r.ok()).toBeTruthy();return r.json();}
+async function save(form,name,confirmLabel=null){
+  const page=form.page(),response=page.waitForResponse(r=>r.url().endsWith('/api/command')&&r.request().method()==='POST'),refreshed=page.waitForResponse(r=>r.url().includes('/api/workspace?'));
+  await form.getByRole('button',{name,exact:true}).focus();await page.keyboard.press('Enter');
+  if(confirmLabel){const dialog=page.getByRole('dialog');await expect(dialog).toBeVisible();await dialog.getByRole('button',{name:confirmLabel,exact:true}).click();}
+  const result=await response;expect(result.status(),await result.text()).toBeLessThan(400);await refreshed;await expect(page.locator('main')).not.toHaveAttribute('aria-busy','true');
 }
-async function identity(page,id) {
+async function identity(page,id){
+  await page.locator('#open-demo-settings').click();
   await Promise.all([page.waitForResponse(r=>r.url().endsWith('/api/session')&&r.request().method()==='POST'),page.waitForResponse(r=>r.url().includes('/api/workspace?')),page.locator('#identity').selectOption(id)]);
-  await expect(page.locator('#identity')).toHaveValue(id);
-  await expect(page.locator('.loading')).toHaveCount(0);
+  await expect(page.locator('.demo-settings-dialog')).toHaveCount(0);await expect(page.locator('main')).not.toHaveAttribute('aria-busy','true');
+  const session=await page.request.get('/api/session');expect((await session.json()).actor.id).toBe(id);
 }
-async function saved(page) { await expect(page.locator('#notice')).toContainText('Saved.'); }
+async function reveal(form){await form.evaluate(el=>{for(let p=el.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;});}
+async function carryEligible(page){
+  const panel=page.locator('.carry-forward-panel');if(!await panel.count())return;
+  await panel.locator('summary').first().click();const form=panel.locator('form[data-form="assessment-carried"]');if(!await form.count())return;
+  await form.getByRole('button',{name:'Select eligible sections',exact:true}).click();
+  await save(form,'Review selected sections','Confirm review');
+}
+async function editFirst(page,institution,reasonText){
+  const data=await workspace(page,institution),a=data.resources.Assessment.find(r=>r.id===data.selectedAssessmentId),draft=data.resources.AssessmentDraft.find(r=>r.id===a.currentDraftId),s=draft.sections.find(r=>r.type==='ram');
+  await open(page,'w2',institution,{assessment:a.id,concern:a.concernId,section:s.id});const form=page.locator('form[data-form="assessment-section"]');
+  await form.locator('select[name="state"]').selectOption('updated');await form.locator('textarea[name="rationale"]').fill(reasonText);await form.locator('[name=evidenceVersionIds]').first().check();await save(form,'Save section');return {a,s};
+}
+async function propose(page,institution,terms){
+  await open(page,'w6',institution,{compose:'action'});const f=page.locator('form[data-form="action-propose"]');
+  const data=await workspace(page,institution),c=data.resources.Concern.find(r=>!['closed','dismissed'].includes(r.status)),finding=data.resources.Finding.find(r=>r.concernId===c.id&&r.approvedVersionId);
+  await f.locator('[name=concernId]').selectOption(c.id);await f.locator('[name=findingVersionId]').selectOption(finding.approvedVersionId);await f.locator('[name=terms]').fill(terms);await f.locator('[name=deadline]').fill('2026-12-10');await f.locator('[name=requiredItems]').fill('Portfolio return\nBoard review minutes\nRemediation plan');await f.locator('[name=commitments]').fill('Verify portfolio remediation');return f;
+}
+async function command(page,cmd,rid,payload,institution=otherFixture){const data=await workspace(page,institution),r=Object.values(data.resources).flat().find(r=>r.id===rid);const result=await page.request.post('/api/command',{headers:{'If-Match':`"${r?.revision||0}"`,'Idempotency-Key':crypto.randomUUID()},data:{command:cmd,resourceId:rid,institutionId:institution,payload}});expect(result.ok(),await result.text()).toBeTruthy();return result.json();}
 
-test('officer and reviewer complete the persistent supervisory journey',async ({page,context})=>{
+test('officer and reviewer complete the persistent supervisory journey',async({page,context})=>{
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await open(page,'w4');
-  await page.getByRole('button',{name:'Open current version',exact:true}).click();
-  await expect(page.getByRole('region',{name:'Document content'})).toContainText('NPL ratio: 6.8%');
-  await page.getByRole('button',{name:'Close evidence viewer'}).click();
-  await open(page,'w2');
-  let carry=page.locator('form[data-form="review-carried"]');
-  await carry.getByRole('checkbox').check();await save(carry,'Mark carried sections reviewed');await saved(page);
-  let editor=page.locator('.section-editors details').first();await editor.locator('summary').click();
-  let section=editor.locator('form');
-  await section.locator('select[name="state"]').selectOption('updated');
-  await section.locator('textarea[name="rationale"]').fill('Current evidence reviewed; an explicit supervisory judgment is recorded for exact-version review.');
-  await save(section,'Save section');await saved(page);
-  await save(page.locator('form[data-form="assessment-submit"]'),'Submit for review');await saved(page);
-  await expect(page.locator('.notice-review')).toContainText('bound to');
-  await expect(page.locator('form[data-form="section"]')).toHaveCount(0);
-  await identity(page,'reviewer');await open(page,'w5');
-  let review=page.locator('form[data-form="assessment-review"]');
-  await review.locator('select[name="decision"]').selectOption('returned');
-  await review.locator('textarea[name="reason"]').fill('Clarify the supervisory rationale using the supplied document.');
-  await save(review,'Record exact-version decision');await saved(page);
-  await identity(page,'officer');await open(page,'w2');
-  carry=page.locator('form[data-form="review-carried"]');
-  await carry.getByRole('checkbox').check();await save(carry,'Mark carried sections reviewed');await saved(page);
-  editor=page.locator('.section-editors details').first();await editor.locator('summary').click();
-  section=editor.locator('form');
-  await section.locator('select[name="state"]').selectOption('updated');
-  await section.locator('textarea[name="rationale"]').fill('Revised after return: published source and precise evidence support this current judgment.');
-  await save(section,'Save section');await saved(page);
-  await save(page.locator('form[data-form="assessment-submit"]'),'Submit for review');await saved(page);
-  await identity(page,'reviewer');await open(page,'w5');
-  review=page.locator('form[data-form="assessment-review"]');
-  await review.locator('select[name="decision"]').selectOption('approved');
-  await review.locator('textarea[name="reason"]').fill('Approved this exact immutable submitted content after comparison with its declared baseline.');
-  await save(review,'Record exact-version decision');await saved(page);
-  await identity(page,'officer');await open(page,'w6');
-  const propose=page.locator('form[data-form="action-propose"]');
-  await propose.locator('textarea[name="terms"]').fill('Obtain three required items and verify remediation of the credit-file deficiencies.');
-  await propose.locator('input[name="deadline"]').fill('2026-12-10');
-  await save(propose,'Propose action for authorization');await saved(page);
-  await identity(page,'reviewer');
-  const authorize=page.locator('form[data-form="action-authorize"]').first();
-  await authorize.locator('textarea[name="reason"]').fill('Exact terms and immutable approved finding reviewed.');
-  await save(authorize,'Authorize exact terms');await saved(page);
-  await identity(page,'officer');
-  const issue=page.locator('form[data-form="action-issue"]').first();
-  await issue.locator('textarea[name="reason"]').fill('Explicit simulation only; no external communication sent.');
-  await save(issue,'Record issuance');await saved(page);
-  await page.locator('summary').filter({hasText:'Record an institution response'}).first().click();
-  const response=page.locator('form[data-form="action-response"]').first();
-  for(const item of await response.locator('input[name="receivedItems"]').all()) await item.check();
-  for(const textarea of await response.locator('textarea[name^="content-"]').all()) await textarea.fill('Synthetic required item received with supporting documentation.');
-  await response.locator('input[name="commitmentClaims"]').check();
-  await response.locator('textarea[name="reason"]').fill('Institution reports completion; receipt does not imply acceptance.');
-  await save(response,'Record immutable response');await saved(page);
-  await identity(page,'reviewer');
-  const assess=page.locator('form[data-form="action-assess-response"]').first();
-  await assess.locator('xpath=..').locator('summary').click();
-  for(const item of await assess.locator('input[name="acceptedItems"]').all()) await item.check();
-  await assess.locator('textarea[name="reason"]').fill('All three received items assessed as adequate for verification.');
-  await save(assess,'Record coverage and adequacy');await saved(page);
-  await page.getByText('Verify commitments or approve an extension',{exact:true}).click();
-  const verify=page.locator('form[data-form="action-verify"]').first();
-  await verify.locator('textarea[name="reason"]').fill('Independent evidence-backed verification confirms completion.');
-  await save(verify,'Verify completion');await saved(page);
-  const close=page.locator('form[data-form="action-close"]').first();
-  await close.locator('textarea[name="reason"]').fill('All required commitments verified and required items accepted; closure authorized.');
-  await save(close,'Authorize closure');await saved(page);
-  await page.reload();
-  await expect(page.locator('#screen')).toContainText('closed');
-  const second=await context.newPage();await open(second,'w6');await expect(second.locator('#screen')).toContainText('closed');await second.close();
-  mkdirSync('.local/screenshots',{recursive:true});
-  await page.screenshot({path:'.local/screenshots/closed-action.png',fullPage:true});
-  expect(errors).toEqual([]);
+  await open(page,'w4');const source=page.locator('table tbody tr').filter({hasText:'Quarterly credit quality review'});await source.getByRole('button',{name:'Open current version',exact:true}).click();await expect(page.getByRole('region',{name:'Document content'})).toContainText('NPL ratio: 6.8%');await page.getByRole('button',{name:'Close evidence viewer'}).click();
+  await open(page,'w2');await carryEligible(page);await editFirst(page,fixture,'Current evidence reviewed; an explicit supervisory judgment is recorded for exact-version review.');
+  await save(page.locator('form[data-form="assessment-submit"]'),'Submit for review','Submit for review');await expect(page.locator('form[data-form="assessment-section"]')).toHaveCount(0);
+  await identity(page,'reviewer');await open(page,'w5');await page.getByRole('link',{name:'Review submission',exact:true}).first().click();
+  let review=page.locator('form[data-form="assessment-review"]');await review.locator('[name=reason]').fill('Clarify the supervisory rationale using the supplied document.');await save(review,'Return for revision','Return for revision');
+  await identity(page,'officer');await open(page,'w2');await carryEligible(page);await editFirst(page,fixture,'Revised after return: the source and precise evidence support this current judgment.');await save(page.locator('form[data-form="assessment-submit"]'),'Submit for review','Submit for review');
+  await identity(page,'reviewer');await open(page,'w5');await page.getByRole('link',{name:'Review submission',exact:true}).first().click();review=page.locator('form[data-form="assessment-review"]');await review.locator('[name=reason]').fill('Approve the displayed submitted version after baseline comparison.');await save(review,'Approve assessment','Approve assessment');
+  await identity(page,'officer');const proposal=await propose(page,fixture,'Obtain three items and verify remediation of the credit-file deficiencies.');await save(proposal,'Propose action');
+  let data=await workspace(page),action=data.resources.Action.find(a=>a.terms.startsWith('Obtain three items'));await open(page,'w6',fixture,{action:action.id,concern:action.concernId});
+  await identity(page,'reviewer');let form=page.locator('form[data-form="action-authorize"]');await form.locator('[name=reason]').fill('Exact action terms and approved finding reviewed.');await save(form,'Authorize action','Authorize action');
+  await identity(page,'officer');form=page.locator('form[data-form="action-issue"]');await form.locator('[name=dispatchReference]').fill('SIM-UI-JOURNEY');await form.locator('[name=reason]').fill('Explicit simulation; no external communication.');await save(form,'Record issuance');
+  form=page.locator('form[data-form="action-response"]');await reveal(form);for(const checkbox of await form.locator('[name=receivedItems]').all())await checkbox.check();for(const input of await form.locator('textarea[name^="content-"]').all())await input.fill('Synthetic required item received with supporting documentation.');for(const fieldset of await form.locator('[data-response-item]').all())await fieldset.locator('input[type=checkbox][name^="evidence-"]').first().check();await form.locator('[name=commitmentClaims]').check();await form.locator('[name=reason]').fill('Institution claims completion; receipt needs adequacy assessment.');await save(form,'Record response');
+  await identity(page,'reviewer');form=page.locator('form[data-form="action-assess-response"]').first();await reveal(form);for(const input of await form.locator('select[name^="decision-"]').all())await input.selectOption('accepted');for(const input of await form.locator('textarea[name^="itemReason-"]').all())await input.fill('Item accepted as adequate after inspecting the cited source.');await form.locator('[name=reason]').fill('All three required items are adequate for verification.');await save(form,'Save response assessment');
+  form=page.locator('form[data-form="action-verify"]').first();await reveal(form);await expect(form.locator('[name=evidenceVersionIds]:checked')).toHaveCount(0);await form.locator('[name=evidenceVersionIds]').first().check();await form.locator('[name=reason]').fill('Independent evidence-backed verification confirms completion.');await save(form,'Verify completion');
+  const register=await context.newPage();await open(register,'w6',fixture);const verifiedRow=register.locator('[data-action-row]').filter({hasText:'Obtain three items'});await expect(verifiedRow).toContainText('All required commitments verified');await expect(verifiedRow.locator('.deadline-overdue')).toHaveCount(0);await register.close();
+  form=page.locator('form[data-form="action-close"]');await reveal(form);await form.locator('[name=reason]').fill('All required commitments verified and required items accepted.');await save(form,'Authorize closure','Authorize closure');
+  await page.reload();await expect(page.locator('#screen')).toContainText('Closed');const second=await context.newPage();await open(second,'w6',fixture,{action:action.id});await expect(second.locator('#screen')).toContainText('Closed');await second.close();
+  mkdirSync('.local/screenshots',{recursive:true});await page.screenshot({path:'.local/screenshots/closed-action.png',fullPage:true});expect(errors).toEqual([]);
 });
 
-test('context, keyboard evidence, conflicts, zoom and legacy routes',async ({page,context})=>{
-  await open(page,'home','INS-0011');
-  for(const route of ['home','w1','w2','w3','w4','w5','w6','w7','w8','c1','m1','overview','flow','coverage','scenarios']){
-    await open(page,route,'INS-0011');
-    await expect(page.locator('h1').first()).toBeVisible();
-    await expect(page.locator('#screen')).not.toContainText('Screen error');
-    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth)).toBeTruthy();
-  }
-  await open(page,'w4','INS-0011');
-  const trigger=page.getByRole('button',{name:'Open current version',exact:true});
-  await trigger.focus();await page.keyboard.press('Enter');
-  await expect(page.locator('#close-evidence')).toBeFocused();
-  await page.keyboard.press('Escape');await expect(trigger).toBeFocused();
-  await page.setViewportSize({width:683,height:384}); // effective CSS viewport at 200% on 1366×768
-  for(const route of ['home','w2','w4','w6','m1']){
-    await open(page,route,'INS-0011');
-    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth)).toBeTruthy();
-  }
-  await page.screenshot({path:'.local/screenshots/zoom-200-equivalent.png',fullPage:true});
-  await page.setViewportSize({width:1366,height:768});
-  await open(page,'w2','INS-0011');
-  const editor=page.locator('.section-editors details').first();await editor.locator('summary').click();
-  const form=editor.locator('form');await form.locator('textarea[name="rationale"]').fill('Local text that must survive a save conflict.');
-  const other=await context.newPage();await open(other,'w2','INS-0011');
-  const otherEditor=other.locator('.section-editors details').first();await otherEditor.locator('summary').click();
-  await otherEditor.locator('textarea[name="rationale"]').fill('A second editor saved this revision.');
-  await save(otherEditor.locator('form'),'Save section');await saved(other);
-  await Promise.all([page.waitForResponse(r=>r.url().endsWith('/api/command')&&r.status()===412),form.getByRole('button',{name:'Save section',exact:true}).click()]);await expect(page.locator('#notice')).toContainText('Your edits are preserved');
-  await expect(form.locator('textarea[name="rationale"]')).toHaveValue('Local text that must survive a save conflict.');
-  await page.getByRole('button',{name:'Load latest alongside my edits'}).click();
-  await expect(page.locator('#latest-comparison')).toContainText('A second editor saved this revision.');
-  await other.close();
+test('context, keyboard evidence, field conflicts, zoom and legacy links',async({page,context})=>{
+  for(const screen of ['home','w1','w2','w3','w4','w5','w6','w7','w8','c1','m1','overview','flow','coverage','scenarios']){await open(page,screen,otherFixture);await expect(page.locator('#screen')).not.toContainText('Screen error');expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth)).toBeTruthy();}
+  await open(page,'w1',otherFixture);await page.getByRole('link',{name:'Open institution',exact:true}).filter({hasText:'Open institution'}).last().click();await expect(page.getByRole('heading',{name:'Current assessments'})).toBeVisible();await page.getByRole('link',{name:'View indicators',exact:true}).click();await expect(page.locator('.indicator-trend').first()).toBeVisible();await page.getByRole('link',{name:'Liquidity',exact:true}).click();await expect(page).toHaveURL(/risk=liquidity/);
+  await open(page,'c1/thresholds',otherFixture,{code:'CAR'});await expect(page.locator('#library-filter [name=libraryCode]')).toHaveValue('CAR');await expect(page.locator('#screen')).toContainText('Capital adequacy');
+  await open(page,'scenarios/S8',otherFixture);await expect(page.locator('select[name=scen]')).toHaveValue('S8');const scenarioLink=page.locator('#screen a[href*="/w2"]').first();if(await scenarioLink.count()){await scenarioLink.click();await expect(page).toHaveURL(/\/w2/);await expect(page.locator('#screen')).not.toContainText('Screen error');}
+  await open(page,'w4',otherFixture);const trigger=page.locator('table tbody tr').filter({hasText:'Quarterly credit quality review'}).getByRole('button',{name:'Open current version',exact:true});await trigger.focus();await page.keyboard.press('Enter');await expect(page.locator('#close-evidence')).toBeFocused();await page.keyboard.press('Escape');await expect(trigger).toBeFocused();
+  await page.setViewportSize({width:683,height:384});for(const screen of ['home','w2','w4','w6','m1']){await open(page,screen,otherFixture);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth)).toBeTruthy();}await page.screenshot({path:'.local/screenshots/zoom-200-equivalent.png',fullPage:true});await page.setViewportSize({width:1366,height:768});
+  let data=await workspace(page,otherFixture),a=data.resources.Assessment.find(a=>a.id===data.selectedAssessmentId),draft=data.resources.AssessmentDraft.find(r=>r.id===a.currentDraftId),section=draft.sections.find(s=>s.type==='ram');const selected={assessment:a.id,concern:a.concernId,section:section.id};await open(page,'w2',otherFixture,selected);const form=page.locator('form[data-form="assessment-section"]');await form.locator('[name=state]').selectOption('updated');await form.locator('[name=rationale]').fill('Local text that must survive a save conflict.');
+  const other=await context.newPage();await open(other,'w2',otherFixture,selected);const otherForm=other.locator('form[data-form="assessment-section"]');await otherForm.locator('[name=state]').selectOption('updated');await otherForm.locator('[name=rationale]').fill('A second editor saved this revision.');await save(otherForm,'Save section');
+  await Promise.all([page.waitForResponse(r=>r.url().endsWith('/api/command')&&r.status()===412),form.getByRole('button',{name:'Save section',exact:true}).click()]);await expect(form.locator('[name=rationale]')).toHaveValue('Local text that must survive a save conflict.');await page.getByRole('button',{name:'Compare changes',exact:true}).click();await expect(page.locator('#latest-comparison')).toContainText('A second editor saved this revision.');await expect(page.locator('#latest-comparison')).not.toContainText('latest.resources');await other.close();
 });
 
-test('controlled imports and asynchronous simulated drafting stay inspectable',async ({page})=>{
-  await open(page,'w4','INS-0011');
-  const preview=page.locator('form[data-form="import-preview"]');
-  const items=[{title:'UI synthetic source',sourceOwner:'Synthetic reporting team',period:'2026Q3',receivedDate:'2026-10-20',version:'1',content:'Section 1. Synthetic evidence\n<script>window.evidenceInjected=true</script>\nEvidence remains plain text.',qualityStatus:'unverified'}];
-  await preview.locator('textarea[name="items"]').fill(JSON.stringify(items));
-  await Promise.all([page.waitForResponse(r=>r.url().endsWith('/api/command')),preview.getByRole('button',{name:'Preview import'}).click()]);
-  await expect(page.locator('#import-preview')).toContainText('1 valid');
-  await Promise.all([page.waitForResponse(r=>r.url().includes('/api/workspace?')),page.getByRole('button',{name:'Commit validated items'}).click()]);await saved(page);
-  const document=page.locator('.document-card').filter({hasText:'UI synthetic source'});
-  await document.getByRole('button',{name:'Open current version'}).click();
-  await expect(page.locator('#evidence-content')).toContainText('<script>window.evidenceInjected=true</script>');
-  expect(await page.evaluate(()=>window.evidenceInjected)).toBeUndefined();
-  await page.getByRole('button',{name:'Close evidence viewer'}).click();
-  await open(page,'w8','INS-0011');
-  const generate=page.locator('form[data-form="ai-generate"]');
-  await generate.locator('input[name="simulateFailure"]').check();
-  await save(generate,'Generate a grounded draft');await saved(page);
-  await expect(page.locator('#screen')).toContainText('Draft generation failed.',{timeout:10000});
-  await save(page.locator('form[data-form="ai-generate"]'),'Generate a grounded draft');await saved(page);
-  await expect(page.locator('form[data-form="ai-adopt"]')).toBeVisible({timeout:10000});
-  await save(page.locator('form[data-form="ai-adopt"]').first(),'Adopt into editable draft');await saved(page);
-  await open(page,'w2','INS-0011');
-  await expect(page.locator('#screen')).toContainText('Simulated drafting assistance.');
+test('controlled imports and asynchronous simulated drafting remain inspectable',async({page})=>{
+  await open(page,'w4',otherFixture);await page.getByRole('button',{name:'Import evidence',exact:true}).click();const form=page.locator('form[data-form="import-preview"]');await form.locator('[name=title]').fill('UI synthetic source');await form.locator('[name=sourceOwner]').fill('Synthetic reporting team');await form.locator('[name=receivedDate]').fill('2026-10-20');await form.locator('[name=content]').fill('Section 1. Synthetic evidence\n<script>window.evidenceInjected=true</script>\nEvidence remains plain text.');await form.getByRole('button',{name:'Preview import'}).click();await expect(page.locator('#import-preview')).toContainText('1 valid');await Promise.all([page.waitForResponse(r=>r.url().includes('/api/workspace?')),page.getByRole('button',{name:'Commit validated items'}).click()]);const row=page.locator('table tbody tr').filter({hasText:'UI synthetic source'});await row.getByRole('button',{name:'Open current version',exact:true}).click();await expect(page.locator('#evidence-content')).toContainText('<script>window.evidenceInjected=true</script>');expect(await page.evaluate(()=>window.evidenceInjected)).toBeUndefined();await page.getByRole('button',{name:'Close evidence viewer'}).click();
+  await page.locator('#open-demo-settings').click();await page.locator('#simulate-failure').check();await page.getByRole('dialog').getByRole('button',{name:'Done',exact:true}).click();await open(page,'w8',otherFixture);let generate=page.locator('form[data-form="drafting-run"]');await generate.locator('[name=evidenceVersionIds]').first().check();await save(generate,'Prepare draft suggestion');await expect(page.locator('#screen')).toContainText('Draft generation failed.',{timeout:10000});await page.locator('#open-demo-settings').click();await page.locator('#simulate-failure').uncheck();await page.getByRole('dialog').getByRole('button',{name:'Done',exact:true}).click();generate=page.locator('form[data-form="drafting-run"]');await generate.locator('[name=evidenceVersionIds]').first().check();await save(generate,'Prepare draft suggestion');const adopt=page.locator('form[data-form="drafting-adopt"]').first();await expect(adopt).toBeVisible({timeout:10000});await adopt.locator('[name=sectionId]').selectOption({index:1});await save(adopt,'Insert into assessment draft','Insert into draft');const data=await workspace(page,otherFixture);expect(data.resources.AssessmentDraft.some(d=>d.sections.some(s=>s.rationale.includes('Simulated drafting assistance.')))).toBeTruthy();
 });
 
-test('unknown create outcome recovers one command across reload and unsaved dialogs retain focus',async ({page})=>{
-  await open(page,'w6','INS-0011');
-  let intercepted=false;
-  await page.route('**/api/command',async route=>{
-    if(!intercepted&&route.request().postDataJSON()?.command==='action.propose'){
-      intercepted=true;await route.fetch();await route.abort('failed');
-    }else await route.continue();
-  });
-  const propose=page.locator('form[data-form="action-propose"]');
-  await propose.locator('textarea[name="terms"]').fill('Recover this exact synthetic action once after an unknown network outcome.');
-  await propose.getByRole('button',{name:'Propose action for authorization'}).click();
-  await expect(page.locator('#notice')).toContainText('uncertain');
-  await page.reload();
-  await expect(page.getByRole('button',{name:'Recover original save'})).toBeVisible();
-  await page.getByRole('button',{name:'Recover original save'}).click();
-  await expect(page.locator('#notice')).toContainText('server-confirmed');
-  const data=await page.request.get('/api/workspace?institution=INS-0011&period=2026Q3');
-  const actions=(await data.json()).resources.Action;
-  expect(actions.filter(a=>a.terms.startsWith('Recover this exact'))).toHaveLength(1);
-  await page.locator('textarea[name="terms"]').fill('Unsaved text to preserve.');
+test('uncertain create recovers once across reload and dirty switches save discard or cancel',async({page})=>{
+  const f=await propose(page,otherFixture,'Recover this exact synthetic action once after an unknown network outcome.');let intercepted=false;await page.route('**/api/command',async route=>{if(!intercepted&&route.request().postDataJSON()?.command==='action.propose'){intercepted=true;await route.fetch();await route.abort('failed');}else await route.continue();});await f.getByRole('button',{name:'Propose action',exact:true}).click();await expect(page.locator('#notice')).toContainText('uncertain');await page.reload();await page.getByRole('button',{name:'Recover original save'}).click();await expect(page.locator('#notice')).toContainText('Original save recovered');const data=await workspace(page,otherFixture);expect(data.resources.Action.filter(a=>a.terms.startsWith('Recover this exact'))).toHaveLength(1);await page.unroute('**/api/command');
+  const proposal=await propose(page,otherFixture,'Unsaved text to preserve.');await page.getByRole('navigation',{name:'Primary navigation'}).getByRole('link',{name:'My work',exact:true}).click();const dialog=page.getByRole('dialog');await expect(dialog.getByRole('button',{name:'Cancel',exact:true})).toBeFocused();await page.keyboard.press('Shift+Tab');await expect(dialog.getByRole('button',{name:'Save and switch'})).toBeFocused();await page.keyboard.press('Tab');await expect(dialog.getByRole('button',{name:'Cancel',exact:true})).toBeFocused();await page.keyboard.press('Escape');await expect(proposal.locator('[name=terms]')).toHaveValue('Unsaved text to preserve.');await page.getByRole('navigation',{name:'Primary navigation'}).getByRole('link',{name:'My work',exact:true}).click();await page.getByRole('dialog').getByRole('button',{name:'Discard and switch'}).click();await expect(page.getByRole('heading',{name:'My work',exact:true})).toBeVisible();
+  await editFirst(page,otherFixture,'Initial saved rationale before a dirty switch.');const sectionForm=page.locator('form[data-form="assessment-section"]');await sectionForm.locator('[name=rationale]').fill('Saved against the original authorized draft before switching context.');const switched=page.waitForResponse(r=>r.url().includes('/api/workspace?')&&r.url().includes('institution=INS-0007'));await page.locator('#institution').selectOption(fixture);await page.getByRole('dialog').getByRole('button',{name:'Save and switch'}).click();await switched;await expect(page.locator('#institution')).toHaveValue(fixture);await expect(page.locator('main')).not.toHaveAttribute('aria-busy','true');const after=await workspace(page,otherFixture);expect(after.resources.AssessmentDraft.some(d=>d.sections.some(s=>s.rationale.includes('Saved against the original authorized draft')))).toBeTruthy();
+});
+
+test('rapid context switching ignores delayed records and group context survives reload',async({page})=>{
+  await open(page,'w2');let held,reached;const waiting=new Promise(resolve=>reached=resolve);await page.route('**/api/workspace?**',async route=>{if(route.request().url().includes('institution=INS-0011')){held=route;reached();}else await route.continue();});await page.evaluate(()=>{location.hash='/w2?institution=INS-0011&period=2026Q3';});await waiting;await page.evaluate(()=>{location.hash='/w2?institution=INS-0007&period=2026Q3';});await expect(page.locator('#institution')).toHaveValue(fixture);try{await held.continue();}catch{}await expect(page.locator('#screen')).toContainText('Sample Thrift Bank 07');await page.unroute('**/api/workspace?**');await page.locator('#group').selectOption('GRP-PACIFIC');await expect(page.locator('#institution')).toHaveValue(otherFixture);await expect(page).toHaveURL(/group=GRP-PACIFIC/);await page.reload();await expect(page.locator('#group')).toHaveValue('GRP-PACIFIC');await page.locator('#period').selectOption('2026Q2');await expect(page.locator('#screen')).toContainText('No assessment is available');await expect(page.locator('form[data-form="assessment-section"]')).toHaveCount(0);
+});
+
+test('two same-period assessments target selected edits review and drafting adoption',async({page})=>{
+  execFileSync('python3',['-c',`import copy\nfrom app.backend.core import Store\ns=Store('.local/ui-test.sqlite3')\nwith s.transaction():\n a=s.get('Assessment','ASM-INS-0011'); base=s.get('AssessmentVersion',a['approvedVersionId']); draft=s.get('AssessmentDraft',a['currentDraftId'])\n s.create('Concern','CON-UI-second','INS-0011',{'title':'Separate liquidity concern','status':'investigating','ownerId':'officer','rationale':'Independent synthetic test concern','nextReviewDate':'2026-12-23'})\n s.create('AssessmentVersion','ASV-UI-second-baseline','INS-0011',{**base,'assessmentId':'ASM-UI-second','concernId':'CON-UI-second'},immutable=True)\n s.create('AssessmentDraft','DRF-UI-second','INS-0011',{**draft,'assessmentId':'ASM-UI-second','concernId':'CON-UI-second','baselineVersionId':'ASV-UI-second-baseline','status':'editable'})\n s.create('Assessment','ASM-UI-second','INS-0011',{'title':'Liquidity review for separate concern','concernId':'CON-UI-second','period':'2026Q3','approvedVersionId':'ASV-UI-second-baseline','currentDraftId':'DRF-UI-second','activeReviewId':None,'lastSubmittedVersionId':None})\ns.close()`]);
+  await open(page,'w2',otherFixture);await expect(page.getByRole('heading',{name:'Assessments & reviews',exact:true})).toBeVisible();await expect(page.locator('form[data-form="assessment-section"]')).toHaveCount(0);let data=await workspace(page,otherFixture),first=data.resources.Assessment.find(a=>a.id==='ASM-INS-0011'),before=JSON.stringify(data.resources.AssessmentDraft.find(d=>d.id===first.currentDraftId));const second=data.resources.Assessment.find(a=>a.id==='ASM-UI-second'),draft=data.resources.AssessmentDraft.find(d=>d.id===second.currentDraftId),s=draft.sections[0];
+  await command(page,'assessment.save',second.id,{sections:draft.sections.map(s=>({...s,state:'updated',rationale:s.rationale||'Reviewed current source evidence.'}))});await open(page,'w2',otherFixture,{assessment:second.id,concern:second.concernId,section:s.id});await expect(page.getByRole('heading',{name:'Liquidity review for separate concern',exact:true})).toBeVisible();const form=page.locator('form[data-form="assessment-section"]');await expect(form).toHaveAttribute('data-resource-id',second.id);await form.locator('[name=state]').selectOption('updated');await form.locator('[name=rationale]').fill('Only the selected second concern receives this current judgment.');await save(form,'Save section');
+  await open(page,'w8',otherFixture,{assessment:second.id,concern:second.concernId,section:s.id});const generate=page.locator('form[data-form="drafting-run"]');await generate.locator('[name=evidenceVersionIds]').first().check();await save(generate,'Prepare draft suggestion');const adopt=page.locator('form[data-form="drafting-adopt"]').first();await expect(adopt).toBeVisible({timeout:10000});await save(adopt,'Insert into assessment draft','Insert into draft');data=await workspace(page,otherFixture);expect(JSON.stringify(data.resources.AssessmentDraft.find(d=>d.id===first.currentDraftId))).toBe(before);expect(data.resources.AssessmentDraft.find(d=>d.id===second.currentDraftId).sections.find(x=>x.id===s.id).rationale).toContain('Simulated drafting assistance.');
+  await open(page,'w2',otherFixture,{assessment:second.id,concern:second.concernId});await save(page.locator('form[data-form="assessment-submit"]'),'Submit for review','Submit for review');await identity(page,'reviewer');await open(page,'w5',otherFixture);const row=page.locator('table tbody tr').filter({hasText:'Liquidity review for separate concern'});await row.getByRole('link',{name:'Review submission'}).click();const review=page.locator('form[data-form="assessment-review"]');await expect(review).toHaveAttribute('data-resource-id',second.id);await review.locator('[name=reason]').fill('Return only this selected assessment for further independent work.');await save(review,'Return for revision','Return for revision');data=await workspace(page,otherFixture);expect(data.resources.Assessment.find(a=>a.id===second.id).activeReviewId).toBeNull();expect(JSON.stringify(data.resources.AssessmentDraft.find(d=>d.id===first.currentDraftId))).toBe(before);
+});
+
+test('portfolio destinations clear an incompatible inherited institution group',async({page})=>{
+  await open(page,'w2',otherFixture,{group:'GRP-PACIFIC'});
+  await expect(page.locator('#group')).toHaveValue('GRP-PACIFIC');
   await page.getByRole('navigation',{name:'Primary navigation'}).getByRole('link',{name:'My work',exact:true}).click();
-  const dialog=page.getByRole('dialog');await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole('button',{name:'Keep editing'})).toBeFocused();
-  await page.keyboard.press('Shift+Tab');await expect(dialog.getByRole('button',{name:'Discard and leave'})).toBeFocused();
-  await page.keyboard.press('Tab');await expect(dialog.getByRole('button',{name:'Keep editing'})).toBeFocused();
-  await page.keyboard.press('Escape');await expect(dialog).toHaveCount(0);
-  await expect(page.locator('textarea[name="terms"]')).toHaveValue('Unsaved text to preserve.');
-});
-
-test('rapid context switching ignores delayed data and group links survive reload',async ({page})=>{
-  await open(page,'w2');
-  let held;
-  let reached;
-  const waiting=new Promise(resolve=>reached=resolve);
-  await page.route('**/api/workspace?**',async route=>{
-    if(route.request().url().includes('institution=INS-0011')){held=route;reached();}
-    else await route.continue();
-  });
-  await page.evaluate(()=>{location.hash='/w2?institution=INS-0011&period=2026Q3';});
-  await waiting;
-  await page.evaluate(()=>{location.hash='/w2?institution=INS-0007&period=2026Q3';});
-  await expect(page.locator('#institution')).toHaveValue('INS-0007');
-  try {await held.continue();} catch {}
-  await expect(page.locator('.eyebrow').first()).toContainText('Sample Thrift Bank — Review Fixture');
-  await page.unroute('**/api/workspace?**');
-  await page.locator('#group').selectOption('GRP-PACIFIC');
-  await expect(page.locator('#institution')).toHaveValue('INS-0011');
-  await expect(page).toHaveURL(/group=GRP-PACIFIC/);
-  await page.reload();await expect(page.locator('#group')).toHaveValue('GRP-PACIFIC');
-  await page.locator('#period').selectOption('2026Q2');
-  await expect(page.locator('#screen')).toContainText('No assessment exists');
-  await expect(page.locator('form[data-form="section"]')).toHaveCount(0);
+  await expect(page.getByRole('heading',{name:'My work',exact:true})).toBeVisible();
+  const row=page.locator('table.queue-table tbody tr').filter({hasText:'Sample Thrift Bank 07'}).first();
+  await expect(row).toBeVisible();
+  const target=row.getByRole('link',{name:'Open',exact:true});
+  await expect(target).not.toHaveAttribute('href',/group=GRP-PACIFIC/);
+  const response=page.waitForResponse(r=>r.url().includes('/api/workspace?')&&r.url().includes('institution=INS-0007'));
+  await target.click();expect((await response).status()).toBe(200);
+  await expect(page.locator('#institution')).toHaveValue(fixture);
+  await expect(page.locator('#group')).toHaveValue('');
+  await expect(page.locator('#screen h1')).toContainText('Credit quality');
+  await expect(page.locator('#notice')).not.toContainText('outside the selected group');
 });

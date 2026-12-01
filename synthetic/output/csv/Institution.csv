@@ -5,7 +5,7 @@ INS-0003,Sample Harbor Bank,SHB,universal_commercial_bank,I,DEP-FSD2,GRP-HARBOR,
 INS-0004,Sample Highland Cooperative Bank,SHCB,cooperative_bank,III,DEP-FSD8,,4.2,micro,light,PGR-COOP,USR-JBAUTISTA,manual_upload,true,2027Q1
 INS-0005,Sample Harbor Digital Bank,SHDB,digital_bank,I,DEP-FSD2,GRP-HARBOR,38,medium,standard,PGR-DIGITAL,USR-RGARCIA,api,false,2027Q1
 INS-0006,Sample Orient Digital Bank,SODB,digital_bank,I,DEP-FSD2,GRP-ORIENT,21.5,small,standard,PGR-DIGITAL,USR-RGARCIA,api,false,2027Q2
-INS-0007,Sample Thrift Bank — Review Fixture,STB,thrift_bank,II,DEP-FSD5,,18.4,small,standard,PGR-THRIFT,USR-LSANTOS,xml_upload,true,2027Q2
+INS-0007,Sample Thrift Bank 07,STB07,thrift_bank,II,DEP-FSD5,,18.4,small,standard,PGR-THRIFT,USR-LSANTOS,xml_upload,true,2027Q2
 INS-0008,Sample Thrift Bank,STB,thrift_bank,II,DEP-FSD5,,64,medium,standard,PGR-THRIFT,USR-LSANTOS,xml_upload,true,2027Q2
 INS-0009,Sample Savings Bank,SSB,thrift_bank,II,DEP-FSD5,,52.3,medium,standard,PGR-THRIFT,USR-LSANTOS,xml_upload,true,2027Q1
 INS-0010,Sample Orient Savings Bank,SOSB,thrift_bank,II,DEP-FSD5,GRP-ORIENT,96,medium,standard,PGR-THRIFT,USR-LSANTOS,api,true,2027Q3

@@ -12,7 +12,7 @@ const SCREENS = ["W1", "W7", "W3", "W2", "W8", "W4", "W5", "W6", "C1", "M1"];
 // Sources → the entities they feed (from the data model's system-of-record
 // column) → the screens those entities are used by.
 function sources() {
-  const n = (en, p) => rows(en, p).length;
+  const n = (en, p) => ["AuditEvent", "ReviewTask", "PeerStatistic"].includes(en) ? "Unavailable" : rows(en, p).length;
   const bySys = {};
   for (const v of rows("IndicatorValue")) bySys[v.source_system] = (bySys[v.source_system] || 0) + 1;
   const byCh = {};
@@ -35,7 +35,7 @@ function sources() {
 }
 
 export function view(params, query) {
-  const n = (en, p) => rows(en, p).length;
+  const n = (en, p) => ["AuditEvent", "ReviewTask", "PeerStatistic"].includes(en) ? "Unavailable" : rows(en, p).length;
   const src = sources();
   const st = { within_range: 0, watch: 0, breach: 0 };
   for (const v of rows("IndicatorValue")) if (v.threshold_status) st[v.threshold_status]++;
@@ -213,7 +213,7 @@ const MS_ROWS = [
 ];
 
 function msLane() {
-  const n = (en, p) => rows(en, p).length;
+  const n = (en, p) => ["AuditEvent", "ReviewTask", "PeerStatistic"].includes(en) ? "Unavailable" : rows(en, p).length;
   const banks = rows("Institution");
   const withSite = banks.filter((b) => b.srep_site_exists).length;
   const depts = rows("Department");
@@ -308,7 +308,7 @@ const INT_STEPS = [
   },
   {
     title: "Audit every step",
-    live: (c) => `${c.n("AuditEvent").toLocaleString()} events: user, system or AI, with before and after`,
+    live: () => "Historical audit count unavailable here; current events are in Management",
     owner: "DSP foundation layer",
     today: "Approvals by email; limited audit trail at closure.",
     rule: "Who, what, when and why for every write, by a user, the system or AI.",
@@ -336,7 +336,7 @@ function intDetail(ctx) {
 // structured hand-offs back into off-site monitoring). Every count comes from
 // the links in the records, so the loop is shown, not asserted.
 function cycle() {
-  const n = (en, p) => rows(en, p).length;
+  const n = (en, p) => ["AuditEvent", "ReviewTask", "PeerStatistic"].includes(en) ? "Unavailable" : rows(en, p).length;
   const cellsFromValues = n("RAMCell", (c) => c.linked_value_ids?.length);
   const cellsFromFindings = n("RAMCell", (c) => c.linked_finding_ids?.length);
   const findingsInRam = new Set(rows("RAMCell").flatMap((c) => c.linked_finding_ids || [])).size;
@@ -367,7 +367,7 @@ function cycle() {
       <div class="cyc-back"><span>Feeds the next assessment:</span> <b>${findingsInRam}</b> findings linked into <b>${cellsFromFindings}</b> RAM cells · <b>${decisionsOnFindings}</b> decisions based on findings · <b>${capsClosedWithEvidence}</b> CAP items closed with evidence → ${link("/w2/INS-0007", "RAM working paper")}</div>
       <div class="cyc-ai"><b>AI-enabled supervisory services, shared by every stage</b>
         <span><i>Data:</i> SFI Pulse and IDEA detection (DSA)</span>
-        <span><i>Analysis:</i> weekly signal summary, live in the prototype</span>
+        <span><i>Analysis:</i> weekly signal summary, historically interactive in the earlier prototype</span>
         <span><i>Priorities and findings:</i> drafting, summarisation and supervised search, roadmap phase 1, not in the prototype</span>
         <span class="muted">Each use case names its sources, output, checks, traceability and the person who approves it. ${link("/w8", "See the AI summary's card")}</span></div>
     </div>

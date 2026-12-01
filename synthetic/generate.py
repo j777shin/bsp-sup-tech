@@ -190,7 +190,7 @@ INSTITUTIONS = [
     (4, "Sample Highland Cooperative Bank", "SHCB", "cooperative_bank", "micro", "light", "manual_upload", None, 4.2, 0.35),
     (5, "Sample Harbor Digital Bank", "SHDB", "digital_bank", "medium", "standard", "api", "GRP-HARBOR", 38.0, 0.3),
     (6, "Sample Orient Digital Bank", "SODB", "digital_bank", "small", "standard", "api", "GRP-ORIENT", 21.5, 0.25),
-    (7, "Sample Thrift Bank — Review Fixture", "STB", "thrift_bank", "small", "standard", "xml_upload", None, 18.4, 0.35),
+    (7, "Sample Thrift Bank 07", "STB07", "thrift_bank", "small", "standard", "xml_upload", None, 18.4, 0.35),
     (8, "Sample Thrift Bank", "STB", "thrift_bank", "medium", "standard", "xml_upload", None, 64.0, 0.3),
     (9, "Sample Savings Bank", "SSB", "thrift_bank", "medium", "standard", "xml_upload", None, 52.3, 0.3),
     (10, "Sample Orient Savings Bank", "SOSB", "thrift_bank", "medium", "standard", "api", "GRP-ORIENT", 96.0, 0.15),
