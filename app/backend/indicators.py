@@ -7,6 +7,7 @@ from decimal import Decimal, InvalidOperation, localcontext
 import re
 
 from .core import DomainError, digest, require, utc_now
+from .indicator_views import compare_observation
 
 PERIOD = re.compile(r"^(20\d{2})Q([1-4])$")
 MAX_ITEMS = 100
@@ -108,7 +109,7 @@ def evaluate(observation, definition, rules, institution, previous=None):
         result["status"] = "breach" if (value <= breach if lower else value >= breach) else "watch" if (value <= watch if lower else value >= watch) else "within_range"
         result.update({"watchValue": rule["watchValue"], "breachValue": rule["breachValue"]})
     comparison = change(observation["value"], previous["value"] if previous else None)
-    result.update({"change": comparison["change"], "percentagePointChange": comparison["percentagePointChange"], "comparisonQualityReason": comparison["qualityReason"]})
+    result.update({"change": comparison["change"], "percentagePointChange": comparison["percentagePointChange"] if observation["unit"] in {"%", "pp"} else None, "changeUnit": "pp" if observation["unit"] in {"%", "pp"} else observation["unit"], "comparisonQualityReason": comparison["qualityReason"]})
     return result
 
 
@@ -183,10 +184,11 @@ def _persist_observation(store, actor, institution_id, resource_id, normalized, 
         require(existing["institutionId"] == institution_id and existing["hash"] == normalized["hash"], 409, "IMMUTABLE_VERSION_CONFLICT", "This observation identifier already has different content.")
         return existing, False
     definition = store.get("IndicatorDefinition", normalized["definitionId"])
-    previous = [r for r in store.list("Observation", institution_id) if r["indicatorCode"] == normalized["indicatorCode"] and r["aggregation"] == normalized["aggregation"] and r["periodStart"] < normalized["periodStart"]]
-    previous = max(previous, key=lambda r: r["periodStart"]) if previous else None
     obs = store.create("Observation", resource_id, institution_id, {**normalized, "recordedAt": utc_now(), "recordedBy": actor["id"]}, immutable=True)
-    result = evaluate(obs, definition, store.list("RuleVersion"), institution, previous)
+    result = evaluate(obs, definition, store.list("RuleVersion"), institution)
+    comparison = compare_observation(obs, store.list("Observation", institution_id))
+    result.update({"change": comparison["sourceChange"], "percentagePointChange": comparison["value"] if normalized["unit"] in {"%", "pp"} else None,
+                   "changeUnit": comparison["unit"], "comparisonQualityReason": comparison["qualityReason"], "comparisonObservationId": comparison["previousObservationId"]})
     evaluation_id = "EVAL-" + digest([resource_id, result["ruleVersionId"]])[:24]
     store.create("Evaluation", evaluation_id, institution_id, result, immutable=True)
     store.audit(actor, "indicator.import", "Observation", resource_id, institution_id, details={"value": normalized["value"], "period": normalized["period"], "evaluationStatus": result["status"]})

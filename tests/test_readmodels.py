@@ -117,6 +117,118 @@ class ReadModelTests(unittest.TestCase):
         self.assertIsNotNone(self.store.get('Response',first_id))
         self.assertFalse([r for r in self.store.list('ResponseAssessment','INS-0007') if r['responseId']==first_id])
 
+    def test_partial_response_assessments_remain_queued_until_each_received_item_has_a_decision(self):
+        def command(name, rid, payload, actor=None):
+            resource = self.store.lookup(rid)[1]
+            return service.command(self.store, actor or self.actor, {'command': name, 'resourceId': rid, 'institutionId': 'INS-0007', 'payload': payload}, resource['revision'] if resource else 0, uid('partial-review'))
+        action = command('action.propose', uid('ACT'), {'concernId': 'CON-INS-0007', 'findingVersionId': 'FNV-INS-0007-baseline', 'terms': 'Provide two independently assessed synthetic items.', 'deadline': '2026-12-20', 'requiredItems': [{'id': 'one', 'label': 'First return'}, {'id': 'two', 'label': 'Second return'}], 'commitments': [{'id': 'verify', 'label': 'Verify both items', 'required': True, 'deadline': '2026-12-20'}]})
+        command('action.authorize', action['id'], {'termsHash': action['termsHash'], 'reason': 'Exact terms reviewed'}, self.reviewer)
+        command('action.issue', action['id'], {'mode': 'simulated', 'dispatchReference': 'SIM-PARTIAL-ITEM-REVIEW', 'reason': 'Isolated synthetic scenario'})
+        received = command('action.respond', action['id'], {'items': [{'itemId': item_id, 'content': 'Synthetic evidence for ' + item_id, 'evidenceVersionIds': ['EVDV-INS-0007-1']} for item_id in ('one', 'two')], 'commitmentClaims': ['verify'], 'reason': 'Both requested items received'})
+        response_id = received['responseIds'][-1]
+        def assess(item_id, accepted):
+            return command('action.assessResponse', action['id'], {'responseId': response_id, 'itemAssessments': [{'itemId': item_id, 'accepted': accepted, 'reason': 'Explicit individual adequacy decision'}], 'reason': 'Review selected item only'}, self.reviewer)
+        first = assess('one', True)
+        snapshot = copy.deepcopy(self.store.list('ResponseAssessment', 'INS-0007'))
+        pending = self.portfolio({'workScope': 'pool', 'workType': 'response'}, self.reviewer)
+        self.assertEqual(pending['work']['count'], 1)
+        self.assertEqual(pending['work']['counts']['response'], len(pending['queues']['responses']))
+        item = pending['queues']['responses'][0]
+        self.assertEqual(item['responseId'], response_id)
+        self.assertEqual(item['receivedCount'], 2)
+        self.assertEqual(item['assessedCount'], 1)
+        self.assertEqual(item['unassessedItemIds'], ['two'])
+        self.assertEqual(first['responseCoverage']['acceptedItemIds'], ['one'])
+        second = assess('two', False)
+        self.assertEqual(second['responseCoverage']['acceptedItemIds'], ['one'])
+        complete_review = self.portfolio({'workScope': 'pool', 'workType': 'response'}, self.reviewer)
+        self.assertEqual(complete_review['work']['count'], 0)
+        self.assertFalse(complete_review['queues']['responses'])
+        with self.assertRaises(DomainError) as caught:
+            command('action.verify', action['id'], {'commitmentId': 'verify', 'evidenceVersionIds': ['EVDV-INS-0007-1'], 'reason': 'Inadequate second item cannot verify completion'}, self.reviewer)
+        self.assertEqual(caught.exception.code, 'RESPONSE_NOT_ASSESSED')
+        accepted = assess('two', True)
+        self.assertEqual(accepted['responseCoverage']['acceptedItemIds'], ['one', 'two'])
+        revoked = assess('one', False)
+        self.assertEqual(revoked['responseCoverage']['acceptedItemIds'], ['two'])
+        accepted = assess('one', True)
+        self.assertEqual(accepted['responseCoverage']['accepted'], 2)
+        for original in snapshot:
+            self.assertEqual(self.store.get('ResponseAssessment', original['id']), original)
+        command('action.verify', action['id'], {'commitmentId': 'verify', 'evidenceVersionIds': ['EVDV-INS-0007-1'], 'reason': 'Both independently assessed source items verify completion'}, self.reviewer)
+        closed = command('action.close', action['id'], {'reason': 'Every required item accepted and commitment verified'}, self.reviewer)
+        self.assertEqual(closed['status'], 'closed')
+
+    def test_workspace_derives_existing_partial_coverage_without_rewriting_cached_domain_state(self):
+        def command(name, rid, payload, actor=None):
+            resource = self.store.lookup(rid)[1]
+            return service.command(self.store, actor or self.actor, {'command': name, 'resourceId': rid, 'institutionId': 'INS-0007', 'payload': payload}, resource['revision'] if resource else 0, uid('legacy-coverage'))
+        action = command('action.propose', uid('ACT'), {'concernId': 'CON-INS-0007', 'findingVersionId': 'FNV-INS-0007-baseline', 'terms': 'Review two synthetic source items.', 'deadline': '2026-12-20', 'requiredItems': [{'id': 'one', 'label': 'First return'}, {'id': 'two', 'label': 'Second return'}], 'commitments': [{'id': 'verify', 'label': 'Independent verification', 'required': True, 'deadline': '2026-12-20'}]})
+        command('action.authorize', action['id'], {'termsHash': action['termsHash'], 'reason': 'Synthetic exact terms reviewed'}, self.reviewer)
+        command('action.issue', action['id'], {'mode': 'simulated', 'dispatchReference': 'SIM-HISTORICAL-CACHE', 'reason': 'Isolated compatibility regression'})
+        action = command('action.respond', action['id'], {'items': [{'itemId': item_id, 'content': 'Synthetic submitted return', 'evidenceVersionIds': ['EVDV-INS-0007-1']} for item_id in ('one', 'two')], 'commitmentClaims': ['verify'], 'reason': 'Both required items received'})
+        response_id = action['responseIds'][-1]
+        for item_id in ('one', 'two'):
+            action = command('action.assessResponse', action['id'], {'responseId': response_id, 'itemAssessments': [{'itemId': item_id, 'accepted': True, 'reason': 'Independent adequate-item decision'}], 'reason': 'Partial assessment of this item'}, self.reviewer)
+        # Reproduce the historical whole-response cache while retaining the
+        # complete immutable item decisions as the source of truth.
+        action = self.store.save('Action', action['id'], {**action, 'responseCoverage': {'received': 2, 'accepted': 1, 'required': 2, 'receivedItemIds': ['one', 'two'], 'acceptedItemIds': ['two']}})
+        before = self.store.get('Action', action['id'])
+        audit_before = [tuple(r) for r in self.store.conn.execute('SELECT * FROM audit')]
+        outbox_before = [tuple(r) for r in self.store.conn.execute('SELECT * FROM outbox')]
+        changes_before = self.store.conn.total_changes
+        data = service.workspace(self.store, self.reviewer, {'institution': 'INS-0007', 'period': '2026Q3'})
+        visible = next(a for a in data['resources']['Action'] if a['id'] == action['id'])
+        self.assertEqual(visible['responseCoverage']['accepted'], 2)
+        self.assertEqual(visible['responseCoverage']['acceptedItemIds'], ['one', 'two'])
+        self.assertEqual(visible['revision'], before['revision'])
+        self.assertEqual(self.store.get('Action', action['id']), before)
+        self.assertEqual(self.store.conn.total_changes, changes_before)
+        self.assertEqual([tuple(r) for r in self.store.conn.execute('SELECT * FROM audit')], audit_before)
+        self.assertEqual([tuple(r) for r in self.store.conn.execute('SELECT * FROM outbox')], outbox_before)
+
+    def test_reviewer_created_return_draft_is_in_officer_pool_until_explicit_assignment(self):
+        from app.backend.workflow import carry_forward_preview
+        aid = 'ASM-INS-0007'
+        def command(name, payload, actor=None):
+            current = self.store.get('Assessment', aid)
+            return service.command(self.store, actor or self.actor, {'command': name, 'resourceId': aid, 'institutionId': 'INS-0007', 'payload': payload}, current['revision'], uid('returned-pool'))
+        preview = carry_forward_preview(self.store, self.store.get('Assessment', aid))
+        command('assessment.reviewCarried', {'baselineVersionId': preview['baselineVersionId'], 'sectionIds': [s['sectionId'] for s in preview['eligible']]})
+        submitted = command('assessment.submit', {})
+        review = self.store.get('Review', submitted['activeReviewId'])
+        returned = command('assessment.review', {'versionId': review['versionId'], 'decision': 'returned', 'reason': 'Return to an eligible officer for revision'}, self.reviewer)
+        draft = self.store.get('AssessmentDraft', returned['currentDraftId'])
+        self.assertEqual(draft['createdBy'], self.reviewer['id'])
+        pool = self.portfolio({'workScope': 'pool', 'workType': 'draft'})
+        task = next(r for r in pool['work']['rows'] if r['assessmentId'] == aid)
+        self.assertEqual(task['assignment'], 'pool')
+        self.assertIsNone(task['ownerId'])
+        personal = self.portfolio({'workScope': 'assigned', 'workType': 'draft'})
+        self.assertNotIn(aid, {r['assessmentId'] for r in personal['work']['rows']})
+        self.assertFalse(self.portfolio({'workScope': 'pool', 'workType': 'draft'}, self.reviewer)['work']['rows'])
+        self.store.save('AssessmentDraft', draft['id'], {**draft, 'assignedTo': self.actor['id']})
+        assigned = self.portfolio({'workScope': 'assigned', 'workType': 'draft'})
+        task = next(r for r in assigned['work']['rows'] if r['assessmentId'] == aid)
+        self.assertEqual(task['ownerId'], self.actor['id'])
+        self.assertNotIn(aid, {r['assessmentId'] for r in self.portfolio({'workScope': 'pool', 'workType': 'draft'})['work']['rows']})
+
+    def test_officer_created_successor_remains_personally_assigned(self):
+        from app.backend.workflow import carry_forward_preview
+        aid = 'ASM-INS-0007'
+        def command(name, payload, actor=None):
+            current = self.store.get('Assessment', aid)
+            return service.command(self.store, actor or self.actor, {'command': name, 'resourceId': aid, 'institutionId': 'INS-0007', 'payload': payload}, current['revision'], uid('officer-successor'))
+        preview = carry_forward_preview(self.store, self.store.get('Assessment', aid))
+        command('assessment.reviewCarried', {'baselineVersionId': preview['baselineVersionId'], 'sectionIds': [s['sectionId'] for s in preview['eligible']]})
+        submitted = command('assessment.submit', {})
+        review = self.store.get('Review', submitted['activeReviewId'])
+        command('assessment.review', {'versionId': review['versionId'], 'decision': 'approved', 'reason': 'Approved exact synthetic submission'}, self.reviewer)
+        created = command('assessment.start', {})
+        self.assertEqual(self.store.get('AssessmentDraft', created['currentDraftId'])['createdBy'], self.actor['id'])
+        assigned = self.portfolio({'workScope': 'assigned', 'workType': 'draft'})
+        self.assertIn(aid, {r['assessmentId'] for r in assigned['work']['rows']})
+
     def test_authorization_filters_all_queues_audit_and_history(self):
         self.add_review('INS-0007','hidden','2026Q3')
         restricted={**self.reviewer,'institutions':['INS-0011']}

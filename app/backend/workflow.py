@@ -469,22 +469,35 @@ def _terms_hash(action):
     return digest({'terms': action['terms'], 'findingVersionId': action['findingVersionId'], 'findingContentHash': action['findingContentHash'], 'deadline': action['deadline'], 'requiredItems': action['requiredItems'], 'commitments': [{k: c[k] for k in ('id', 'label', 'required', 'originalDeadline')} for c in action['commitments']]})
 
 
+def response_item_assessments(response, assessments):
+    """Latest explicit decision per received item, preserving partial reviews.
+
+    Immutable records are supplied in storage order. A later partial assessment
+    changes its named items only; it never erases another item's prior decision.
+    """
+    received_ids = {item['itemId'] for item in response.get('items', [])}
+    decisions = {}
+    for assessment in assessments:
+        if (assessment.get('responseId') != response['id'] or
+                assessment.get('actionId') != response.get('actionId') or
+                assessment.get('institutionId') != response.get('institutionId')):
+            continue
+        for item in assessment.get('itemAssessments', []):
+            if item['itemId'] in received_ids:
+                decisions[item['itemId']] = {**item, 'assessmentId': assessment['id'], 'recordedAt': assessment.get('recordedAt'), 'recordedBy': assessment.get('recordedBy')}
+    return decisions
+
+
 def received_accepted(store, action):
     """Current item-level receipt and acceptance derived from immutable records."""
     received, accepted = set(), set()
     response_ids = set(action.get('responseIds', []))
+    assessments = store.list('ResponseAssessment', action['institutionId'])
     for response in store.list('Response', action['institutionId']):
         if response['id'] in response_ids and response.get('actionId') == action['id']:
             received.update(x['itemId'] for x in response['items'])
-    # Latest assessment of each response wins; acceptances are never inferred
-    # from receipt or an institution's completion claim.
-    latest = {}
-    for assessment in store.list('ResponseAssessment', action['institutionId']):
-        if assessment.get('actionId') == action['id'] and assessment['responseId'] in response_ids:
-            if assessment['responseId'] not in latest or assessment['recordedAt'] > latest[assessment['responseId']]['recordedAt']:
-                latest[assessment['responseId']] = assessment
-    for assessment in latest.values():
-        accepted.update(x['itemId'] for x in assessment['itemAssessments'] if x['accepted'])
+            decisions = response_item_assessments(response, assessments)
+            accepted.update(item_id for item_id, decision in decisions.items() if decision['accepted'])
     required = {x['id'] for x in action['requiredItems']}
     return {'received': len(received & required), 'accepted': len(accepted & required), 'required': len(required), 'receivedItemIds': sorted(received & required), 'acceptedItemIds': sorted(accepted & required)}
 
@@ -585,14 +598,12 @@ def _action(store, actor, command, resource_id, iid, payload):
         require(commitment is not None, 422, 'DOMAIN_VALIDATION', 'Unknown commitment.')
         require(commitment['status'] in {'under_verification', 'institution_reported_complete'}, 409, 'INVALID_TRANSITION', 'Record a completion claim and assess its response before verification.')
         claim_responses = {r['id']: r for r in store.list('Response', iid) if r.get('actionId') == action['id'] and commitment['id'] in r.get('commitmentClaims', [])}
-        latest_assessments = {}
-        for response_assessment in store.list('ResponseAssessment', iid):
-            if response_assessment.get('actionId') == action['id'] and response_assessment.get('responseId') in claim_responses:
-                latest_assessments[response_assessment['responseId']] = response_assessment
+        assessments = store.list('ResponseAssessment', iid)
         adequate_claim = False
-        for response_id, response_assessment in latest_assessments.items():
-            required_items = {i['itemId'] for i in claim_responses[response_id]['items']}
-            accepted_items = {i['itemId'] for i in response_assessment['itemAssessments'] if i['accepted']}
+        for response in claim_responses.values():
+            required_items = {i['itemId'] for i in response['items']}
+            decisions = response_item_assessments(response, assessments)
+            accepted_items = {item_id for item_id, decision in decisions.items() if decision['accepted']}
             adequate_claim = adequate_claim or required_items <= accepted_items
         require(adequate_claim, 409, 'RESPONSE_NOT_ASSESSED', 'Explicitly accept the received items in this completion claim before verifying it.')
         refs = payload.get('evidenceVersionIds', [])

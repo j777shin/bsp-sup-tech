@@ -155,6 +155,11 @@ def workspace(store, actor, query):
             if row['kind'] in ('Observation', 'Evaluation') and resource.get('period') != period_id:
                 continue
             resources.setdefault(row['kind'], []).append(resource)
+        # Coverage is a read model of immutable response/item decisions. Old
+        # cached totals remain untouched, including in existing local databases.
+        from .workflow import received_accepted
+        for action in resources.get('Action', []):
+            action['responseCoverage'] = received_accepted(store, action)
         assessment_candidates = [a for a in resources.get('Assessment', []) if a.get('period') == period_id]
         concerns = resources.get('Concern', [])
         requested_assessment, requested_concern, requested_review = (query.get(k) for k in ('assessment', 'concern', 'review'))

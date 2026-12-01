@@ -23,7 +23,8 @@ def concern_matches(concern, selected='open'):
 
 def portfolio(store, actor, query, fixture, clock):
     from .service import overdue_rows, business_date, IDENTITIES
-    from .workflow import ACTION_ACTIVE
+    from .workflow import ACTION_ACTIVE, response_item_assessments, received_accepted
+    from .indicator_views import resolve_analysis
     scopes = set(actor['institutions'])
     institution_filter = query.get('workInstitution') or None
     require(not institution_filter or institution_filter in scopes, 403, 'FORBIDDEN', 'This identity cannot access that portfolio filter.')
@@ -85,7 +86,10 @@ def portfolio(store, actor, query, fixture, clock):
     for a in resources.get('Assessment', []):
         draft = lookup('AssessmentDraft', a.get('currentDraftId'))
         if draft and draft.get('status') == 'editable' and actor['role'] == 'officer':
-            owner = draft.get('assignedTo') or draft.get('preparedBy') or draft.get('createdBy')
+            owner = draft.get('assignedTo') or draft.get('preparedBy')
+            if not owner:
+                creator = IDENTITIES.get(draft.get('createdBy'))
+                owner = creator['id'] if creator and creator.get('role') == 'officer' and a['institutionId'] in creator.get('institutions', []) else None
             tasks.append(row('draft', a, a.get('title') or lookup('Concern', a.get('concernId')).get('title', 'Assessment draft'), 'w2', owner, a.get('dueDate'), a, {'status': 'draft', 'draftId': draft['id']}))
     review_rows = []
     for review in resources.get('Review', []):
@@ -104,9 +108,14 @@ def portfolio(store, actor, query, fixture, clock):
     response_rows = []
     for response in resources.get('Response', []):
         action = lookup('Action', response.get('actionId'))
-        if not action or action.get('status') not in ACTION_ACTIVE or any(r.get('responseId') == response['id'] for r in resources.get('ResponseAssessment', [])):
+        if not action or action.get('status') not in ACTION_ACTIVE:
             continue
-        item = row('response', response, action.get('terms', 'Institution response'), 'w6', response.get('assignedTo'), None, extra={'actionId': action['id'], 'concernId': action.get('concernId'), 'status': 'awaiting_assessment', 'responseId': response['id']})
+        received_ids = {item['itemId'] for item in response.get('items', [])}
+        decisions = response_item_assessments(response, resources.get('ResponseAssessment', []))
+        unassessed_ids = received_ids - set(decisions)
+        if not unassessed_ids:
+            continue
+        item = row('response', response, action.get('terms', 'Institution response'), 'w6', response.get('assignedTo'), None, extra={'actionId': action['id'], 'concernId': action.get('concernId'), 'status': 'awaiting_assessment', 'responseId': response['id'], 'receivedCount': len(received_ids), 'assessedCount': len(decisions), 'unassessedItemIds': sorted(unassessed_ids)})
         response_rows.append(item)
         if actor['role'] == 'reviewer':
             tasks.append(item)
@@ -123,6 +132,36 @@ def portfolio(store, actor, query, fixture, clock):
                     continue
                 item = row('follow_up', action, commitment.get('label', 'Commitment follow-up'), 'w6', action.get('ownerId') or action.get('proposedBy'), commitment.get('effectiveDeadline') or commitment.get('deadline'), extra={'actionId': action['id'], 'commitmentId': commitment['id'], 'status': commitment.get('status', 'open')})
                 item['id'] += ':'+commitment['id']
+                tasks.append(item)
+        if actor['role'] == 'reviewer' and action.get('issuance'):
+            # These are eligible team decisions, not invented personal
+            # assignments or new deadlines. Match the existing command gates:
+            # a completion claim must have accepted item-level adequacy before
+            # evidence-backed verification can be undertaken.
+            assessments = resources.get('ResponseAssessment', [])
+            responses = [response for response in resources.get('Response', []) if response.get('actionId') == action['id']]
+            for commitment in action.get('commitments', []):
+                if commitment.get('status') not in {'under_verification', 'institution_reported_complete'}:
+                    continue
+                adequate_claim = False
+                for response in responses:
+                    if commitment['id'] not in response.get('commitmentClaims', []):
+                        continue
+                    required_items = {item['itemId'] for item in response.get('items', [])}
+                    decisions = response_item_assessments(response, assessments)
+                    accepted_items = {item_id for item_id, decision in decisions.items() if decision['accepted']}
+                    adequate_claim = adequate_claim or required_items <= accepted_items
+                if adequate_claim:
+                    item = row('follow_up', action, 'Verify completion · '+commitment.get('label', 'Commitment'), 'w6',
+                               extra={'actionId': action['id'], 'commitmentId': commitment['id'], 'status': commitment['status'], 'followUpKind': 'verification'})
+                    item['id'] += ':verification:'+commitment['id']
+                    tasks.append(item)
+            required_commitments = [commitment for commitment in action.get('commitments', []) if commitment.get('required')]
+            coverage = received_accepted(store, action)
+            if required_commitments and all(commitment.get('status') == 'verified_complete' for commitment in required_commitments) and coverage['accepted'] == coverage['required']:
+                item = row('follow_up', action, 'Review closure · '+action.get('terms', 'Supervisory action'), 'w6',
+                           extra={'actionId': action['id'], 'status': 'awaiting_closure', 'followUpKind': 'closure'})
+                item['id'] += ':closure'
                 tasks.append(item)
     overdue = []
     for obligation in overdue_rows(store, scopes, instant):
@@ -186,10 +225,18 @@ def portfolio(store, actor, query, fixture, clock):
         item['institutionName'] = institution_map.get(item['institution_id'], {}).get('name', 'Institution')
         item['details'] = json.loads(item['details'])
         audit.append(item)
+    analysis_iid = query.get('institution', actor['institutions'][0])
+    analysis_basis = query.get('analysisBasis', 'individual')
+    analysis_period = query.get('period', '2026Q3')
+    selection_prefix = f'observation.{analysis_iid}.{analysis_period}.{analysis_basis}.'
+    selected_observations = {key[len(selection_prefix):]: value for key, value in query.items() if key.startswith(selection_prefix)}
+    analysis = resolve_analysis([observation for observation in resources.get('Observation', []) if observation['institutionId'] == analysis_iid],
+                                [evaluation for evaluation in resources.get('Evaluation', []) if evaluation['institutionId'] == analysis_iid],
+                                store.list('IndicatorDefinition'), analysis_iid, analysis_period, analysis_basis, selected_observations)
     return {'snapshot': {'recordedAt': utc_now(), 'evaluationInstant': instant, 'businessDate': today},
             'scope': {'mode': 'portfolio', 'institutionId': institution_filter, 'authorizedInstitutionCount': len(scopes), 'periodScope': 'All open obligations, across originating periods'},
             'people': permitted_people, 'owners': [{'id':v['id'],'name':v['name']} for v in IDENTITIES.values() if query.get('institution', actor['institutions'][0]) in v['institutions']], 'institutions': institution_summaries,
-            'analysis': {'observations': [r for r in resources.get('Observation', []) if r['institutionId'] == query.get('institution', actor['institutions'][0])], 'evaluations': [r for r in resources.get('Evaluation', []) if r['institutionId'] == query.get('institution', actor['institutions'][0])]},
+            'analysis': analysis,
             'queues': {'tasks': tasks, 'assigned': [r for r in tasks if r['assignment'] == 'assigned'], 'pool': [r for r in tasks if r['assignment'] == 'pool'],
                        'reviews': reviews, 'overdue': overdue, 'escalations': escalations, 'concerns': concern_rows, 'responses': response_rows},
             'work': {'scope': scope, 'filter': work_type, 'rows': work_rows, 'count': len(work_rows), 'counts': {kind: sum(kind == 'all' or r['type'] == kind for r in scoped) for kind in WORK_TYPES}},
