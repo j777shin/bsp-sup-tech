@@ -52,6 +52,10 @@ Implemented on the existing feature branch on 1 December 2026. The supplied find
 
 Shared interaction fixes: focused modules replace the monolithic `workspace.js`; `components.js` centralizes status/date/table/dialog controls. Saves preserve view state; dirty switching offers save/discard/cancel against the original actor/revision. Field-level conflict choices retain text. Lost outcomes recover the original idempotency key. A confirmed save with a failed view refresh is reported accurately. Earlier-draft unsaved wording remains recoverable without automatic adoption. See the [screen map](ui-screen-map.md), [screenshot gallery](ui-refinement-screenshots.md) and [verification record](verification.md).
 
+## Running-application review follow-up
+
+The [1 December review](ui-review-2026-12-01.md) restarted the stale local backend while preserving the user database, restored PR #1 to draft, and verified U01–U11 against the running screens. Additional fixes cover partial response decisions/coverage, returned-draft assignment, reviewer verification/closure work, escalation destinations, immutable-version conflict comparisons, explicit indicator source/basis choice, exact comparison units and visible draft/effective library states. Read models correct old cached totals without rewriting stored records. Current local checks: 101 Python tests and 26 browser scenarios passed; current images are in the [gallery](ui-refinement-screenshots.md).
+
 ## Verification and artifacts
 
 See [verification evidence](verification.md) for exact commands, counts, failures corrected and manual gaps. The final checkpoint comprises Python integration tests, JavaScript syntax checks, Playwright browser journeys, dependency audit, whitespace/secret/diff review and reviewed CI triggers. The current [UI refinement gallery](ui-refinement-screenshots.md) contains eight before/after comparisons and all operational/About screens at laptop and wide sizes. Earlier backend-iteration screenshots remain as historical evidence. Early baseline `python3 app/serve.py 8765` and curl returned200; no original test/build/lint tooling existed.

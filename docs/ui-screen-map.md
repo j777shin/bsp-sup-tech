@@ -6,7 +6,7 @@ The application keeps native HTML/CSS/ES modules and the existing hash routes. E
 |---|---|---|
 | `#/home` | Assigned work / eligible team pool / all permitted work. `workScope`, `workType`, `workInstitution`, `workSearch` are independent portfolio filters; obligations span periods | `app/js/workspace/work.js`, `backend/readmodels.py` |
 | `#/w1` | Searchable institution register; `view=detail` selects institution detail. Legacy `w1/INS-…` remains a detail link | `workspace/institutions.js` |
-| `#/w7` | Risk-area indicators, actual available trend points and source tables; `risk` selects area. Legacy `w7/INS-…/credit` works | `workspace/institutions.js` |
+| `#/w7` | Risk-area indicators; `risk` selects area, `analysisBasis` separates individual/consolidated records. Competing sources require an explicit context-scoped observation choice. Legacy `w7/INS-…/credit` works | `workspace/institutions.js`, `backend/indicator_views.py` |
 | `#/w3` | Open/monitoring/closed concern queue; `concernsFilter`, `concernInstitution`, `concernSearch`; `concern` selects its focused record | `workspace/concerns.js` |
 | `#/w2` | Selected RAM working paper; `assessment`, `concern`, `section`, `period`. Ambiguous same-period assessments show a selector | `workspace/assessment.js`, `app/assessment.css` |
 | `#/w5` | All permitted open reviews across originating periods; `review`/`assessment` opens exact submitted comparison. Changed/unchanged filter and finding review remain separate | `workspace/assessment.js` |
@@ -20,6 +20,10 @@ The application keeps native HTML/CSS/ES modules and the existing hash routes. E
 `app/js/workspace.js` only dispatches routes. `components.js` centralizes explicit status names, dates, quarters, semantic tables, empty states, icons and confirmations. `main.js` owns the shell, authenticated loading, URL/context, actor/record-scoped local edit buffers, conflict comparison, safe switch/save/discard/cancel, retry recovery and deliberate focus/scroll restoration. Screen modules expose `render(data, route, href)` and `bind(root, api)`; editable forms expose their actual `data-resource-id`, assessment/draft/section context, and asynchronous `form.save`.
 
 The compact context bar distinguishes institution work from portfolio queues. Portfolio filters never silently inherit the currently selected institution/quarter. Short table headers and quality/status values stay intact; wide data tables scroll inside keyboard-focusable regions. Operational tokens live once in `app/styles.css`; historical About layout selectors live under `.about-content` in a separate cascade layer. `app/assessment.css` is a focused workbench component stylesheet, not a second global token system.
+
+Reviewer work includes outstanding response items, adequate completion claims awaiting verification and verified actions awaiting closure, as eligible team decisions. A reviewer-created returned draft is available to the officer pool unless it has an actual preparer/assignment. Per-item response decisions accumulate in immutable history; the latest decision for each named item wins without erasing other items. Coverage is derived on read so old cached totals do not require an existing-database rewrite.
+
+Indicator source choices use `observation.<institution>.<period>.<basis>.<code>` URL keys. `indicator_views.py` resolves authorized candidates and exact Decimal changes against the adjacent quarter with the same source, reporting basis, group, units and definition. An unresolved source has no arbitrarily selected headline/risk; absent or ambiguous prior quarters remain gaps. Percentage/pp source fractions display percentage-point changes, while scalar indicators keep their actual units. The technical library shows definition state/effective dates and open-ended rule intervals separately from actual publication pointers.
 
 ## Evidence and imports
 

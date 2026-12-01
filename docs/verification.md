@@ -2,7 +2,7 @@
 
 UI refinement verified on **1 December 2026** (America/New_York client date), continuing the existing feature branch and draft PR #1. The scenario evaluation date remains 14 December 2026 / Asia/Manila; actual audit UTC is separate. The initial 66-test backend checkpoint was rerun as a baseline and does not establish this iteration's acceptance.
 
-## Final local checks
+## UI-upgrade checkpoint (22e5c54)
 
 | Command / check | Result |
 |---|---|
@@ -20,6 +20,8 @@ UI refinement verified on **1 December 2026** (America/New_York client date), co
 Runtime remains Python 3.9.6 / SQLite 3.51.0 with native HTML/CSS/ES modules. Verification uses Node 22.23.2, npm 10.9.8 and the existing locked Playwright 1.58.2 dependency. No runtime package, provider credential or build framework was added. The earlier lockfile install was verified with `npm ci --ignore-scripts`; this iteration leaves package/lock files unchanged.
 
 The session inherited a TLS-disabling environment variable; browser/network npm commands remove it explicitly. Playwright's earlier Chromium download failed with `SELF_SIGNED_CERT_IN_CHAIN`; no TLS bypass was introduced. Local checks use the installed `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`. Other machines use approved CA trust and `npx playwright install chromium`. The in-app browser execution tool was unavailable, so installed Chrome through local Playwright supplied browser execution and screenshots.
+
+The subsequent [running-application review](ui-review-2026-12-01.md) records the current **101 Python / 26 browser** checks, additional verified fixes, preview restart and new screenshots. The checkpoint above remains historical evidence for 22e5c54.
 
 ## Regression coverage
 

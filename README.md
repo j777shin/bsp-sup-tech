@@ -14,6 +14,17 @@ python3 app/serve.py --demo
 
 Open **http://127.0.0.1:8765/app/**. The server binds only to loopback. `--demo` explicitly enables local synthetic identities. Records persist in this checkout’s ignored `.local/supervision.sqlite3`, including after server restart. Another checkout gets independent storage. A second browser session can select a separate identity.
 
+Keep that Terminal tab open while reviewing; request logs are normal and the command continues running. Pressing Ctrl+C or closing the tab stops the preview. A Git push does not start a local server. After backend code changes, stop the old server with Ctrl+C, run the same demo command again, then reload the browser. Restarting preserves the existing database; do not reset it for a UI review.
+
+If the browser reports `ERR_CONNECTION_REFUSED`, verify the listener and response:
+
+```sh
+lsof -nP -iTCP:8765 -sTCP:LISTEN
+curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8765/app/
+```
+
+If no server is listening, run the demo command from this checkout. If an older server is listening, restart it in its Terminal so the current Python backend is loaded along with the current frontend.
+
 To use another port and isolated database:
 
 ```sh
