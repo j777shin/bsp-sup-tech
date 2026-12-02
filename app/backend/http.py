@@ -37,7 +37,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.send_header('X-Frame-Options','DENY')
         self.send_header('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
         if cookie:
-            self.send_header('Set-Cookie',f'bsp_session={cookie}; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800')
+            cookie_name = getattr(self.server, 'session_cookie_name', 'bsp_session')
+            self.send_header('Set-Cookie',f'{cookie_name}={cookie}; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800')
         if filename:
             self.send_header('Content-Disposition',f'attachment; filename="{filename}"')
         self.end_headers()
@@ -83,7 +84,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 cookie.load(self.headers.get('Cookie',''))
             except http.cookies.CookieError:
                 pass
-            actor = service.session(store,cookie.get('bsp_session').value if cookie.get('bsp_session') else None)
+            cookie_name = getattr(self.server, 'session_cookie_name', 'bsp_session')
+            actor = service.session(store,cookie.get(cookie_name).value if cookie.get(cookie_name) else None)
             if path=='/api/session':
                 if method=='POST':
                     body = self.body()
@@ -150,7 +152,9 @@ def main():
     parser.add_argument('port',nargs='?',type=int,default=8765)
     parser.add_argument('--demo',action='store_true',help='Explicitly enable synthetic local identities and fixture seed')
     parser.add_argument('--database',default=str(service.ROOT/'.local/supervision.sqlite3'))
+    parser.add_argument('--session-cookie-name',default='bsp_session',help='Use a distinct cookie name for parallel local previews')
     args = parser.parse_args()
+    parser.error('Session cookie name must contain 1–80 letters, numbers, underscores or hyphens.') if not re.fullmatch(r'[A-Za-z0-9_-]{1,80}',args.session_cookie_name) else None
     parser.error('Local demo identities must be explicitly enabled with --demo.') if not args.demo else None
     candidate=pathlib.Path(args.database).absolute()
     require(not (service.ROOT/'.local').is_symlink() and not any(p.is_symlink() for p in [candidate,*candidate.parents] if p!=service.ROOT),400,'UNSAFE_DATABASE','Local storage must not use symbolic links.')
@@ -160,9 +164,12 @@ def main():
     store = service.initialize(database)
     from .generation import recover_interrupted
     recover_interrupted(store)
+    from .ram_assistant import recover_interrupted as recover_assistant
+    recover_assistant(store)
     store.close()
     server = http.server.ThreadingHTTPServer(('127.0.0.1',args.port),Handler)
     server.database = database
+    server.session_cookie_name = args.session_cookie_name
     print(f'Local synthetic supervision: http://127.0.0.1:{args.port}/app/\nDatabase: {database}\nIdentity: local demo sessions; not enterprise authentication',flush=True)
     stop = threading.Event()
     def background():
@@ -175,9 +182,21 @@ def main():
                 pass
     worker = threading.Thread(target=background, daemon=True)
     worker.start()
+    def assistant_background():
+        from .ram_assistant import process_next
+        while not stop.wait(1):
+            try:
+                process_next(database)
+            except Exception:
+                # Provider details and source text never go to request logs.
+                # Claimed runs remain recoverable after a process interruption.
+                pass
+    assistant_worker = threading.Thread(target=assistant_background, daemon=True)
+    assistant_worker.start()
     try:
         with server:
             server.serve_forever()
     finally:
         stop.set()
         worker.join(timeout=3)
+        assistant_worker.join(timeout=3)
