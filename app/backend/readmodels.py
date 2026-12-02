@@ -26,6 +26,11 @@ def portfolio(store, actor, query, fixture, clock):
     from .workflow import ACTION_ACTIVE, response_item_assessments, received_accepted
     from .indicator_views import resolve_analysis
     scopes = set(actor['institutions'])
+    department = query.get('dept') or None
+    if department:
+        permitted_departments = {institution['department_id'] for institution in fixture['tables']['Institution'] if institution['institution_id'] in scopes}
+        require(department in permitted_departments,422,'INVALID_DEPARTMENT','Choose a permitted department.')
+        scopes = {institution['institution_id'] for institution in fixture['tables']['Institution'] if institution['institution_id'] in scopes and institution['department_id']==department}
     institution_filter = query.get('workInstitution') or None
     require(not institution_filter or institution_filter in scopes, 403, 'FORBIDDEN', 'This identity cannot access that portfolio filter.')
     scope = query.get('workScope') or ('pool' if actor['role'] == 'reviewer' else 'assigned')

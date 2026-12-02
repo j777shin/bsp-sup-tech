@@ -31,7 +31,7 @@ test('finding conflict compares current immutable wording and deliberately recon
 
 test('rule conflict compares the current published values rather than the policy pointer',async({page})=>{
   await page.request.post('/api/session',{data:{identity:'reviewer'}});
-  await page.goto('/app/?conflict='+crypto.randomUUID()+'#/c1?institution=INS-0011&period=2026Q3&libraryCode=NPL_RATIO');
+  await page.goto('/app/?conflict='+crypto.randomUUID()+'#/c1?institution=INS-0011&period=2026Q3&libraryCode=NPL_RATIO&tab=thresholds');
   await expect(page.locator('#screen[data-screen=c1]')).toBeVisible();
   const d=await workspace(page),policy=d.resources.RulePolicy.find(p=>p.indicatorCode==='NPL_RATIO');
   const form=page.locator('form[data-form=rule-publish][data-resource-id="'+policy.id+'"]');

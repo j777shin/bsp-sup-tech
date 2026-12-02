@@ -288,6 +288,54 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual('reviewer',self.store.get('Action','ACT-test')['commitments'][0]['ownerId'])
         self.assertEqual('Separate synthetic records custodian', latest_package['recordsCustodian'])
 
+    def test_ordinary_support_edits_reject_risk_or_composite_ratings_without_partial_save(self):
+        before = self.draft()
+        support = next(s for s in before['sections'] if s['type'] == 'support')
+        for rating in ('high', 'moderate', 'adequate', 'critical', None):
+            with self.subTest(rating=rating):
+                sections = copy.deepcopy(before['sections'])
+                current = next(s for s in sections if s['id'] == support['id'])
+                current.update(state='updated', rating=rating, rationale='Explicit ordinary support review.')
+                self.assert_error('DOMAIN_VALIDATION', lambda: self.command('assessment.save', {'sections': sections, 'sectionIds': [support['id']]}))
+                self.assertEqual(before, self.draft())
+        sections = copy.deepcopy(before['sections'])
+        current = next(s for s in sections if s['id'] == support['id'])
+        current.update(state='updated', rating='weak', rationale='Explicit support judgment on its preserved scale.')
+        self.command('assessment.save', {'sections': sections, 'sectionIds': [support['id']]})
+        saved = next(s for s in self.draft()['sections'] if s['id'] == support['id'])
+        self.assertEqual(saved['rating'], 'weak')
+        self.assertEqual(saved['type'], 'support')
+
+    def test_legacy_unsupported_support_value_is_preserved_until_deliberate_review(self):
+        draft = self.draft()
+        sections = copy.deepcopy(draft['sections'])
+        support = next(s for s in sections if s['type'] == 'support')
+        support.update(state='updated', rating='high', reviewedBy='officer', reviewedAt='2026-11-30T01:00:00Z')
+        with self.store.transaction():
+            self.store.save('AssessmentDraft', draft['id'], {**draft, 'sections': sections})
+        original_support = copy.deepcopy(support)
+        sections = copy.deepcopy(self.draft()['sections'])
+        sections[0].update(state='updated', rationale='Independent RAM edit preserves unrelated old support content.')
+        self.command('assessment.save', {'sections': sections, 'sectionIds': [sections[0]['id']]})
+        saved_support = next(s for s in self.draft()['sections'] if s['id'] == support['id'])
+        self.assertEqual(saved_support, original_support)
+        self.assert_error('DOMAIN_VALIDATION', lambda: self.command('assessment.save', {'sections': self.draft()['sections'], 'sectionIds': [support['id']]}))
+        self.assertEqual(next(s for s in self.draft()['sections'] if s['id'] == support['id']), original_support)
+        sections = copy.deepcopy(self.draft()['sections'])
+        for section in sections:
+            if section['id'] != support['id']:
+                section['state'] = 'updated'
+        self.command('assessment.save', {'sections': sections})
+        assessment = self.store.get('Assessment', AID)
+        self.assert_error('DOMAIN_VALIDATION', lambda: self.command('assessment.submit'))
+        self.assertEqual(self.store.get('Assessment', AID), assessment)
+        self.assertEqual(self.store.list('Review', IID), [])
+        sections = copy.deepcopy(self.draft()['sections'])
+        current = next(s for s in sections if s['id'] == support['id'])
+        current.update(rating='weak', rationale='Officer deliberately corrects the unsupported support-scale value.')
+        self.command('assessment.save', {'sections': sections, 'sectionIds': [support['id']]})
+        self.assertEqual(next(s for s in self.draft()['sections'] if s['id'] == support['id'])['rating'], 'weak')
+
     def test_failed_transition_rolls_back_state_audit_and_outbox(self):
         before = self.store.conn.execute('SELECT count(*) FROM resources').fetchone()[0]
         audit_before = self.store.conn.execute('SELECT count(*) FROM audit').fetchone()[0]

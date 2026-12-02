@@ -2187,3 +2187,24 @@ dialog h2 {
   }
 
 }
+
+/* Full original view navigation remains available alongside the work queues. */
+.sidenav>a { flex-shrink:0; }
+.more-nav { border-top:1px solid var(--border); margin:16px 12px 0; padding-top:14px; font-size:.875rem; }
+.more-nav>summary { cursor:pointer; color:var(--secondary); }
+.more-nav a { display:flex; align-items:center; gap:8px; padding:9px 0; color:var(--secondary); }
+.more-nav a.active { color:var(--brand); font-weight:600; }
+.ram-source-context>summary { cursor:pointer; font-weight:600; }
+.ram-source-context[open]>summary { margin-bottom:18px; }
+.filter-bar label.check { display:flex; flex-direction:row; align-items:center; gap:8px; }
+.filter-bar label.check input { width:auto; }
+/* Read-only source metrics share the summary strip's card spacing. */
+.summary-strip>div {
+  flex:1 1 23%; min-width:180px; display:flex; flex-direction:column;
+  gap:8px; padding:14px 16px; color:var(--secondary); font-size:.8125rem;
+  border-right:1px solid var(--border);
+}
+.summary-strip>div strong { font-size:1.4rem; line-height:1.2; color:var(--brand); font-weight:600; font-variant-numeric:tabular-nums; }
+@media(max-width:700px) {
+  .summary-strip>div { flex-basis:40%; min-width:130px; padding:12px; }
+}

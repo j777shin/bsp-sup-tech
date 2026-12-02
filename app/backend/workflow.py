@@ -11,6 +11,18 @@ from .core import DomainError, require, uid, digest, utc_now
 SECTION_STATES = {'carried_forward_pending', 'not_assessed', 'evidence_missing', 'carried_forward_reviewed', 'updated', 'not_applicable'}
 RISK = {'low', 'moderate', 'above_average', 'high'}
 QRM = {'strong', 'acceptable', 'needs_improvement', 'weak'}
+COMPOSITE = {'strong', 'adequate', 'needs_improvement', 'weak', 'critical'}
+
+
+def section_rating_choices(section):
+    if section.get('type') == 'ram':
+        return RISK
+    if section.get('type') == 'support':
+        return QRM
+    if section.get('targetId') == 'composite':
+        return COMPOSITE
+    return RISK | QRM | COMPOSITE
+
 ACTION_ACTIVE = {'awaiting_response', 'under_follow_up', 'escalated'}
 WORKFLOW_KINDS = {'Concern', 'Assessment', 'AssessmentDraft', 'AssessmentVersion', 'Review', 'Finding', 'FindingVersion', 'Action', 'Response', 'ResponseAssessment', 'ClosureDecision', 'Handback', 'HandbackVersion'}
 
@@ -131,6 +143,8 @@ def _carry_reason(store, assessment, section, before=None, allow_reviewed=False,
         return 'This carried section is already reviewed.'
     if source.get('state') in {'not_assessed', 'evidence_missing', 'not_applicable'}:
         return 'The approved source does not contain an assessed judgment to carry.'
+    if section.get('type') in {'support', 'overlay'} and section.get('rating') not in tuple(section_rating_choices(section)):
+        return 'Review this section rating individually using its own assessment scale.'
     if _section_content(section) != _section_content(source):
         return 'The content differs from the approved baseline; record an updated judgment.'
     if not isinstance(section.get('rationale'), str) or not section['rationale'].strip():
@@ -263,14 +277,17 @@ def _validate_sections(store, draft, incoming, actor, institution_id, reviewed_s
             if key in raw:
                 section[key] = copy.deepcopy(raw[key])
         section.update({'state': state, 'rationale': rationale, 'evidenceCitations': _flatten_citations(citation_manifest)})
+        content_changed = state != before['state'] or _section_content(section) != _section_content(before)
+        explicitly_reviewed = reviewed_section_ids is not None and section['id'] in reviewed_section_ids
         if section['type'] == 'ram':
             require(section.get('inherentRisk') in tuple(RISK) or state in {'not_assessed', 'not_applicable', 'evidence_missing'}, 422, 'DOMAIN_VALIDATION', 'Choose a valid inherent risk.')
             require(section.get('riskManagement') in tuple(QRM) or state in {'not_assessed', 'not_applicable', 'evidence_missing'}, 422, 'DOMAIN_VALIDATION', 'Choose a valid quality of risk management.')
             require(section.get('netRisk') in tuple(RISK) or state in {'not_assessed', 'not_applicable', 'evidence_missing'}, 422, 'DOMAIN_VALIDATION', 'Net risk is an explicit officer judgment.')
-        elif section.get('rating') is not None:
-            require(section['rating'] in tuple(QRM | RISK | {'adequate', 'critical'}), 422, 'DOMAIN_VALIDATION', 'Choose a valid support/overlay rating.')
-        content_changed = state != before['state'] or _section_content(section) != _section_content(before)
-        explicitly_reviewed = reviewed_section_ids is not None and section['id'] in reviewed_section_ids
+        else:
+            valid = section.get('rating') in tuple(section_rating_choices(section)) or (section.get('rating') is None and state in {'not_assessed', 'evidence_missing', 'not_applicable', 'carried_forward_pending'})
+            # Preserve untouched old values for deliberate individual review;
+            # unrelated saves never convert them to a default reassuring rating.
+            require(valid or not (content_changed or explicitly_reviewed), 422, 'DOMAIN_VALIDATION', 'Choose a valid rating on this section’s own support or overlay scale.')
         if state == 'carried_forward_reviewed' and (content_changed or explicitly_reviewed):
             carry_reason = _carry_reason(store, assessment, section, before=before, allow_reviewed=True, allow_unassessed=True)
             require(carry_reason is None, 422, 'INVALID_CARRY_FORWARD', carry_reason or 'Carry-forward requires an unchanged approved judgment.')
@@ -352,6 +369,7 @@ def _assessment(store, actor, command, resource_id, iid, payload):
         draft = _get(store, 'AssessmentDraft', assessment['currentDraftId'], iid)
         require(draft['status'] == 'editable', 409, 'INVALID_TRANSITION', 'The draft is already frozen.')
         require(draft['sections'] and all(s['state'] not in {'not_assessed', 'carried_forward_pending'} and s.get('reviewedBy') for s in draft['sections']), 422, 'SECTIONS_NOT_REVIEWED', 'Explicitly review every section before submission.')
+        require(all(s.get('rating') in tuple(section_rating_choices(s)) or (s.get('rating') is None and s['state'] in {'evidence_missing', 'not_applicable'}) for s in draft['sections'] if s['type'] in {'support', 'overlay'}), 422, 'DOMAIN_VALIDATION', 'Review support and overlay ratings on their own scales before submission.')
         refs = sorted({ref for s in draft['sections'] for ref in s.get('evidenceVersionIds', [])})
         content = {'assessmentId': assessment['id'], 'concernId': assessment['concernId'], 'period': assessment['period'], 'sections': copy.deepcopy(draft['sections']), 'baselineVersionId': draft['baselineVersionId'], 'evidenceManifest': _evidence(store, refs, iid, citations=[citation for section in draft['sections'] for citation in section.get('evidenceCitations', _flatten_citations(_evidence(store, section.get('evidenceVersionIds', []), iid)))])}
         version = store.create('AssessmentVersion', uid('ASV'), iid, {**content, 'contentHash': digest(content), 'submittedBy': actor['id'], 'submittedAt': utc_now()}, immutable=True)

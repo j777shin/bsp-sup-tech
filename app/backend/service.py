@@ -23,15 +23,20 @@ def fixture():
 
 
 def initialize(path):
-    from . import evidence, indicators, workflow
+    from . import evidence, indicators, workflow, prototype, prototype_views, overlays
     store = Store(path)
     with store.transaction():
+        doc = fixture()
         if not store.setting('seeded'):
-            doc = fixture()
             evidence.seed(store, doc)
             indicators.seed(store, doc)
             workflow.seed(store, doc)
             store.set_setting('seeded', {'fixture':'synthetic-v1','recordedAt':utc_now()})
+        # Versioned additive history imports: only missing records are created.
+        # Existing mutable work and immutable snapshots are never replaced.
+        prototype_views.seed(store, doc)
+        prototype.seed(store, doc)
+        overlays.seed(store, doc)
     return store
 
 
@@ -133,6 +138,19 @@ def workspace(store, actor, query):
     is never inferred from the order of the stored Assessment or Concern arrays.
     """
     inst = query.get('institution') or actor['institutions'][0]
+    # Original signal/summary deep links predate an institution query. Resolve
+    # only the exact referenced object, then enforce the normal bank scope.
+    if query.get('resolvePrototypeContext') == '1':
+        selected = next(((kind, query[name]) for name, kind in
+                         [('signal', 'Signal'), ('sig', 'Signal'),
+                          ('summary', 'SignalSummary'), ('s', 'SignalSummary')]
+                         if query.get(name)), None)
+        if selected:
+            linked = store.get(*selected)
+            require(linked, 404, 'NOT_FOUND', 'The referenced supervisory record is unavailable.')
+            authorize(actor, linked['institutionId'])
+            inst = linked['institutionId']
+            query = {**query, 'institution': inst}
     authorize(actor, inst)
     document = fixture()
     all_permitted = [i for i in document['tables']['Institution'] if i['institution_id'] in actor['institutions']]
@@ -219,6 +237,10 @@ def workspace(store, actor, query):
         carry_preview = carry_forward_preview(store, assessment) if assessment else None
         from .readmodels import portfolio
         portfolio_data = portfolio(store, actor, query, document, clock)
+        from . import prototype, prototype_views, overlays
+        prototype_data = prototype.read(store, actor, query, document, clock)
+        original_views = prototype_views.read(store, actor, query, document, clock)
+        overlay_data = overlays.read(store, actor, query, document, clock)
     return {
         'actor': actor, 'institutions': permitted_institutions, 'allPermittedInstitutions': all_permitted,
         'groups': groups, 'group': group,
@@ -230,6 +252,7 @@ def workspace(store, actor, query):
         'selectionOptions': {'assessments': [{'id': a['id'], 'title': a.get('title') or 'Supervisory assessment', 'period': a.get('period'), 'concernId': a.get('concernId')} for a in selectable_assessments],
                              'concerns': [{'id': c['id'], 'title': c['title'], 'status': c['status']} for c in concerns]},
         'carryForwardPreview': carry_preview, 'resources': resources, 'metrics': result_metrics, 'portfolio': portfolio_data,
+        'prototype': prototype_data, 'prototypeViews': original_views, 'overlays': overlay_data,
         'audit': events, 'clock': clock,
         'directory': [{'id': p['id'], 'name': p['name'], 'role': p['role']} for p in IDENTITIES.values() if set(p['institutions']) & set(actor['institutions'])],
         'capabilities': {'workflow': 'Working', 'evidence': 'Working', 'manualImport': 'Working', 'indicators': 'Working', 'identity': 'Local demo identity', 'AI': 'Simulated', 'externalIssuance': 'Simulated or manually recorded', 'enterpriseSSO': 'Disabled', 'externalConnectors': 'Planned'}}
@@ -239,7 +262,7 @@ FORBIDDEN_FIELDS = {'actor','actorId','actor_id','role','approvedBy','approved_b
 
 
 def command(store, actor, body, expected_revision, key):
-    from . import workflow, evidence, indicators, generation
+    from . import workflow, evidence, indicators, generation, prototype, prototype_views, overlays
     require(isinstance(body,dict),422,'VALIDATION_ERROR','Command body must be an object.')
     require(not (FORBIDDEN_FIELDS & body.keys()),400,'SERVER_OWNED_FIELD','Actor and authority fields are server-owned.')
     cmd, rid, inst, payload = (body.get(k) for k in ('command','resourceId','institutionId','payload'))
@@ -248,9 +271,11 @@ def command(store, actor, body, expected_revision, key):
     authorize(actor, inst)
     require(isinstance(key,str) and 8<=len(key)<=200,400,'IDEMPOTENCY_REQUIRED','An Idempotency-Key is required.')
     require(isinstance(expected_revision,int) and expected_revision>=0,428,'PRECONDITION_REQUIRED','If-Match must contain the resource revision.')
-    reviewer_commands={'assessment.review','finding.approve','action.authorize','action.assessResponse','action.verify','action.extend','action.close','action.reopen','action.escalate','rule.publish'}
-    officer_prefixes=('assessment.','finding.','action.','concern.','evidence.','indicators.','generation.','handback.propose')
-    if cmd in reviewer_commands:
+    reviewer_commands={'assessment.review','finding.approve','action.authorize','action.assessResponse','action.verify','action.extend','action.close','action.reopen','action.escalate','rule.publish','request.assess','overlay.review'}
+    officer_prefixes=('assessment.','finding.','action.','concern.','evidence.','indicators.','generation.','handback.propose','signal.','request.','signalSummary.generate','tickler.','overlay.propose')
+    if cmd == 'signalSummary.review':
+        require(actor['role'] in {'officer', 'reviewer'},403,'FORBIDDEN','This local demonstration role cannot review a signal summary.')
+    elif cmd in reviewer_commands:
         require(actor['role']=='reviewer',403,'FORBIDDEN','This command requires the demonstration reviewer role.')
     elif cmd.startswith(officer_prefixes):
         require(actor['role']=='officer',403,'FORBIDDEN','This command requires the demonstration officer role.')
@@ -268,7 +293,7 @@ def command(store, actor, body, expected_revision, key):
             return json.loads(receipt['result'])
         require((resource['revision'] if resource else 0)==expected_revision,412,'STALE_RESOURCE','This resource changed. Keep your text and reload or compare before saving.')
         result = evaluate_overdue_in_transaction(store,[inst]) if cmd=='overdue.evaluate' else None
-        for module in (() if result is not None else (workflow,evidence,indicators,generation)):
+        for module in (() if result is not None else (workflow,evidence,indicators,generation,prototype,prototype_views,overlays)):
             result = module.handle(store,actor,cmd,rid,inst,payload)
             if result is not None:
                 break

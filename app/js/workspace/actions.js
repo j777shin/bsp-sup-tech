@@ -1,3 +1,4 @@
+import {actionTabs,sourceActionView,bindActionSources} from './action-sources.js';
 import { esc, text, label, status, date, dateTime, periodLabel, person, list, find, selectedAssessment, selectedConcern, head, section, table, field, area, options, submit, reason, empty, asOf, versionDetails } from '../components.js';
 import { evidenceChoice, citations } from '../evidence.js';
 
@@ -121,16 +122,18 @@ function handback(d, route, href) {
 }
 
 export function render(d, route, href) {
+  const source=sourceActionView(d,route,href);if(source!==null)return actionTabs(route,href)+source;
   const actions = list(d, 'Action');
   const selected = find(d, 'Action', route.query.action);
   const primary = d.actor.role === 'officer' ? '<button type="button" class="btn primary" data-open-proposal>Propose action</button>' : '';
-  return head(d, 'Actions & follow-up', 'Open work for this institution across originating periods.', primary) + `<p class="queue-scope">${asOf(d)}</p>` +
+  return actionTabs(route,href)+head(d, 'Actions & follow-up', 'Open work for this institution across originating periods.', primary) + `<p class="queue-scope">${asOf(d)}</p>` +
     (!selected ? section('Actions register', `<div class="table-toolbar"><label>Find an action<input type="search" data-action-search data-ui-only="true" value="${esc(route.query.actionSearch || '')}" placeholder="Terms or concern"></label><label>State<select data-action-state data-ui-only="true">${options([['open', 'Open actions'], ['closed', 'Closed actions'], ['all', 'All actions']], route.query.actionStatus || 'open')}</select></label><span class="small muted" data-action-count></span></div>${actions.length ? `<div class="table-scroll" tabindex="0" role="region" aria-label="Actions register, scrollable table"><table class="actions-register" data-sortable><thead><tr>${['Action', 'Owner', 'State / issuance', 'Due date', 'Response coverage', 'Verification'].map(title => `<th scope="col" data-sort>${title}</th>`).join('')}</tr></thead><tbody>${actions.map(action => { const c = coverage(action); return `<tr data-action-row data-action-status="${esc(action.status)}" data-action-search="${esc((action.terms + ' ' + (find(d, 'Concern', action.concernId)?.title || '')).toLocaleLowerCase())}"><th scope="row"><a href="${href('w6', { action: action.id, concern: action.concernId, assessment: '', compose: '' })}">${text(excerpt(action.terms))}</a></th><td>${owner(d, action.ownerId || action.proposedBy)}</td><td>${status(action.status)}<span class="small muted">${action.issuance ? label(action.issuance.mode) : 'Not issued'}</span></td><td>${due(d, action)}</td><td>${c.received}/${c.required} received<br>${c.accepted}/${c.required} accepted</td><td>${progress(action)}</td></tr>`; }).join('')}</tbody></table></div>` : empty('No supervisory actions have been proposed.')}<p class="small muted" data-action-empty hidden>No actions match these filters.</p>`) : '') +
     (selected ? actionDetail(d, selected, href) : route.query.action ? section('Action unavailable', empty('This action is unavailable in the selected institution.')) : '') +
     (d.actor.role === 'officer' ? proposal(d, route) : '') + handback(d, route, href);
 }
 
 export function bind(root, api) {
+  bindActionSources(root,api);
   const d = api.state.data;
   const search = root.querySelector('[data-action-search]');
   const state = root.querySelector('[data-action-state]');

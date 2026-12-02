@@ -37,14 +37,14 @@ test('multiple published sources stay ambiguous until chosen and reporting bases
   await choose(page,'NPL_RATIO',imported.observationIds[0]);
   await expect(panel.locator('.reported-value')).toHaveText('9.0%');
   await expect(panel.locator('.indicator-change')).toContainText('No comparable observation from this source');
-  await expect(panel.locator('.indicator-trend title')).toContainText('9.0%');
-  await expect(panel.locator('.indicator-trend title')).not.toContainText('6.8%');
+  await expect(panel.locator('.indicator-trend > title')).toContainText('9.0%');
+  await expect(panel.locator('.indicator-trend > title')).not.toContainText('6.8%');
   await page.locator('#analysis-basis-filter [name=analysisBasis]').selectOption('consolidated');
   await page.locator('#analysis-basis-filter').getByRole('button',{name:'Apply reporting basis'}).click();
   await expect(panel.locator('.reported-value')).toHaveText('25.0%');
   await expect(panel.locator('.indicator-change')).toContainText('+5 percentage points');
-  await expect(panel.locator('.indicator-trend title')).toContainText('20.0%');
-  await expect(panel.locator('.indicator-trend title')).not.toContainText('9.0%');
+  await expect(panel.locator('.indicator-trend > title')).toContainText('20.0%');
+  await expect(panel.locator('.indicator-trend > title')).not.toContainText('9.0%');
   await screenshot(page,'npl-consolidated-source-1366',panel);
   await page.reload();await expect(panel.locator('.reported-value')).toHaveText('25.0%');
   await page.locator('#analysis-basis-filter [name=analysisBasis]').selectOption('individual');

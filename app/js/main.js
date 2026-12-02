@@ -8,7 +8,9 @@ import * as coverage from './screens/coverage.js';
 import * as scenarios from './screens/scenarios.js';
 
 const ABOUT={overview,flow,coverage,scenarios};
-const NAV=[['home','My work','home'],['w1','Institutions','building'],['w3','Concerns','concern'],['w2','Assessments & reviews','reviews'],['w6','Actions & follow-up','actions'],['m1','Management','chart']];
+const NAV=[['home','My work','home'],['w1','One view of a bank','building'],['w7','Risk-area dashboard','chart'],['w3','Signals queue','concern'],['w2','RAM working paper','reviews'],['w8','AI signal summary','book'],['w4','Requests and evidence','actions'],['w5','Findings and review','reviews'],['w6','Decisions and CAPs','actions'],['c1','Indicator and threshold library','book'],['m1','Management view','chart']];
+const MORE=[['institutions','Institution register','building'],['concerns','Concerns','concern'],['evidence','Evidence library','book'],['drafting','Assessment drafting','reviews']];
+const REFERENCE=[['overview','One place for supervisory work'],['flow','Data flow, end to end'],['coverage','Architecture coverage'],['scenarios','Demo scenarios']];
 const EDIT_STORAGE='bsp:ui:edits:v2';
 const readStorage=(key,fallback=null)=>{try{return JSON.parse(sessionStorage.getItem(key))??fallback;}catch{return fallback;}};
 const writeStorage=(key,value)=>{try{value==null?sessionStorage.removeItem(key):sessionStorage.setItem(key,JSON.stringify(value));}catch{/* The in-memory buffer still protects this tab. */}};
@@ -18,27 +20,36 @@ let controller,noticeTimer;
 const app=document.getElementById('app');
 const canonical=value=>JSON.stringify(value,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a.localeCompare(b))):v);
 const persistEdits=()=>writeStorage(EDIT_STORAGE,[...state.localEdits]);
-const activeScreen=screen=>({w4:'w1',w7:'w1',w5:'w2',w8:'w2',c1:'c1'})[screen]||screen;
-const isPortfolio=()=>Boolean(ABOUT[state.route.screen])||state.route.screen==='home'||state.route.screen==='m1'||(state.route.screen==='w1'&&!state.route.query.view&&!state.route.params?.some(p=>/^INS-/.test(p)))||(state.route.screen==='w3'&&!state.route.query.concern)||(state.route.screen==='w5'&&!state.route.query.review&&!state.route.query.assessment);
+const activeScreen=screen=>screen;
+const isPortfolio=()=>Boolean(ABOUT[state.route.screen])||state.route.screen==='home'||state.route.screen==='m1'||(state.route.screen==='w1'&&!state.route.query.view&&!state.route.params?.some(p=>/^INS-/.test(p)))||state.route.screen==='institutions'||(state.route.screen==='concerns'&&!state.route.query.concern)||(state.route.screen==='w3'&&!state.route.query.signal&&!state.route.query.sig)||(state.route.screen==='w5'&&!state.route.query.review&&!state.route.query.assessment);
 
 export function href(screen,extra={}){
   const current=state.route?.query||{};
   const remembered=screen===state.route?.screen?Object.fromEntries(Object.entries(current).filter(([k])=>!['concern','assessment','review','action','view','section','document'].includes(k))):{};
   const q={...remembered,institution:current.institution||state.session?.actor.institutions[0]||'INS-0007',period:current.period||'2026Q3',group:extra.institution&&extra.institution!==current.institution&&!Object.hasOwn(extra,'group')?'':current.group||'',...extra};
-  const contextual=['w2','w4','w5','w7','w8','c1'];
+  const contextual=['w2','w5','w7','drafting','evidence'];
   if(contextual.includes(screen))for(const key of ['concern','assessment'])if(!(key in extra)&&current[key])q[key]=current[key];
   if(current.returnTo&&!('returnTo'in q))q.returnTo=current.returnTo;
   return `#/${screen}?${new URLSearchParams(Object.entries(q).filter(([,v])=>v!==''&&v!=null))}`;
 }
 function route(hash=location.hash){
-  const [path,qs]=hash.replace(/^#\/?/,'').split('?'),[screen='home',...params]=(path||'home').split('/');
+  const [path,qs]=hash.replace(/^#\/?/,'').split('?');let [screen='home',...params]=(path||'home').split('/');
   const q=Object.fromEntries(new URLSearchParams(qs||''));
   const institution=params.find(p=>/^INS-\d+$/.test(p));
   const query={institution:institution||q.institution||state.route?.query.institution||state.session?.actor.institutions[0]||'INS-0007',period:q.period||state.route?.query.period||'2026Q3',...q};
   if(screen==='w1'&&institution)query.view='detail';
   if(screen==='w7'&&params[1]&&!query.area)query.area=params[1];
-  if(screen==='w3'&&params[0]&&!institution&&!query.concernsFilter)query.concernsFilter=params[0]==='closed'?'closed':'open';
+  // Keep earlier upgraded deep links working while restoring the original named views.
+  if(screen==='w3'&&(query.concern||query.concernsFilter||query.concernInstitution||query.concernSearch))screen='concerns';
+  if(screen==='w4'&&query.document)screen='evidence';
+  if(screen==='w8'&&query.assessment&&!query.summary&&!query.s)screen='drafting';
+  if(screen==='w3'&&params[0]&&!institution&&!query.signalStatus)query.signalStatus=params[0];
+  if(screen==='c1'&&params[0]&&!query.tab)query.tab=params[0];
+  if(!institution&&!q.institution&&((screen==='w3'&&(q.signal||q.sig))||(screen==='w8'&&(q.summary||q.s))))query.resolvePrototypeContext='1';
   if(query.cell&&!query.section)query.section=query.cell;
+  if(screen==='w5'&&query.f&&!query.finding){query.finding=query.f;query.tab='issues';}
+  if(screen==='w5'&&query.sev&&!query.issueSeverity)query.issueSeverity=query.sev;
+  if(screen==='w5'&&query.bank&&!query.issueInstitution)query.issueInstitution=query.bank;
   return {screen,params,query};
 }
 export async function request(url,options={}){
@@ -75,7 +86,7 @@ function pendingKey(actor=state.data?.actor.id,institution=state.route.query.ins
 function contextForForm(form){
   const assessment=selectedAssessment(state.data,state.route),resourceId=form.dataset.resourceId||form.dataset.id||'';
   const resource=Object.values(state.data.resources||{}).flat().find(r=>r.id===resourceId);
-  const assessmentCommand=/^(assessment-|drafting-)/.test(form.dataset.form);
+  const assessmentCommand=/^(assessment-|drafting-|overlay-)/.test(form.dataset.form);
   const linkedAssessmentId=form.dataset.assessmentId||(assessmentCommand?assessment?.id:'')||'';
   const draft=assessmentCommand&&assessment&&find(state.data,'AssessmentDraft',assessment.currentDraftId);
   return {actorId:state.data.actor.id,institutionId:resource?.institutionId||state.route.query.institution,period:state.route.query.period,assessmentId:linkedAssessmentId,concernId:!resourceId?state.route.query.concern||'':'',draftId:assessmentCommand?(form.dataset.draftId||draft?.id||''):'',draftRevision:draft?.revision,resourceId,revision:resource?.revision??0};
@@ -100,6 +111,10 @@ function installEditTracking(root){
     const edit=state.localEdits.get(key);
     if(edit){
       restoreFormEntries(form,edit.entries);
+      if(form.dataset.form==='overlay-propose'){
+        form.elements.sectionId?.dispatchEvent(new Event('change'));
+        restoreFormEntries(form,edit.entries);
+      }
       // Restored evidence can introduce locator controls absent from saved server
       // content. Build those controls, then restore their precise local passages.
       form.querySelector('input[name=evidenceVersionIds]')?.dispatchEvent(new Event('change',{bubbles:true}));
@@ -232,7 +247,7 @@ export async function navigate(hash){
   if(isPortfolio()&&(next.query.assessment||next.query.concern||next.query.action||next.query.view==='detail')){state.returnTo=location.hash;writeStorage('bsp:return-to',state.returnTo);}
   location.hash=hash;return true;
 }
-function navHref(screen){return href(screen,{concern:'',assessment:'',review:'',action:'',view:'',returnTo:'',section:''});}
+function navHref(screen){return href(screen,{concern:'',assessment:'',review:'',action:'',view:screen==='w1'?'detail':'',returnTo:'',section:'',signal:'',sig:'',summary:'',s:'',summaryVersion:'',document:'',request:'',activity:'',tab:''});}
 function contextHTML(data){
   if(ABOUT[state.route.screen])return `<div class="portfolio-context">${icon('book')}<span>Historical reference</span><span class="scope-note">Authorized synthetic snapshot</span></div>`;
   if(isPortfolio())return `<div class="portfolio-context">${icon('building')}<span>Permitted portfolio</span><span class="scope-note">All originating periods</span></div>`;
@@ -240,7 +255,7 @@ function contextHTML(data){
 }
 function ensureShell(data){
   if(!document.getElementById('screen')){
-    app.innerHTML=`<a class="skip-link" href="#main">Skip to main content</a><header class="topbar"><button type="button" id="nav-toggle" class="icon-button" aria-label="Toggle navigation" aria-expanded="false">${icon('menu')}</button><a class="brand" href="#/home" aria-label="Bangko Sentral ng Pilipinas — Supervisory workspace home"><img src="assets/brand/bsp-logo.png" alt="" width="48" height="48"><span>Supervisory workspace<small>Bangko Sentral ng Pilipinas</small></span></a><div class="top-meta"><span class="demo-tag">Demo · Synthetic data</span><button type="button" id="open-demo-settings" class="identity-menu" aria-haspopup="dialog" aria-label="Demo settings and identity">${icon('user')}<span id="identity-name"></span>${icon('chevron',16)}</button></div></header><nav class="sidenav" aria-label="Primary navigation"><div class="nav-label">Supervision</div>${NAV.map(([id,title,name])=>`<a data-nav="${id}" href="#/${id}">${icon(name)}<span>${title}</span></a>`).join('')}<a class="library-nav" data-nav="c1" href="#/c1">${icon('book')}<span>Indicator & rule library</span></a><details class="about-nav"><summary>About this workspace</summary>${[['overview','Platform overview'],['flow','Architecture & data'],['coverage','Capability coverage'],['scenarios','Scenarios']].map(([id,title])=>`<a data-nav="${id}" href="#/${id}">${title}</a>`).join('')}</details><div class="nav-footer"><button type="button" class="link-button" id="nav-demo-settings">Demo settings</button></div></nav><main id="main" tabindex="-1"><div class="contextbar"></div><nav class="breadcrumbs" aria-label="Breadcrumb"></nav><div id="notice" role="status" aria-live="polite" tabindex="-1" hidden></div><div id="screen"></div><div id="latest-comparison"></div></main><div id="evidence-host"></div>`;
+    app.innerHTML=`<a class="skip-link" href="#main">Skip to main content</a><header class="topbar"><button type="button" id="nav-toggle" class="icon-button" aria-label="Toggle navigation" aria-expanded="false">${icon('menu')}</button><a class="brand" href="#/home" aria-label="Bangko Sentral ng Pilipinas — Supervisory workspace home"><img src="assets/brand/bsp-logo.png" alt="" width="48" height="48"><span>Supervisory workspace<small>Bangko Sentral ng Pilipinas</small></span></a><div class="top-meta"><span class="demo-tag">Demo · Synthetic data</span><button type="button" id="open-demo-settings" class="identity-menu" aria-haspopup="dialog" aria-label="Demo settings and identity">${icon('user')}<span id="identity-name"></span>${icon('chevron',16)}</button></div></header><nav class="sidenav" aria-label="Primary navigation"><div class="nav-label">Supervision</div>${NAV.map(([id,title,name])=>`<a data-nav="${id}" href="#/${id}">${icon(name)}<span>${title}</span></a>`).join('')}<details class="more-nav"><summary>More workspaces</summary>${MORE.map(([id,title,name])=>`<a data-nav="${id}" href="#/${id}">${icon(name)}<span>${title}</span></a>`).join('')}</details><details class="about-nav" open><summary>Platform and demo</summary>${REFERENCE.map(([id,title])=>`<a data-nav="${id}" href="#/${id}">${title}</a>`).join('')}</details><div class="nav-footer"><button type="button" class="link-button" id="nav-demo-settings">Demo settings</button></div></nav><main id="main" tabindex="-1"><div class="contextbar"></div><nav class="breadcrumbs" aria-label="Breadcrumb"></nav><div id="notice" role="status" aria-live="polite" tabindex="-1" hidden></div><div id="screen"></div><div id="latest-comparison"></div></main><div id="evidence-host"></div>`;
     document.querySelector('.skip-link').onclick=event=>{event.preventDefault();document.getElementById('main').focus();};
     document.getElementById('nav-toggle').onclick=event=>{const open=document.querySelector('.sidenav').classList.toggle('nav-open');event.currentTarget.setAttribute('aria-expanded',String(open));};
     document.getElementById('open-demo-settings').onclick=openDemoSettings;document.getElementById('nav-demo-settings').onclick=openDemoSettings;
@@ -248,16 +263,16 @@ function ensureShell(data){
   document.getElementById('identity-name').textContent=(data.actor.name||data.actor.id).replace(/ \(demo\)$/,'');
   document.querySelector('.contextbar').innerHTML=contextHTML(data);
   document.querySelectorAll('.sidenav a[data-nav]').forEach(a=>{const screen=a.dataset.nav;a.href=navHref(screen);const active=screen===activeScreen(state.route.screen);a.classList.toggle('active',active);active?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');});
-  const about=document.querySelector('.about-nav');if(ABOUT[state.route.screen])about.open=true;
+  const about=document.querySelector('.about-nav');if(ABOUT[state.route.screen])about.open=true;if(MORE.some(([id])=>id===state.route.screen))document.querySelector('.more-nav').open=true;
   const back=state.route.query.returnTo||state.returnTo;
   const safeBack=!isPortfolio()&&typeof back==='string'&&back.startsWith('#/')&&back.length<2500&&back!==location.hash?back:null;
-  const sectionTitle=NAV.find(([id])=>id===activeScreen(state.route.screen))?.[1]|| (state.route.screen==='c1'?'Indicator & rule library':'About');
+  const sectionTitle=[...NAV,...MORE,...REFERENCE].find(([id])=>id===activeScreen(state.route.screen))?.[1]||'Workspace';
   document.querySelector('.breadcrumbs').hidden=isPortfolio();
   document.querySelector('.breadcrumbs').innerHTML=`${safeBack?`<a href="${esc(safeBack)}">${icon('back',16)} Return to work queue</a><span aria-hidden="true">/</span>`:''}<span>${text(sectionTitle)}</span>${!isPortfolio()?`<span aria-hidden="true">/</span><a href="${href('w1',{view:'detail',assessment:'',concern:''})}">${text(data.institution.name)}</a>`:''}`;
   const institution=document.getElementById('institution'),group=document.getElementById('group'),period=document.getElementById('period');
-  if(institution)institution.onchange=async event=>{const value=event.target.value;if(!(await navigate(href(state.route.screen,{institution:value,concern:'',assessment:'',review:'',action:'',section:''}))))event.target.value=state.route.query.institution;};
-  if(group)group.onchange=async event=>{const groupId=event.target.value,member=(data.allPermittedInstitutions||data.institutions).find(i=>!groupId||i.group_id===groupId);if(!(await navigate(href(state.route.screen,{group:groupId,institution:member?.institution_id||state.route.query.institution,concern:'',assessment:'',review:'',action:'',section:''}))))event.target.value=state.route.query.group||'';};
-  if(period)period.onchange=async event=>{if(!(await navigate(href(state.route.screen,{period:event.target.value,assessment:'',concern:'',review:'',section:''}))))event.target.value=state.route.query.period;};
+  if(institution)institution.onchange=async event=>{const value=event.target.value;if(!(await navigate(href(state.route.screen,{institution:value,concern:'',assessment:'',review:'',action:'',section:'',signal:'',sig:'',request:'',summary:'',s:'',summaryVersion:'',document:'',signalOrigin:''}))))event.target.value=state.route.query.institution;};
+  if(group)group.onchange=async event=>{const groupId=event.target.value,member=(data.allPermittedInstitutions||data.institutions).find(i=>!groupId||i.group_id===groupId);if(!(await navigate(href(state.route.screen,{group:groupId,institution:member?.institution_id||state.route.query.institution,concern:'',assessment:'',review:'',action:'',section:'',signal:'',sig:'',request:'',summary:'',s:'',summaryVersion:'',document:'',signalOrigin:''}))))event.target.value=state.route.query.group||'';};
+  if(period)period.onchange=async event=>{if(!(await navigate(href(state.route.screen,{period:event.target.value,assessment:'',concern:'',review:'',section:'',signal:'',sig:'',request:'',summary:'',s:'',summaryVersion:'',document:'',signalOrigin:''}))))event.target.value=state.route.query.period;};
 }
 function openDemoSettings(){
   const previous=document.activeElement,dialog=document.createElement('dialog');dialog.className='demo-settings-dialog';
@@ -287,7 +302,12 @@ async function renderData(data,options={}){
     const actorId=data.actor.id;await load('/api/bootstrap',{signal:controller.signal,commitIf:()=>renderSequence===state.sequence&&state.data.actor.id===actorId});if(renderSequence!==state.sequence)return;
     const out=state.route.screen==='scenarios'&&!DB.model.scenario_seeds?.length?{html:'<section class="panel"><h1>Scenarios</h1><p>No scenarios are available to this identity.</p></section>'}:ABOUT[state.route.screen].view(state.route.params||[],state.route.query);
     screen.innerHTML='<p class="about-context">Historical design context · Source-system connections described here remain planned or simulated.</p>'+out.html;out.after?.(screen);
-    screen.querySelectorAll('a[href^="#/"]').forEach(a=>{const [path,qs]=a.getAttribute('href').slice(2).split('?'),query=Object.fromEntries(new URLSearchParams(qs||''));const iid=path.split('/').find(value=>/^INS-\d+$/.test(value));a.href=href(path,{...query,institution:iid||state.route.query.institution});});
+    screen.querySelectorAll('a[href^="#/"]').forEach(a=>{
+      const [path,qs]=a.getAttribute('href').slice(2).split('?'),query=Object.fromEntries(new URLSearchParams(qs||''));
+      const reference=query.signal||query.sig?DB.by.Signal?.get(query.signal||query.sig):query.summary||query.s?DB.by.AISummary?.get(query.summary||query.s):query.finding||query.f?DB.by.Finding?.get(query.finding||query.f):null;
+      const iid=path.split('/').find(value=>/^INS-\d+$/.test(value))||reference?.institution_id||query.institution||state.route.query.institution;
+      a.href=href(path,{...query,institution:iid,group:iid!==state.route.query.institution?'':state.route.query.group||''});
+    });
     if(state.route.screen==='scenarios'){const select=screen.querySelector('select[name=scen]');if(select)select.onchange=event=>{const seed=DB.model.scenario_seeds.find(s=>s.id===event.target.value);navigate(href('scenarios/'+event.target.value,{institution:seed?.institution_id||state.route.query.institution}));};}
   }else{
     screen.innerHTML=renderWorkspace(data,state.route,href);bindWorkspace(screen,api());bindSortable(screen);installEditTracking(screen);bindEvidence(screen,api());screen.querySelectorAll('.table-scroll').forEach(region=>{region.tabIndex=0;region.setAttribute('role','region');if(!region.hasAttribute('aria-label'))region.setAttribute('aria-label',region.closest('section')?.querySelector('h2')?.textContent||'Data table');});
@@ -304,12 +324,16 @@ export async function refreshPage(reloadSession=false,options={}){
     if(!state.session||reloadSession)state.session=await request('/api/session',{signal:controller.signal});
     const query={...state.route.query};
     const data=await request(`/api/workspace?${new URLSearchParams(query)}`,{signal:controller.signal});if(seq!==state.sequence)return;
+    if(state.route.query.resolvePrototypeContext==='1'){
+      state.route.query.institution=data.institution.institution_id;delete state.route.query.resolvePrototypeContext;
+      const path=[state.route.screen,...state.route.params].join('/');history.replaceState(null,'',`#/${path}?${new URLSearchParams(state.route.query)}`);
+    }
     if(options.forceShell)app.replaceChildren();
     await renderData({...data,identities:state.session.identities},{...options,view});if(seq!==state.sequence)return;
     if(canonical(route(location.hash))===canonical(state.route))state.lastHash=location.hash;const pending=readStorage(pendingKey());state.pending=pending;
     if(pending){announce('A previous save has an uncertain outcome. Recover its original result before continuing.',true);showPendingRecovery(pending);}
     const activeRuns=list(data,'GenerationRun').some(run=>['queued','running'].includes(run.status));
-    if(activeRuns&&['w2','w8'].includes(state.route.screen))setTimeout(()=>{if(!state.dirty&&!state.busy&&seq===state.sequence)refreshPage();},1400);
+    if(activeRuns&&['w2','drafting'].includes(state.route.screen))setTimeout(()=>{if(!state.dirty&&!state.busy&&seq===state.sequence)refreshPage();},1400);
     return true;
   }catch(error){
     if(error.name==='AbortError'||seq!==state.sequence)return false;

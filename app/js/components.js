@@ -38,13 +38,16 @@ export function status(value, domain = 'workflow') {
 }
 export function date(value) {
   if (!value) return 'Unset';
-  const parsed = new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? value+'T12:00:00Z' : value);
+  const sourceDate=/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)?$/.test(value);
+  const parsed = new Date(sourceDate ? value.slice(0,10)+'T12:00:00Z' : value);
   return Number.isNaN(parsed.getTime()) ? 'Unset' : new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Manila'}).format(parsed);
 }
 export function dateTime(value) {
   if (!value) return 'Unset';
-  const parsed=new Date(value);
-  return Number.isNaN(parsed.getTime())?'Unset':new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'UTC'}).format(parsed)+' UTC';
+  if(/^\d{4}-\d{2}-\d{2}$/.test(value))return date(value)+' · source date';
+  const sourceTime=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/.test(value);
+  const parsed=new Date(sourceTime?value+'Z':value);
+  return Number.isNaN(parsed.getTime())?'Unset':new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'UTC'}).format(parsed)+(sourceTime?' · source time (zone not recorded)':' UTC');
 }
 export const periodLabel = value => { const match=/^(\d{4})Q([1-4])$/.exec(value||'');return match?`Q${match[2]} ${match[1]}`:value||'All periods'; };
 export function person(data,id) {

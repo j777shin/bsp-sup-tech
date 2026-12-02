@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 
-async function open(page, screen = 'w4', institution = 'INS-0011', extra = {}) {
+async function open(page, screen = 'evidence', institution = 'INS-0011', extra = {}) {
   // A unique document URL prevents an identical hash navigation from exposing
   // the preceding DOM while its asynchronous workspace refresh is still running.
   await page.goto('/app/?evidenceTest=' + randomUUID() + '#/' + screen + '?' + new URLSearchParams({ institution, period: '2026Q3', ...extra }));
@@ -23,7 +23,7 @@ async function command(page, name, resourceId, payload, revision = 0, institutio
 const resource = (d, kind, id) => (d.resources[kind] || []).find(record => record.id === id);
 
 test('new evidence choices are empty and an older saved citation survives correction and a workbench save', async ({ page }) => {
-  await open(page, 'w8', 'INS-0011', { assessment: 'ASM-INS-0011', concern: 'CON-INS-0011' });
+  await open(page, 'drafting', 'INS-0011', { assessment: 'ASM-INS-0011', concern: 'CON-INS-0011' });
   const generation = page.locator('form[data-form="drafting-run"]');
   await expect(generation).toBeVisible();
   await expect(generation.locator('[name=evidenceVersionIds]:checked')).toHaveCount(0);
@@ -121,7 +121,7 @@ test('structured text-file import previews safely, commits, and keeps unauthoriz
 
 test('evidence uses a nonmodal laptop drawer and a narrow modal with trapping, inert background and restored focus', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
-  await open(page, 'w4', 'INS-0007');
+  await open(page, 'evidence', 'INS-0007');
   const trigger = page.locator('.evidence-library tbody tr').first().getByRole('button', { name: 'Open current version', exact: true });
   await trigger.focus(); await page.keyboard.press('Enter');
   await expect(page.locator('#evidence-host')).toHaveAttribute('data-mode', 'drawer');

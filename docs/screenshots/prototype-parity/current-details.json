@@ -1,0 +1,127 @@
+[
+  {
+    "name": "ram-calculation",
+    "url": "http://127.0.0.1:8772/app/?detail=4a57b763-0908-47f4-acf3-348b336b3bf7#/w2?institution=INS-0007&period=2026Q3",
+    "headings": [
+      "Risk assessment matrix",
+      "Institutional support",
+      "Supervisory overlays",
+      "Section review",
+      "Overlay proposals"
+    ]
+  },
+  {
+    "name": "ram-source-links",
+    "url": "http://127.0.0.1:8772/app/?detail=4a57b763-0908-47f4-acf3-348b336b3bf7#/w2?institution=INS-0007&period=2026Q3&assessment=ASM-INS-0007&concern=CON-INS-0007&section=CELL-0007-RET-CR",
+    "headings": [
+      "Risk assessment matrix",
+      "Institutional support",
+      "Supervisory overlays",
+      "Retail lending / credit",
+      "Overlay proposals"
+    ]
+  },
+  {
+    "name": "risk-peers",
+    "url": "http://127.0.0.1:8772/app/?detail=033df162-6066-46a4-ba21-bea3b917b1b7#/w7?institution=INS-0007&period=2026Q3",
+    "headings": [
+      "NPL ratio",
+      "Loan loss reserve to NPL",
+      "Share of loans in stage 2",
+      "Early arrears, 30 to 89 days past due",
+      "Loan growth, year on year",
+      "Top 20 borrowers, share of loans",
+      "Proportionality applicability",
+      "Latest submissions and validation issues"
+    ]
+  },
+  {
+    "name": "submission",
+    "url": "http://127.0.0.1:8772/app/?detail=033df162-6066-46a4-ba21-bea3b917b1b7#/w7?institution=INS-0007&period=2026Q3&submission=SUB-0007-2026Q3-FRP",
+    "headings": [
+      "NPL ratio",
+      "Loan loss reserve to NPL",
+      "Share of loans in stage 2",
+      "Early arrears, 30 to 89 days past due",
+      "Loan growth, year on year",
+      "Top 20 borrowers, share of loans",
+      "Proportionality applicability",
+      "Latest submissions and validation issues",
+      "Submission detail"
+    ]
+  },
+  {
+    "name": "bank-tickler",
+    "url": "http://127.0.0.1:8772/app/?detail=af27afe8-2d2b-4d28-9581-2a622723ee10#/w1?institution=INS-0007&period=2026Q3&view=detail",
+    "headings": [
+      "Core indicators",
+      "Open signals",
+      "Tickler",
+      "Teams channel preview",
+      "Outstanding directives and corrective actions",
+      "Requests pending",
+      "Current assessments",
+      "Current concerns and authorized actions"
+    ]
+  },
+  {
+    "name": "finding",
+    "url": "http://127.0.0.1:8772/app/?detail=38a7441d-db3c-475f-a579-9802e27c0dbe#/w5?institution=INS-0007&period=2026Q3&tab=issues&finding=FND-00021",
+    "headings": [
+      "Current finding wording",
+      "Original issue register",
+      "Original finding detail"
+    ]
+  },
+  {
+    "name": "caps",
+    "url": "http://127.0.0.1:8772/app/?detail=4933540f-95df-46b9-bff6-07e9102dad5a#/w6?institution=INS-0007&period=2026Q3&sourceTab=caps&sourceInstitution=INS-0007",
+    "headings": [
+      "CAP tracker"
+    ]
+  },
+  {
+    "name": "thresholds",
+    "url": "http://127.0.0.1:8772/app/?detail=7df3d789-5c1f-477c-8dfe-5250c2e74334#/c1?institution=INS-0007&period=2026Q3&tab=thresholds&libraryCode=NPL_RATIO",
+    "headings": [
+      "Original threshold policy context",
+      "Current immutable rule versions"
+    ]
+  },
+  {
+    "name": "peers",
+    "url": "http://127.0.0.1:8772/app/?detail=7df3d789-5c1f-477c-8dfe-5250c2e74334#/c1?institution=INS-0007&period=2026Q3&tab=peers&libraryCode=NPL_RATIO",
+    "headings": [
+      "Peer group definitions",
+      "Peer statistics"
+    ]
+  },
+  {
+    "name": "management-distributions",
+    "url": "http://127.0.0.1:8772/app/?detail=59ecb335-3743-47f7-a395-aaea79da8539#/m1?institution=INS-0007&period=2026Q3",
+    "headings": [
+      "Portfolio heatmap · core indicators",
+      "Signals by status",
+      "Signals by source",
+      "Open signal age",
+      "Signal decisions recorded",
+      "Source RAM status",
+      "Source composite ratings",
+      "Source supervisory overlays",
+      "Pending reviews by reviewer",
+      "Examination pipeline",
+      "Late prudential reports"
+    ]
+  },
+  {
+    "name": "scenario-selector",
+    "url": "http://127.0.0.1:8772/app/?detail=33f49236-6a69-4a7a-bd42-f9a68aea0965#/scenarios/S8?institution=INS-0011&period=2026Q3",
+    "selection": "S8"
+  },
+  {
+    "name": "flow-controls",
+    "selects": 3,
+    "svg": 0,
+    "buttons": []
+  }
+]

@@ -21,7 +21,7 @@ Runtime remains Python 3.9.6 / SQLite 3.51.0 with native HTML/CSS/ES modules. Ve
 
 The session inherited a TLS-disabling environment variable; browser/network npm commands remove it explicitly. Playwright's earlier Chromium download failed with `SELF_SIGNED_CERT_IN_CHAIN`; no TLS bypass was introduced. Local checks use the installed `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`. Other machines use approved CA trust and `npx playwright install chromium`. The in-app browser execution tool was unavailable, so installed Chrome through local Playwright supplied browser execution and screenshots.
 
-The subsequent [running-application review](ui-review-2026-12-01.md) records the current **101 Python / 26 browser** checks, additional verified fixes, preview restart and new screenshots. The checkpoint above remains historical evidence for 22e5c54.
+The subsequent [running-application review](ui-review-2026-12-01.md) records its **101 Python / 26 browser** checkpoint, additional verified fixes, preview restart and new screenshots. The checkpoint above remains historical evidence for 22e5c54.
 
 ## Regression coverage
 
@@ -58,3 +58,26 @@ The existing user database remained byte-identical throughout; its original size
 `.github/workflows/checks.yml` runs on pull requests and `feat/**` pushes, with read-only repository permissions, dependency installation, syntax/Python/browser checks and failure artifacts. It has **no deployment step**. Existing PR runs failed before browser execution because ubuntu-latest selected Ubuntu 26.04, unsupported by the pinned Playwright 1.58.2. The runner is now pinned to supported ubuntu-24.04; triggers, read-only permissions and verification steps are retained. Existing Docker/Compose/nginx/production scripts are unchanged and were never executed. No merge, force-push, reviewer assignment, institutional message or deployment is performed.
 
 Remaining business/external checks: BSP authority/deadline/threshold/SAFr/NPL-overlap/exceptional-closure validation; enterprise identity/session/security review; approved source formats/connectors; live-provider and dispatch configuration. Current identity, drafting and issuance modes remain honestly labelled local or simulated. PDF extraction, OCR and spreadsheet parsing are unsupported and explicitly rejected.
+
+## Original prototype parity review — 2 December 2026
+
+The [parity audit](prototype-parity.md) compares all 14 named views with verified original baseline `b4708b73d984ef460676c8985959518b58b4cdcb`. Original files were served separately on loopback8773; current captures and interactive read-only inspection used isolated port8772 / `.local/prototype-parity-review.sqlite3`. The [14-pair gallery](screenshots/prototype-parity/gallery.html) includes original/current viewport images, detailed panels and actual signal/request/summary/overlay interaction captures. All finished initial views and restored details were opened and visually inspected. Long-history label overlap and concatenated source metrics found in that inspection were corrected; all chart points, accessible titles and full data tables remain. Naive source timestamps preserve walltime without inventing UTC; current recorded events retain actual UTC.
+
+Verification includes the complete earlier backend/workflow and U01–U11 regression suite, plus original bank/risk/management projections, persistent diary/triage/requests/weekly summary and independent overlays. Browser regressions exercise filters, source provenance, charts/tables, drilldowns, role switches, reload, immutable versions, deliberate evidence, independent review and old exact-ID links lacking institution context. Scope mismatch, forbidden bank and missing record remain distinct failures. A final section-rating regression preserves approved composite Critical in the editor and rejects risk-scale values for institutional support, without changing saved data at startup.
+
+The old generic source review tasks remain historical; definition/report-work-product review is not claimed as fully restored. Unvalidated original rating algorithms remain explicit illustrative previews, not automatic authoritative judgments. Original PDF/SharePoint content is unavailable, not replaced by invented current evidence. External AI/M365/identity/issuance integrations remain unconfigured, simulated or manually recorded. Human screen-reader and exhaustive 200% zoom review remain manual. See the parity table for every original view's precise differences.
+
+| Final parity check | Result |
+|---|---|
+| Full Python suite | **131 passed**, 76.595s, temporary isolated databases; includes shared RAM/support/composite scale validation, immutable versions, legacy-value preservation and cross-quarter notice context |
+| Full browser suite | **35 passed**, 2.7m, fresh isolated8766 server on final backend; after final About-link correction, **2 targeted overlay/legacy cases passed**, 13.7s |
+| Historical reference interactions | **26 internal destinations passed**, no page errors; flow source-hover, integration-step rules and bank/indicator/period selectors exercised; cross-bank signal references preserve exact context |
+| JavaScript syntax | All application modules parse |
+| Production dependency audit | 0 vulnerabilities; no runtime npm dependencies |
+| Whitespace / targeted secret review | Passed; no credentials or private source files added |
+| Original baseline | b4708b73d984ef460676c8985959518b58b4cdcb verified through rev-parse, merge-base and actual original screens |
+| Interactive preview | Supported `python3 app/serve.py --demo`, loopback8765 `/app/` returned200 |
+| Existing local records after restart | **All 2,076 preexisting resource rows unchanged**, including revisions/immutable data; all1,208 prior audit and1,208 outbox rows unchanged; no old row removed |
+| Additive source restoration | 12,308 missing synthetic source/state/history resources added (total14,384); one import audit/outbox pair and two version markers added; no schema migration or current saved-record replacement |
+
+Preservation comparison uses a consistent pre-review SQLite backup and compares each original row against the reopened current store. The local backup/report remain ignored under `.local/`; row contents are not published. Screenshot and mutation fixtures remain separate. The running server is left available for review; closing a foreground Terminal or Ctrl+C stops a manually started server. A push alone never starts localhost. See README for the supported restart command. Final browser and reference-link results are above. Head-specific remote CI is checked after push and reported in the PR and handoff.
