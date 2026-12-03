@@ -24,7 +24,7 @@ const VENDOR = {
   6: ["An examiner who has never seen the platform runs scenario 2", "Completed without help or a manual"],
 };
 const TESTS = { S1: [1, 2, 3, 5], S2: [2], S3: [2], S4: [2], S5: [2], S6: [1], S7: [], S8: [3] };
-const bankName = (s) => s.institution.replace(/\s*\(.*\)$/, "");
+const bankName = (s) => get("Institution", s.institution_id)?.name || s.institution;
 
 export function view(params) {
   const seeds = DB.model.scenario_seeds;
@@ -33,7 +33,7 @@ export function view(params) {
   const prev = seeds[i - 1], next = seeds[i + 1];
   const html = `
     <h1>Demo scenarios</h1>
-    <p class="sub">Eight storylines built into the data for the Thursday demo and the Day 2 rerun. Pick one to see what the dataset holds for it and the screens to open, in order. <span class="src">Data model v0.1, Volumes and seeds</span></p>
+    <p class="sub">${seeds.length} authorized historical ${seeds.length === 1 ? "storyline" : "storylines"}. Pick a scenario to inspect its synthetic source context and related screens. <span class="src">Data model v0.1, Volumes and seeds</span></p>
     <div class="toolbar scen-bar">
       <label>Scenario ${select("scen", seeds.map((x) => [x.id, `${bankName(x)}: ${TITLE[x.id] || ""}`]), s.id)}</label>
       <span class="spacer"></span>
@@ -101,7 +101,7 @@ function detail(s) {
   const story = s.storyline.split(/;\s+/);
   return `<div class="scen-view">
     <div class="panel scen-story">
-      <h2>${esc(s.institution)}</h2>
+      <h2>${esc(bankName(s))}</h2>
       <p class="muted small" style="margin:-4px 0 10px">${esc(label(inst.institution_type))}, Sub Sector ${esc(inst.sub_sector)}, tier ${esc(inst.proportionality_tier)}. ${link(`/w1/${iid}`, "Open the bank view")}</p>
       <p style="margin:0 0 10px"><b>Used for:</b> ${esc(plainCodes(s.used_for))}</p>
       <h3>Storyline</h3>

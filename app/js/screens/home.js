@@ -21,7 +21,7 @@ export function view() {
     ["Compliance monitoring", "reserve deficiency, late reports", "FSD · Hub", (bySys["Compliance monitoring"] || 0).toLocaleString() + " values"],
     ["IDEA", "atypical account movements", "DSA", n("Signal", (s) => s.source === "idea") + " alerts"],
     ["SFI Pulse", "news by risk type and sentiment", "DSA", n("NewsItem") + " items → " + n("Signal", (s) => s.source === "sfi_pulse") + " clusters"],
-    ["Peer statistics", "median, p25, p75 per peer group", "DSA", n("PeerStatistic").toLocaleString() + " rows"],
+    ["Peer statistics", "median, p25, p75 per peer group", "DSA", "Unavailable in this authorized reference view"],
     ["Impact rating", "SAFr impact, four factors", "DSA · today sent by email", n("ImpactRating") + " ratings"],
     ["Institution registry", "banks, groups, departments", "FSS", `${n("Institution")} banks · ${n("FinancialGroup")} groups`],
   ];
@@ -43,14 +43,14 @@ export function view() {
         ${sources.map(([name, what, owner, count]) => `<div class="sys-row"><div><b>${esc(name)}</b> <small>${esc(what)} · ${esc(owner)}</small></div><div class="n">${esc(count)}</div></div>`).join("")}</div>
       <div class="stack">
         <div class="panel" style="text-align:center"><h2>Integration layer</h2>
-          <p class="small" style="margin:0 0 8px">Mock API in the prototype. Every value arrives with <b>source, date and version</b>. The DSP never edits DSA data; definitions and thresholds come from the governed library.</p>
+          <p class="small" style="margin:0 0 8px">Historical synthetic source data. Every value arrives with <b>source, date and version</b>. The DSP never edits DSA data; definitions and thresholds come from the governed library.</p>
           <div class="kpis" style="grid-template-columns:1fr 1fr">
             <div class="kpi"><div class="v">${latency.toFixed(0)} h</div><div class="l">median submission → visible</div><div class="m">target: one day (CS 13)</div></div>
             <div class="kpi"><div class="v">${n("IndicatorDefinition", (d) => d.status === "approved")}</div><div class="l">governed indicators</div><div class="m">${n("ThresholdRule", (r) => r.status === "approved")} rules in force</div></div>
           </div>
           <p class="small muted" style="margin:10px 0 0">${link("/c1", "Indicator and threshold library →")}</p></div>
-        <div class="panel fnd"><h2>Audit on every change</h2><p class="small" style="margin:0">${n("AuditEvent")} events so far: who did what, when and why, whether a user, the system or AI. ${link("/m1", "See the trail in the management view →")}</p></div>
-        <div class="panel"><h2>Around it: BSP's Microsoft 365</h2><p class="small" style="margin:0">SReP team sites keep the files, Teams channels carry the notices, Active Directory signs people in. OneNote working papers become records. ${n("Institution", (i) => i.srep_site_exists)} of ${n("Institution")} banks have a team site. ${link("/flow", "See it in the data flow →")}</p></div>
+        <div class="panel fnd"><h2>Audit on every change</h2><p class="small" style="margin:0">Historical audit counts are unavailable in this reference view. Current persisted events record who changed a record, when and why. ${link("/m1", "See the trail in the management view →")}</p></div>
+        <div class="panel"><h2>Around it: BSP's Microsoft 365</h2><p class="small" style="margin:0">SReP team sites keep the files, Teams channels carry the notices, Active Directory is the proposed enterprise identity source. This local demonstration uses scoped synthetic sessions. OneNote working papers are represented as records. ${n("Institution", (i) => i.srep_site_exists)} of ${n("Institution")} banks have a team site. ${link("/flow", "See it in the data flow →")}</p></div>
       </div>
       <div class="panel rec"><h2>Becomes the record: what moves off email, OneNote and Word</h2>
         ${handoffs.map(([en, today, purpose, screens]) => `<div class="handoff"><div><b>${esc(today)}</b><small>today</small></div><div class="arr">→</div><div><b>${esc(en)}</b> <small>${esc(purpose)} · ${screens.map((s) => link(`/${s.toLowerCase()}`, esc(SCREEN[s].short))).join(", ")}</small></div></div>`).join("")}</div>
@@ -65,7 +65,7 @@ export function view() {
       ${card("W8", "AI signal summary", "A labelled draft that cites signals; nothing is saved until a supervisor approves.", "/w8")}
       ${card("", "The record", "Requests, evidence, findings, decisions and corrective actions linked to each other and to the RAM. Shown, not edited, in this sprint.", "/w6")}
     </div>
-    <p class="muted small">${link("/flow", "The data flow, end to end →")} and ${link("/scenarios", "The eight demo scenarios →")}. Thursday demo 17 Dec, then a Day 2 rerun for a rural bank (proportionality).</p>`;
+    <p class="muted small">${link("/flow", "The data flow, end to end →")} and ${link("/scenarios", "Available historical scenarios")}. Historical scenarios illustrate the intended workflows; current capabilities are listed in Demo settings.</p>`;
   return { html };
 }
 

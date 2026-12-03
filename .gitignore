@@ -1,3 +1,9 @@
 refs/
 .DS_Store
 .env
+.local/
+__pycache__/
+*.pyc
+node_modules/
+test-results/
+playwright-report/

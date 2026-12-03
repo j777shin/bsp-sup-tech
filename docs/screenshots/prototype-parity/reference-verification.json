@@ -1,0 +1,163 @@
+{
+  "results": [
+    {
+      "screen": "overview",
+      "heading": "One place for supervisory work, on top of the systems BSP already runs",
+      "links": 24
+    },
+    {
+      "screen": "flow",
+      "heading": "Data flow, end to end",
+      "links": 23
+    },
+    {
+      "screen": "coverage",
+      "heading": "Architecture coverage",
+      "links": 20
+    },
+    {
+      "screen": "scenarios",
+      "heading": "Demo scenarios",
+      "links": 8
+    },
+    {
+      "screen": "flow-controls",
+      "hoverHighlights": true,
+      "stepOpensRules": true,
+      "bankAndIndicatorAndPeriodChanged": true,
+      "period": "2023-12-31 · within range",
+      "url": "http://127.0.0.1:8772/app/?reference=e6f3e8eb-4192-42b5-b533-aa62af07dd04#/flow/INS-0011/CET1/2023-12-31"
+    },
+    {
+      "destination": "#/c1?institution=INS-0007&period=2026Q3",
+      "screen": "c1",
+      "heading": "Indicator and threshold library"
+    },
+    {
+      "destination": "#/m1?institution=INS-0007&period=2026Q3",
+      "screen": "m1",
+      "heading": "Management view"
+    },
+    {
+      "destination": "#/flow?institution=INS-0007&period=2026Q3",
+      "screen": "flow",
+      "heading": "Data flow, end to end"
+    },
+    {
+      "destination": "#/w3?institution=INS-0007&period=2026Q3",
+      "screen": "w3",
+      "heading": "Signals queue"
+    },
+    {
+      "destination": "#/w1?institution=INS-0007&period=2026Q3",
+      "screen": "w1",
+      "heading": "Institutions"
+    },
+    {
+      "destination": "#/w8?institution=INS-0007&period=2026Q3",
+      "screen": "w8",
+      "heading": "AI signal summary"
+    },
+    {
+      "destination": "#/w2?institution=INS-0007&period=2026Q3",
+      "screen": "w2",
+      "heading": "Credit quality and supervisory follow-up"
+    },
+    {
+      "destination": "#/w5?institution=INS-0007&period=2026Q3",
+      "screen": "w5",
+      "heading": "Awaiting review"
+    },
+    {
+      "destination": "#/w6?institution=INS-0007&period=2026Q3",
+      "screen": "w6",
+      "heading": "Actions & follow-up"
+    },
+    {
+      "destination": "#/w4?institution=INS-0007&period=2026Q3",
+      "screen": "w4",
+      "heading": "Requests and evidence"
+    },
+    {
+      "destination": "#/w1/INS-0007?institution=INS-0007&period=2026Q3",
+      "screen": "w1",
+      "heading": "One view of a bank"
+    },
+    {
+      "destination": "#/w7/INS-0007/credit?institution=INS-0007&period=2026Q3",
+      "screen": "w7",
+      "heading": "Risk-area dashboard"
+    },
+    {
+      "destination": "#/w3/new?institution=INS-0007&period=2026Q3",
+      "screen": "w3",
+      "heading": "Signals queue"
+    },
+    {
+      "destination": "#/w2/INS-0007?institution=INS-0007&period=2026Q3",
+      "screen": "w2",
+      "heading": "Credit quality and supervisory follow-up"
+    },
+    {
+      "destination": "#/scenarios?institution=INS-0007&period=2026Q3",
+      "screen": "scenarios",
+      "heading": "Demo scenarios"
+    },
+    {
+      "destination": "#/w3/decided?institution=INS-0007&period=2026Q3",
+      "screen": "w3",
+      "heading": "Signals queue"
+    },
+    {
+      "destination": "#/w4/INS-0007?institution=INS-0007&period=2026Q3",
+      "screen": "w4",
+      "heading": "Requests and evidence"
+    },
+    {
+      "destination": "#/c1/thresholds?institution=INS-0007&period=2026Q3&code=LLR_NPL",
+      "screen": "c1",
+      "heading": "Indicator and threshold library"
+    },
+    {
+      "destination": "#/w3/decided?institution=INS-0011&period=2026Q3&sig=SIG-00022",
+      "screen": "w3",
+      "heading": "Signals queue"
+    },
+    {
+      "destination": "#/w1/INS-0011?institution=INS-0011&period=2026Q3",
+      "screen": "w1",
+      "heading": "One view of a bank"
+    },
+    {
+      "destination": "#/w7/INS-0011/credit?institution=INS-0011&period=2026Q3",
+      "screen": "w7",
+      "heading": "Risk-area dashboard"
+    },
+    {
+      "destination": "#/c1/thresholds?institution=INS-0007&period=2026Q3",
+      "screen": "c1",
+      "heading": "Indicator and threshold library"
+    },
+    {
+      "destination": "#/scenarios/S8?institution=INS-0007&period=2026Q3",
+      "screen": "scenarios",
+      "heading": "Demo scenarios"
+    },
+    {
+      "destination": "#/c1/thresholds?institution=INS-0007&period=2026Q3&code=CAR",
+      "screen": "c1",
+      "heading": "Indicator and threshold library"
+    },
+    {
+      "destination": "#/w2/INS-0007?institution=INS-0007&period=2026Q3&cell=CELL-0007-SME-CR",
+      "screen": "w2",
+      "heading": "Credit quality and supervisory follow-up"
+    },
+    {
+      "destination": "#/w8?institution=INS-0007&period=2026Q3&s=AIS-0007-2026W50",
+      "screen": "w8",
+      "heading": "AI signal summary"
+    }
+  ],
+  "pageErrors": []
+}

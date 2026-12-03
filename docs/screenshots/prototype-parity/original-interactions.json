@@ -1,0 +1,79 @@
+[
+  {
+    "view": "W1",
+    "action": "Add tickler",
+    "worked": true,
+    "survivedReload": false
+  },
+  {
+    "view": "W3",
+    "decisionTypes": [
+      "dismiss",
+      "log event",
+      "enhanced monitoring",
+      "request to bank",
+      "deep dive",
+      "propose examination",
+      "escalate to rmod"
+    ],
+    "context": [
+      "Prudential report late high new"
+    ]
+  },
+  {
+    "view": "W3",
+    "emptyReasonError": "A reason is mandatory, including for dismissals."
+  },
+  {
+    "view": "W3",
+    "startReviewWorked": true
+  },
+  {
+    "view": "W2",
+    "cellEditor": true,
+    "overlay": true,
+    "headings": [
+      "Risk assessment matrix click a cell to see or edit its ratings and rationale",
+      "Retail lending × credit",
+      "Indicators shown in the cell (source and date)",
+      "Findings linked (from examinations)",
+      "Propose an override",
+      "Overrides (supervisory overlay)",
+      "Workflow"
+    ]
+  },
+  {
+    "view": "C1",
+    "tab": "indicators",
+    "tables": 1,
+    "inputs": 1,
+    "headings": []
+  },
+  {
+    "view": "C1",
+    "tab": "thresholds",
+    "tables": 1,
+    "inputs": 2,
+    "headings": [
+      "Set a level at the table"
+    ]
+  },
+  {
+    "view": "C1",
+    "tab": "peers",
+    "tables": 1,
+    "inputs": 1,
+    "headings": []
+  },
+  {
+    "view": "W7",
+    "svgCharts": 6,
+    "headings": [
+      "Latest submissions and validation issues (DSA lane)"
+    ]
+  },
+  {
+    "view": "M1",
+    "departmentFilterChanged": true
+  }
+]

@@ -1,0 +1,183 @@
+"""Loopback-only HTTP transport. Only public app assets are served statically."""
+import argparse
+import http.cookies
+import http.server
+import json
+import mimetypes
+import pathlib
+import re
+import sqlite3
+import sys
+import threading
+import urllib.parse
+from .core import DomainError, require, utc_now
+from . import service
+
+MAX_BODY = 1024 * 1024
+
+
+class Handler(http.server.BaseHTTPRequestHandler):
+    server_version = 'BSP-Local/1'
+
+    def log_message(self, fmt, *args):
+        # Never log request bodies, cookies or query content.
+        sys.stderr.write('%s %s\n' % (self.command, self.path.split('?')[0]))
+
+    def send(self, status, content, content_type='application/json; charset=utf-8', cookie=None, filename=None):
+        if isinstance(content,(dict,list)):
+            content = json.dumps(content,ensure_ascii=False,allow_nan=False).encode()
+        elif isinstance(content,str):
+            content = content.encode()
+        self.send_response(status)
+        self.send_header('Content-Type', content_type)
+        self.send_header('Content-Length',str(len(content)))
+        self.send_header('Cache-Control','no-store')
+        self.send_header('X-Content-Type-Options','nosniff')
+        self.send_header('Referrer-Policy','no-referrer')
+        self.send_header('X-Frame-Options','DENY')
+        self.send_header('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+        if cookie:
+            self.send_header('Set-Cookie',f'bsp_session={cookie}; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800')
+        if filename:
+            self.send_header('Content-Disposition',f'attachment; filename="{filename}"')
+        self.end_headers()
+        self.wfile.write(content)
+
+    def origin_check(self):
+        host = self.headers.get('Host','')
+        require(host in (f'127.0.0.1:{self.server.server_port}',f'localhost:{self.server.server_port}'),403,'INVALID_HOST','Only this local application may access the service.')
+        origin = self.headers.get('Origin')
+        require(not origin or origin in (f'http://127.0.0.1:{self.server.server_port}',f'http://localhost:{self.server.server_port}'),403,'INVALID_ORIGIN','Cross-origin requests are not permitted.')
+        require(self.headers.get('Sec-Fetch-Site') not in ('cross-site',),403,'INVALID_ORIGIN','Cross-site requests are not permitted.')
+
+    def body(self):
+        require(self.headers.get('Content-Type','').split(';')[0]=='application/json',415,'UNSUPPORTED_CONTENT','Use application/json.')
+        try:
+            length = int(self.headers.get('Content-Length','0'))
+        except ValueError:
+            raise DomainError(400,'INVALID_LENGTH','Invalid content length.')
+        require(0<length<=MAX_BODY,413,'IMPORT_TOO_LARGE','Request must be between 1 byte and 1 MiB.')
+        try:
+            return json.loads(self.rfile.read(length),parse_constant=lambda x: (_ for _ in ()).throw(ValueError(x)))
+        except (ValueError,UnicodeError):
+            raise DomainError(400,'INVALID_JSON','Provide valid JSON without non-finite numbers.')
+
+    def do_GET(self):
+        self.route('GET')
+
+    def do_POST(self):
+        self.route('POST')
+
+    def route(self,method):
+        store = None
+        try:
+            self.origin_check()
+            path = urllib.parse.urlsplit(self.path).path
+            if not path.startswith('/api/'):
+                require(method=='GET',405,'METHOD_NOT_ALLOWED','Method not allowed.')
+                self.static(path)
+                return
+            store = service.Store(self.server.database)
+            cookie = http.cookies.SimpleCookie()
+            try:
+                cookie.load(self.headers.get('Cookie',''))
+            except http.cookies.CookieError:
+                pass
+            actor = service.session(store,cookie.get('bsp_session').value if cookie.get('bsp_session') else None)
+            if path=='/api/session':
+                if method=='POST':
+                    body = self.body()
+                    require(isinstance(body,dict) and set(body)=={'identity'},422,'INVALID_IDENTITY','Provide only the demo identity.')
+                    token,actor = service.new_session(store,body['identity'])
+                    self.send(200,service.session_info(actor),cookie=token)
+                elif not actor:
+                    token,actor = service.new_session(store,'officer')
+                    self.send(200,service.session_info(actor),cookie=token)
+                else:
+                    self.send(200,service.session_info(actor))
+                return
+            require(actor,401,'SESSION_REQUIRED','Open the local demo session first.')
+            if method=='GET' and path=='/api/bootstrap':
+                self.send(200,service.filtered_fixture(actor))
+            elif method=='GET' and path=='/api/workspace':
+                query = {k:v[-1] for k,v in urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).items()}
+                self.send(200,service.workspace(store,actor,query))
+            elif method=='GET' and re.fullmatch(r'/api/evidence/[A-Za-z0-9_-]+/(content|download)',path):
+                rid = path.split('/')[3]
+                version = store.get('EvidenceVersion',rid)
+                require(version,404,'NOT_FOUND','Evidence version not found.')
+                service.authorize(actor,version['institutionId'])
+                self.send(200,version['content'],'text/plain; charset=utf-8',filename='synthetic-evidence.txt' if path.endswith('/download') else None)
+            elif method=='POST' and path=='/api/command':
+                body = self.body()
+                match = re.fullmatch(r'"(\d+)"',self.headers.get('If-Match',''))
+                revision = int(match[1]) if match else None
+                result = service.command(store,actor,body,revision,self.headers.get('Idempotency-Key'))
+                self.send(200,result)
+            elif method=='GET' and path=='/api/export':
+                query = {k:v[-1] for k,v in urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).items()}
+                data = service.workspace(store,actor,query)
+                self.send(200,data,filename='synthetic-supervision.json')
+            else:
+                raise DomainError(404,'NOT_FOUND','Endpoint not found.')
+        except DomainError as exc:
+            self.send(exc.status,{'error':{'code':exc.code,'message':exc.message}})
+        except (ValueError,TypeError,KeyError) as exc:
+            self.send(422,{'error':{'code':'VALIDATION_ERROR','message':'Invalid command content; check the fields and resource relationships.'}})
+        except sqlite3.Error:
+            self.send(503,{'error':{'code':'STORAGE_UNAVAILABLE','message':'The local database is busy or unavailable. Retry with the same command key.'}})
+        except Exception:
+            import traceback
+            traceback.print_exc()
+            self.send(500,{'error':{'code':'INTERNAL_ERROR','message':'An unexpected error occurred. Your command can be retried with the same key.'}})
+        finally:
+            if store:
+                store.close()
+
+    def static(self,path):
+        if path in ('/','/app','/app/'):
+            path = '/app/index.html'
+        decoded = urllib.parse.unquote(path)
+        require(decoded.startswith('/app/') and not any(p.startswith('.') for p in pathlib.PurePosixPath(decoded).parts),404,'NOT_FOUND','Asset not found.')
+        target = (service.ROOT/decoded.lstrip('/')).resolve()
+        base = (service.ROOT/'app').resolve()
+        require(base in target.parents and target.is_file() and target.suffix in ('.js','.css','.html','.svg','.png','.ico','.woff2') and 'backend' not in target.parts,404,'NOT_FOUND','Asset not found.')
+        self.send(200,target.read_bytes(),mimetypes.guess_type(str(target))[0] or 'application/octet-stream')
+
+
+def main():
+    parser = argparse.ArgumentParser(description='Loopback-only synthetic supervision application')
+    parser.add_argument('port',nargs='?',type=int,default=8765)
+    parser.add_argument('--demo',action='store_true',help='Explicitly enable synthetic local identities and fixture seed')
+    parser.add_argument('--database',default=str(service.ROOT/'.local/supervision.sqlite3'))
+    args = parser.parse_args()
+    parser.error('Local demo identities must be explicitly enabled with --demo.') if not args.demo else None
+    candidate=pathlib.Path(args.database).absolute()
+    require(not (service.ROOT/'.local').is_symlink() and not any(p.is_symlink() for p in [candidate,*candidate.parents] if p!=service.ROOT),400,'UNSAFE_DATABASE','Local storage must not use symbolic links.')
+    database = candidate.resolve()
+    # A separate, checkout-local directory is the only allowed database destination.
+    require((service.ROOT/'.local').resolve() in database.parents,400,'UNSAFE_DATABASE','Database must be inside this checkout’s .local directory.')
+    store = service.initialize(database)
+    from .generation import recover_interrupted
+    recover_interrupted(store)
+    store.close()
+    server = http.server.ThreadingHTTPServer(('127.0.0.1',args.port),Handler)
+    server.database = database
+    print(f'Local synthetic supervision: http://127.0.0.1:{args.port}/app/\nDatabase: {database}\nIdentity: local demo sessions; not enterprise authentication',flush=True)
+    stop = threading.Event()
+    def background():
+        from .generation import process_next
+        while not stop.wait(1):
+            try:
+                process_next(database)
+            except Exception:
+                # A failed iteration is retried; no business approval is exercised.
+                pass
+    worker = threading.Thread(target=background, daemon=True)
+    worker.start()
+    try:
+        with server:
+            server.serve_forever()
+    finally:
+        stop.set()
+        worker.join(timeout=3)
