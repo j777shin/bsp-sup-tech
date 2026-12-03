@@ -3,6 +3,16 @@ import { esc, text, status, date, periodLabel, list, find, empty, selectedAssess
 const optionTitle = (version, document) => version?.title || document?.title || 'Previously selected evidence';
 const localText = value => String(value ?? '').toLocaleLowerCase();
 
+// Stored locators and assistant citations use Python str.splitlines(). Match
+// those boundaries without normalizing or rewriting the actual source text.
+export function evidenceLines(value) {
+  const source=String(value??'');
+  if(!source)return [];
+  const lines=source.split(/\r\n|[\n\r\v\f\x1c-\x1e\x85\u2028\u2029]/);
+  if(/[\n\r\v\f\x1c-\x1e\x85\u2028\u2029]$/.test(source))lines.pop();
+  return lines;
+}
+
 export function evidenceChoice(d, name = 'evidenceVersionIds', selected = []) {
   const selectedIds = new Set((Array.isArray(selected) ? selected : []).map(value => typeof value === 'string' ? value : value.versionId).filter(Boolean));
   const versions = list(d, 'EvidenceVersion');
@@ -166,7 +176,7 @@ export async function openEvidence(id, trigger, api, selectedLocator = null, res
     const target = panel.querySelector('#evidence-content');
     const plain = typeof content === 'string' ? content : content.content || '';
     target.replaceChildren();
-    plain.split('\n').forEach((line, index) => {
+    evidenceLines(plain).forEach((line, index) => {
       const row = document.createElement('span');
       const cited = locator && index + 1 >= Number(locator.startLine) && index + 1 <= Number(locator.endLine);
       row.className = 'document-line' + (cited ? ' cited-line' : '');

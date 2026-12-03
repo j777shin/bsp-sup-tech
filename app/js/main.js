@@ -86,7 +86,7 @@ function pendingKey(actor=state.data?.actor.id,institution=state.route.query.ins
 function contextForForm(form){
   const assessment=selectedAssessment(state.data,state.route),resourceId=form.dataset.resourceId||form.dataset.id||'';
   const resource=Object.values(state.data.resources||{}).flat().find(r=>r.id===resourceId);
-  const assessmentCommand=/^(assessment-|drafting-|overlay-)/.test(form.dataset.form);
+  const assessmentCommand=/^(assessment-|drafting-|overlay-|ram-assistant-)/.test(form.dataset.form);
   const linkedAssessmentId=form.dataset.assessmentId||(assessmentCommand?assessment?.id:'')||'';
   const draft=assessmentCommand&&assessment&&find(state.data,'AssessmentDraft',assessment.currentDraftId);
   return {actorId:state.data.actor.id,institutionId:resource?.institutionId||state.route.query.institution,period:state.route.query.period,assessmentId:linkedAssessmentId,concernId:!resourceId?state.route.query.concern||'':'',draftId:assessmentCommand?(form.dataset.draftId||draft?.id||''):'',draftRevision:draft?.revision,resourceId,revision:resource?.revision??0};
@@ -193,6 +193,7 @@ function valueText(value){if(value==null)return 'Unset';if(Array.isArray(value))
 function comparisonValues(data,body,resource){
   // Versioned aggregates point to the editable content; their own fields are
   // identities and workflow metadata, not the saved wording or rule values.
+  if(body.command==='ramAssistant.edit'){const proposal=find(data,'AssistantProposalVersion',resource?.currentProposalVersionId);return {...proposal,wording:proposal?.proposedWording,proposalVersionId:proposal?.id};}
   if(body.command==='finding.save')return find(data,'FindingVersion',resource?.currentVersionId)||{};
   if(body.command==='rule.publish')return find(data,'RuleVersion',resource?.currentVersionId)||{};
   if(body.command==='evidence.correct')return find(data,'EvidenceVersion',resource?.currentVersionId)||{};
@@ -247,7 +248,7 @@ export async function navigate(hash){
   if(isPortfolio()&&(next.query.assessment||next.query.concern||next.query.action||next.query.view==='detail')){state.returnTo=location.hash;writeStorage('bsp:return-to',state.returnTo);}
   location.hash=hash;return true;
 }
-function navHref(screen){return href(screen,{concern:'',assessment:'',review:'',action:'',view:screen==='w1'?'detail':'',returnTo:'',section:'',signal:'',sig:'',summary:'',s:'',summaryVersion:'',document:'',request:'',activity:'',tab:''});}
+function navHref(screen){return href(screen,{concern:'',assessment:'',review:'',action:'',view:screen==='w1'?'detail':'',returnTo:'',section:'',signal:'',sig:'',summary:'',s:'',summaryVersion:'',document:'',request:'',activity:'',tab:'',assistant:'',assistantRun:'',assistantProposal:'',assistantEvidence:''});}
 function contextHTML(data){
   if(ABOUT[state.route.screen])return `<div class="portfolio-context">${icon('book')}<span>Historical reference</span><span class="scope-note">Authorized synthetic snapshot</span></div>`;
   if(isPortfolio())return `<div class="portfolio-context">${icon('building')}<span>Permitted portfolio</span><span class="scope-note">All originating periods</span></div>`;
@@ -270,9 +271,9 @@ function ensureShell(data){
   document.querySelector('.breadcrumbs').hidden=isPortfolio();
   document.querySelector('.breadcrumbs').innerHTML=`${safeBack?`<a href="${esc(safeBack)}">${icon('back',16)} Return to work queue</a><span aria-hidden="true">/</span>`:''}<span>${text(sectionTitle)}</span>${!isPortfolio()?`<span aria-hidden="true">/</span><a href="${href('w1',{view:'detail',assessment:'',concern:''})}">${text(data.institution.name)}</a>`:''}`;
   const institution=document.getElementById('institution'),group=document.getElementById('group'),period=document.getElementById('period');
-  if(institution)institution.onchange=async event=>{const value=event.target.value;if(!(await navigate(href(state.route.screen,{institution:value,concern:'',assessment:'',review:'',action:'',section:'',signal:'',sig:'',request:'',summary:'',s:'',summaryVersion:'',document:'',signalOrigin:''}))))event.target.value=state.route.query.institution;};
-  if(group)group.onchange=async event=>{const groupId=event.target.value,member=(data.allPermittedInstitutions||data.institutions).find(i=>!groupId||i.group_id===groupId);if(!(await navigate(href(state.route.screen,{group:groupId,institution:member?.institution_id||state.route.query.institution,concern:'',assessment:'',review:'',action:'',section:'',signal:'',sig:'',request:'',summary:'',s:'',summaryVersion:'',document:'',signalOrigin:''}))))event.target.value=state.route.query.group||'';};
-  if(period)period.onchange=async event=>{if(!(await navigate(href(state.route.screen,{period:event.target.value,assessment:'',concern:'',review:'',section:'',signal:'',sig:'',request:'',summary:'',s:'',summaryVersion:'',document:'',signalOrigin:''}))))event.target.value=state.route.query.period;};
+  if(institution)institution.onchange=async event=>{const value=event.target.value;if(!(await navigate(href(state.route.screen,{institution:value,concern:'',assessment:'',review:'',action:'',section:'',signal:'',sig:'',request:'',summary:'',s:'',summaryVersion:'',document:'',signalOrigin:'',assistantRun:'',assistantProposal:'',assistantEvidence:''}))))event.target.value=state.route.query.institution;};
+  if(group)group.onchange=async event=>{const groupId=event.target.value,member=(data.allPermittedInstitutions||data.institutions).find(i=>!groupId||i.group_id===groupId);if(!(await navigate(href(state.route.screen,{group:groupId,institution:member?.institution_id||state.route.query.institution,concern:'',assessment:'',review:'',action:'',section:'',signal:'',sig:'',request:'',summary:'',s:'',summaryVersion:'',document:'',signalOrigin:'',assistantRun:'',assistantProposal:'',assistantEvidence:''}))))event.target.value=state.route.query.group||'';};
+  if(period)period.onchange=async event=>{if(!(await navigate(href(state.route.screen,{period:event.target.value,assessment:'',concern:'',review:'',section:'',signal:'',sig:'',request:'',summary:'',s:'',summaryVersion:'',document:'',signalOrigin:'',assistantRun:'',assistantProposal:'',assistantEvidence:''}))))event.target.value=state.route.query.period;};
 }
 function openDemoSettings(){
   const previous=document.activeElement,dialog=document.createElement('dialog');dialog.className='demo-settings-dialog';
@@ -332,7 +333,7 @@ export async function refreshPage(reloadSession=false,options={}){
     await renderData({...data,identities:state.session.identities},{...options,view});if(seq!==state.sequence)return;
     if(canonical(route(location.hash))===canonical(state.route))state.lastHash=location.hash;const pending=readStorage(pendingKey());state.pending=pending;
     if(pending){announce('A previous save has an uncertain outcome. Recover its original result before continuing.',true);showPendingRecovery(pending);}
-    const activeRuns=list(data,'GenerationRun').some(run=>['queued','running'].includes(run.status));
+    const activeRuns=[...list(data,'GenerationRun'),...list(data,'AssistantRun')].some(run=>['queued','running'].includes(run.status));
     if(activeRuns&&['w2','drafting'].includes(state.route.screen))setTimeout(()=>{if(!state.dirty&&!state.busy&&seq===state.sequence)refreshPage();},1400);
     return true;
   }catch(error){
