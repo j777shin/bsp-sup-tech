@@ -34,6 +34,8 @@ With no configured model, steps 1–2 and the honest blocked request are availab
 
 ## Azure connection and actual verification
 
+**3 December follow-up:** [Read-only Azure discovery](azure-live-verification-2026-12-03.md) refreshed all seven enabled subscriptions and verified an unexpired Cognitive Services audience token. The only visible AI account is allocated to Mai and contains two embedding-only deployments. A direct lab `reimagine-rg` lookup returned `AuthorizationFailed`; its existence and BSP allocation remain unverified. No live inference was attempted. PR #1 has since merged; this existing feature branch is preserved and extended without rewriting its history or changing the original checkout.
+
 The existing PR #1 `generation.py` adapter remains explicitly simulated and separate. The new `ai_provider.py` path uses server-side Azure OpenAI REST, with no simulated fallback. It creates no resources or credentials and changes no organizational permissions. The current environment and project configuration had no Azure/model settings; Azure CLI had an active enabled account, but no approved endpoint/deployment/API version was identified. A read-only resource inventory did not identify a BSP project target or establish an approved binding to any shared model. Login alone is not proof of model access. The existing CLI is installed at `/Users/omakhlouk/miniconda3/bin/az`; it is not currently on the new worktree process’s PATH. For CLI authentication, launch with that existing installation available on PATH. **No live model call was attempted; none succeeded.**
 
 Required process settings are:

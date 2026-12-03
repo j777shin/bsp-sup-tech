@@ -2,6 +2,12 @@
 
 These are actual browser captures of the new increment. **No live Azure/model call was attempted.** The normal development preview is unconfigured. All successful proposal images below are explicitly labeled automated test-provider output, with test doubles confined to `tests/`. The normal application has no such fallback. See [the implementation and verification note](evidence-ram-assistant.md).
 
+## 3 December follow-up · CLI identity available, chat target missing
+
+The normal8780 server reads `azure_cli` authentication mode, but an allocated endpoint/deployment/API version is still missing. The selected-source request persisted without creating a proposal or changing the RAM draft. [Discovery and exact remaining blocker](azure-live-verification-2026-12-03.md).
+
+![Normal application: persisted blocked request, no live inference](screenshots/evidence-ram-assistant/azure-live-blocked-2026-12-03.png)
+
 ## Actual development preview · Azure connection not configured
 
 Captured from the normal application on8780. The blocked request was persisted, and the draft was verified unchanged. No model call was made.

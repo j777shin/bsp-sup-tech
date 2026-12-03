@@ -13,6 +13,8 @@ python3 app/serve.py 8780 --demo --database .local/evidence-ai-dev.sqlite3 --ses
 
 Open http://127.0.0.1:8780/app/ . From a selected RAM section, choose **Propose update from evidence**. Requests freeze exact source versions; reviewed proposals can be edited, rejected or explicitly applied to the working section. The real Azure adapter has no simulated fallback. Without approved configuration the UI reports **AI connection not configured** and retains the draft. See [setup, demonstration, correctness and verification](docs/evidence-ram-assistant.md), including the exact missing settings, [screenshots](docs/evidence-ram-assistant-screenshots.md) and the distinction between automated test output and a live model call. Original prototype views and workflows remain available.
 
+The [3 December Azure discovery report](docs/azure-live-verification-2026-12-03.md) records the authenticated read-only investigation, visible embedding-only candidate, lab authorization error and exact allocation information still needed before live inference.
+
 ## Run on macOS
 
 Verified with Python **3.9.6**, SQLite **3.51.0** (check your version below), Node **22.23.2** and npm **10.9.8**. The application itself uses the Python standard library and native JavaScript modules; no Python packages, API credentials or database service are needed. Node/npm are for verification only.
