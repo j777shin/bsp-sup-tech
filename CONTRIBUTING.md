@@ -29,7 +29,7 @@ npm run test:ui
 git -c core.whitespace=trailing-space,space-before-tab,cr-at-eol diff --check
 ```
 
-Playwright requires installed Chrome or `npx playwright install chromium`. Tests create only `.local/ui-test.sqlite3`; reserve port 8766 for them. CSV fixtures use existing CRLF line endings, hence `cr-at-eol` in the whitespace check. There is no application build step. Do not add a bundler, framework or service without a concrete need.
+Playwright requires installed Chrome or `npx playwright install chromium`. On `feat/evidence-ram-assistant`, tests create only worktree-local `.local/ui-test.sqlite3` (port8781) and `.local/assistant-ui-test.sqlite3` (port8782, test-only provider). Preserve the original review ports8765/8766. The normal preview uses8780 with its own database and `--session-cookie-name bsp_evidence_ai_session`. CSV fixtures use existing CRLF line endings, hence `cr-at-eol` in the whitespace check. There is no application build step. Do not add a bundler, framework or service without a concrete need.
 
 Stage only intended files, make focused commits, then push your branch and open a draft PR against `main`. Include the changed behavior, migration implications, exact checks, synthetic demonstration steps and any limitation. Obtain review; do not merge automatically or deploy this local demonstration using the legacy production scripts. The current feature CI runs verification only.
 

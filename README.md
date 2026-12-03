@@ -2,6 +2,17 @@
 
 A persistent **local, synthetic demonstration** of continuous supervision. An officer investigates a concern, inspects versioned evidence, prepares the existing RAM, submits an exact snapshot, obtains independent review, and follows an authorized action through receipt, adequacy, verification and closure. Offsite work has no examination prerequisite.
 
+## Evidence-to-RAM feature increment
+
+This branch adds an evidence-to-RAM assistant separately from PR #1. It starts at `626eb68` in the sibling `bsp-sup-tech-evidence-ai` worktree. Use its isolated preview:
+
+```sh
+cd /Users/omakhlouk/bsp-sup-tech-evidence-ai
+python3 app/serve.py 8780 --demo --database .local/evidence-ai-dev.sqlite3 --session-cookie-name bsp_evidence_ai_session
+```
+
+Open http://127.0.0.1:8780/app/ . From a selected RAM section, choose **Propose update from evidence**. Requests freeze exact source versions; reviewed proposals can be edited, rejected or explicitly applied to the working section. The real Azure adapter has no simulated fallback. Without approved configuration the UI reports **AI connection not configured** and retains the draft. See [setup, demonstration, correctness and verification](docs/evidence-ram-assistant.md), including the exact missing settings, [screenshots](docs/evidence-ram-assistant-screenshots.md) and the distinction between automated test output and a live model call. Original prototype views and workflows remain available.
+
 ## Run on macOS
 
 Verified with Python **3.9.6**, SQLite **3.51.0** (check your version below), Node **22.23.2** and npm **10.9.8**. The application itself uses the Python standard library and native JavaScript modules; no Python packages, API credentials or database service are needed. Node/npm are for verification only.
@@ -61,7 +72,7 @@ npx playwright install chromium
 npm run test:ui
 ```
 
-On this Mac, Playwright uses the installed Google Chrome if present. Otherwise it uses Playwright Chromium. If browser download fails because of a corporate certificate chain, configure your approved CA trust; do not disable TLS verification. UI tests use a freshly reset **`.local/ui-test.sqlite3` on port 8766**, never the interactive database. Screenshots are written under `.local/screenshots/`; failing test artifacts go under ignored `test-results/`. No bundler/build is required: the checked ES modules are served directly. CI runs syntax, Python integration and Playwright checks; it contains no deployment step.
+On this Mac, Playwright uses the installed Google Chrome if present. Otherwise it uses Playwright Chromium. If browser download fails because of a corporate certificate chain, configure your approved CA trust; do not disable TLS verification. On this feature branch, UI tests use freshly reset **`.local/ui-test.sqlite3` on port8781** and a separate **`.local/assistant-ui-test.sqlite3` on port8782** for explicitly labeled test-provider scenarios, never the interactive database. The original review ports8765/8766 are left alone. Screenshots are written under `.local/screenshots/`; failing test artifacts go under ignored `test-results/`. No bundler/build is required: the checked ES modules are served directly. CI runs syntax, Python integration and Playwright checks; it contains no deployment step.
 
 ```sh
 python3 -m app.backend.worker
