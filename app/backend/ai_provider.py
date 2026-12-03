@@ -5,6 +5,7 @@ written, returned to the browser, or substituted with generated fixtures.
 Configuration presence is not proof of deployment access or a successful call.
 """
 import datetime as dt
+import hashlib
 import json
 import os
 import re
@@ -157,6 +158,7 @@ def _strict_json(value):
 class UnconfiguredProvider:
     provider_id = 'azure-openai-unconfigured'
     model_id = None
+    configuration_id = None
 
     def generate(self, manifest):
         raise DomainError(503, 'AI_NOT_CONFIGURED', 'AI connection not configured.')
@@ -235,6 +237,40 @@ def _proposal_shape(output, manifest):
     return output
 
 
+def _execution_metadata(result, api_version, credential_values=()):
+    """Retain bounded accounting fields, never an arbitrary response envelope."""
+    metadata = {'apiFamily': 'chat_completions', 'apiVersion': api_version}
+    if not isinstance(result, dict):
+        return metadata
+    model = result.get('model')
+    if (isinstance(model, str) and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]{0,199}', model)
+            and not model.startswith('sk-')
+            and not any(secret and secret in model for secret in credential_values)):
+        metadata['resolvedModel'] = model
+    reported = result.get('usage')
+    if isinstance(reported, dict):
+        usage = {name: reported[name] for name in ('prompt_tokens', 'completion_tokens', 'total_tokens')
+                 if type(reported.get(name)) is int and 0 <= reported[name] <= 2147483647}
+        if usage:
+            metadata['usage'] = usage
+    return metadata
+
+
+def _configuration_id(settings, authentication_mode):
+    """Identify the approved routing configuration without publishing its values."""
+    parts = urllib.parse.urlsplit(settings['AZURE_OPENAI_ENDPOINT'])
+    path = parts.path.rstrip('/')
+    # Both accepted v1 base forms route to the same Chat Completions endpoint.
+    if settings['AZURE_OPENAI_API_VERSION'] == 'v1' and path == '/openai/v1':
+        path = ''
+    endpoint = urllib.parse.urlunsplit((parts.scheme.lower(), parts.hostname.lower(), path, '', ''))
+    binding = {'endpoint': endpoint, 'deployment': settings['AZURE_OPENAI_DEPLOYMENT'],
+               'apiFamily': 'chat_completions', 'apiVersion': settings['AZURE_OPENAI_API_VERSION'],
+               'authenticationMode': authentication_mode}
+    encoded = json.dumps(binding, sort_keys=True, separators=(',', ':')).encode('utf-8')
+    return hashlib.sha256(encoded).hexdigest()
+
+
 class AzureProvider:
     provider_id = 'azure-openai-chat-completions/v1'
 
@@ -245,11 +281,16 @@ class AzureProvider:
         self._transport = transport or _post_json
         self._token_supplier = token_supplier or _azure_cli_token
         self.model_id = settings['AZURE_OPENAI_DEPLOYMENT']
+        self.configuration_id = _configuration_id(settings, mode)
+        self.execution_metadata = None
 
     def __repr__(self):
         return '<AzureProvider: server-side configuration>'
 
     def generate(self, manifest):
+        # An adapter can be reused by a worker or test. A failed/new request must
+        # never inherit the model or token accounting of its previous response.
+        self.execution_metadata = None
         selected = _minimal_input(manifest)
         payload = {'model': self.model_id, 'messages': [{'role': 'system', 'content': SYSTEM_INSTRUCTIONS},
                     {'role': 'user', 'content': json.dumps(selected, ensure_ascii=False, allow_nan=False)}],
@@ -272,7 +313,13 @@ class AzureProvider:
                 require(isinstance(token, str) and token and len(token) <= 32768 and not any(ord(c) < 32 for c in token),
                         503, 'AI_AUTHENTICATION_FAILED', 'Azure authentication did not return a usable token.')
                 headers['Authorization'] = 'Bearer ' + token
+            self.execution_metadata = _execution_metadata(None, version)
             result = self._transport(url, raw, headers, self._timeout)
+            credentials = (self._settings['AZURE_OPENAI_API_KEY'], self._settings['AZURE_OPENAI_AUTH_TOKEN'],
+                           headers.get('Authorization', '').removeprefix('Bearer '))
+            # Capture safe response accounting even when later schema/source
+            # validation rejects the wording. Rejected output can consume tokens.
+            self.execution_metadata = _execution_metadata(result, version, credentials)
             require(isinstance(result, dict) and isinstance(result.get('choices'), list) and len(result['choices']) == 1,
                     502, 'AI_INVALID_RESPONSE', 'The AI service did not return one completed proposal.')
             choice = result['choices'][0]

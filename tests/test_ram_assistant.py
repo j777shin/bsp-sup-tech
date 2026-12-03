@@ -175,6 +175,7 @@ class RamAssistantTests(unittest.TestCase):
         self.assertEqual('not_configured', run['status'])
         self.assertEqual('AI_NOT_CONFIGURED', run['errorCode'])
         self.assertIsNone(run['currentProposalVersionId'])
+        self.assertNotIn('execution', run)
         self.assertIsNotNone(self.store.get('AssistantManifest', run['manifestId']))
         self.assertFalse(ram_assistant.process_next(self.path, provider=self.provider))
         self.assertEqual(0, self.provider.calls)
@@ -298,6 +299,38 @@ class RamAssistantTests(unittest.TestCase):
         result = self.store.get('AssistantRun', run['id'])
         self.assertEqual('PROVIDER_CONFIGURATION_CHANGED', result['errorCode'])
         self.assertIsNone(result['currentProposalVersionId'])
+        self.assertNotIn('execution', result)
+
+    def test_endpoint_or_api_binding_change_cannot_reuse_a_queued_deployment_name(self):
+        self.provider.configuration_id = 'a' * 64
+        run = self.queue()
+        manifest = self.store.get('AssistantManifest', run['manifestId'])
+        self.assertEqual('a' * 64, manifest['providerConfigurationId'])
+        self.assertEqual('a' * 64, run['providerConfigurationId'])
+        different_endpoint = TestProvider()
+        different_endpoint.configuration_id = 'b' * 64
+        self.assertEqual(self.provider.model_id, different_endpoint.model_id)
+        self.assertEqual(self.provider.provider_id, different_endpoint.provider_id)
+        ram_assistant.process_next(self.path, provider=different_endpoint)
+        result = self.store.get('AssistantRun', run['id'])
+        self.assertEqual('PROVIDER_CONFIGURATION_CHANGED', result['errorCode'])
+        self.assertEqual(0, different_endpoint.calls)
+        self.assertNotIn('execution', result)
+
+        # A queued record from before configuration binding also needs a fresh
+        # request when a real provider now reports an explicit resource binding.
+        self.provider = TestProvider()
+        old = self.queue()
+        provider_with_binding = TestProvider()
+        provider_with_binding.configuration_id = 'c' * 64
+        ram_assistant.process_next(self.path, provider=provider_with_binding)
+        self.assertEqual('PROVIDER_CONFIGURATION_CHANGED', self.store.get('AssistantRun', old['id'])['errorCode'])
+        self.assertEqual(0, provider_with_binding.calls)
+
+        self.provider = provider_with_binding
+        current, proposal = self.ready()
+        self.assertEqual('c' * 64, current['providerConfigurationId'])
+        self.assertEqual('accepted', self.accept(current, proposal)['status'])
 
     def test_evidence_period_is_enforced_and_line_numbers_follow_actual_splitlines(self):
         imported = self.cmd('evidence.import', uid('IMPORT'), {'items': [{
@@ -332,8 +365,101 @@ class RamAssistantTests(unittest.TestCase):
         run_id[0] = run['id']
         ram_assistant.process_next(self.path, provider=self.provider)
         self.assertEqual('cancelled', self.store.get('AssistantRun', run['id'])['status'])
+        self.assertNotIn('execution', self.store.get('AssistantRun', run['id']))
         self.assertFalse(self.store.list('AssistantProposalVersion', IID))
         self.assertEqual(before, self.draft())
+
+    def test_execution_latency_and_reported_usage_survive_accept_retry_and_restart(self):
+        class MeteredProvider(TestProvider):
+            execution_metadata = {
+                'apiFamily': 'chat_completions', 'apiVersion': '2024-10-21',
+                'resolvedModel': 'gpt-4.1-2025-04-14',
+                'usage': {'prompt_tokens': 120, 'completion_tokens': 30, 'total_tokens': 150,
+                          'unknown_detail': 'secret-not-to-persist'},
+                'endpoint': 'https://secret-not-to-persist.example', 'headers': {'api-key': 'secret-not-to-persist'},
+                'elapsedMs': 'untrusted-provider-value',
+            }
+        self.provider = MeteredProvider()
+        run = self.queue()
+        self.assertNotIn('execution', run)
+        with patch.object(ram_assistant, 'monotonic', side_effect=[100.0, 100.125]):
+            ram_assistant.process_next(self.path, provider=self.provider)
+        run = self.store.get('AssistantRun', run['id'])
+        expected = {'elapsedMs': 125, 'apiFamily': 'chat_completions', 'apiVersion': '2024-10-21',
+                    'resolvedModel': 'gpt-4.1-2025-04-14',
+                    'usage': {'prompt_tokens': 120, 'completion_tokens': 30, 'total_tokens': 150}}
+        self.assertEqual('ready', run['status'])
+        self.assertEqual(expected, run['execution'])
+        self.assertNotIn('secret-not-to-persist', str(run))
+        proposal = self.store.get('AssistantProposalVersion', run['currentProposalVersionId'])
+        before = self.draft()
+        accepted = self.accept(run, proposal)
+        self.assertEqual(expected, accepted['execution'])
+        self.assertEqual(accepted, self.accept(accepted, proposal))
+        self.assertEqual(before['revision'] + 1, self.draft()['revision'])
+        self.assertEqual(1, len(self.store.list('AssistantDecision', IID)))
+        self.store.close()
+        self.store = service.initialize(self.path)
+        self.assertEqual(expected, self.store.get('AssistantRun', run['id'])['execution'])
+        self.assertNotIn('execution', proposal)
+
+    def test_failed_and_invalid_proposals_keep_measured_execution_without_changing_ram(self):
+        before = self.draft()
+        for invalid_output in (False, True):
+            class MeteredFailure(TestProvider):
+                execution_metadata = {'apiFamily': 'chat_completions', 'apiVersion': 'v1',
+                                      'usage': {'prompt_tokens': 5, 'completion_tokens': 0, 'total_tokens': 5}}
+
+                def generate(inner, manifest):
+                    if invalid_output:
+                        return {'proposedWording': 'Missing required citations and gaps.'}
+                    raise DomainError(503, 'AI_ACCESS_DENIED', 'secret-provider-response must not persist')
+            self.provider = MeteredFailure()
+            run = self.queue()
+            with patch.object(ram_assistant, 'monotonic', side_effect=[200.0, 201.5]):
+                ram_assistant.process_next(self.path, provider=self.provider)
+            failed = self.store.get('AssistantRun', run['id'])
+            self.assertEqual('failed', failed['status'])
+            self.assertEqual('INVALID_OUTPUT' if invalid_output else 'AI_ACCESS_DENIED', failed['errorCode'])
+            self.assertEqual({'elapsedMs': 1500, 'apiFamily': 'chat_completions', 'apiVersion': 'v1',
+                              'usage': {'prompt_tokens': 5, 'completion_tokens': 0, 'total_tokens': 5}}, failed['execution'])
+            self.assertNotIn('secret-provider-response', str(failed))
+            self.assertIsNone(failed['currentProposalVersionId'])
+        self.assertEqual(before, self.draft())
+
+    def test_execution_metadata_rejects_unsafe_values_and_never_invents_missing_usage(self):
+        class UnsafeMetadata(TestProvider):
+            execution_metadata = {'apiFamily': 'https://private.example', 'apiVersion': '2026-02-30',
+                                  'resolvedModel': 'sk-secret-value',
+                                  'usage': {'prompt_tokens': True, 'completion_tokens': -1, 'total_tokens': 2147483648,
+                                            'arbitrary': 'secret-value'},
+                                  'arbitrary': {'key': 'secret-value'}}
+        self.provider = UnsafeMetadata()
+        run = self.queue()
+        with patch.object(ram_assistant, 'monotonic', side_effect=[10.0, 10.05]):
+            ram_assistant.process_next(self.path, provider=self.provider)
+        self.assertEqual({'elapsedMs': 50}, self.store.get('AssistantRun', run['id'])['execution'])
+
+        class PartialMetadata(TestProvider):
+            execution_metadata = {'apiFamily': 'chat_completions', 'apiVersion': '2025-04-01-preview',
+                                  'resolvedModel': 'https://private.example/model',
+                                  'usage': {'prompt_tokens': 0, 'completion_tokens': False}}
+        self.provider = PartialMetadata()
+        run = self.queue()
+        with patch.object(ram_assistant, 'monotonic', side_effect=[20.0, 20.001]):
+            ram_assistant.process_next(self.path, provider=self.provider)
+        self.assertEqual({'elapsedMs': 1, 'apiFamily': 'chat_completions', 'apiVersion': '2025-04-01-preview',
+                          'usage': {'prompt_tokens': 0}}, self.store.get('AssistantRun', run['id'])['execution'])
+
+        class BrokenMetadata(TestProvider):
+            @property
+            def execution_metadata(inner):
+                raise RuntimeError('metadata-secret must not break terminal persistence')
+        self.provider = BrokenMetadata()
+        run = self.queue()
+        with patch.object(ram_assistant, 'monotonic', side_effect=[30.0, 30.001]):
+            ram_assistant.process_next(self.path, provider=self.provider)
+        self.assertEqual({'elapsedMs': 1}, self.store.get('AssistantRun', run['id'])['execution'])
 
     def test_duplicate_acceptance_same_or_new_key_never_creates_duplicate_revision(self):
         run, proposal = self.ready()

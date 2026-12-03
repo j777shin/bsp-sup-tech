@@ -239,6 +239,91 @@ class AzureProviderTests(unittest.TestCase):
         handler = ai_provider._NoRedirect()
         self.assertIsNone(handler.redirect_request(None, None, 302, '', {}, 'https://outside.example'))
 
+    def test_safe_model_and_usage_metadata_are_retained_before_output_validation(self):
+        response = completion()
+        response.update({'model': 'gpt-4o-mini-2024-07-18',
+                         'usage': {'prompt_tokens': 321, 'completion_tokens': 123, 'total_tokens': 444,
+                                   'prompt_tokens_details': {'cached_tokens': 0}, 'untrusted': 'do not retain'},
+                         'id': 'not-retained-response-id', 'endpoint': CONFIG['AZURE_OPENAI_ENDPOINT']})
+        provider, _ = self.provider(response)
+        self.assertEqual(provider.generate(MANIFEST), PROPOSAL)
+        self.assertEqual(provider.execution_metadata, {
+            'apiFamily': 'chat_completions', 'apiVersion': '2024-10-21',
+            'resolvedModel': 'gpt-4o-mini-2024-07-18',
+            'usage': {'prompt_tokens': 321, 'completion_tokens': 123, 'total_tokens': 444}})
+        response['choices'][0]['message']['content'] = 'invalid structured output'
+        with self.assertRaises(DomainError):
+            provider.generate(MANIFEST)
+        self.assertEqual(provider.execution_metadata['usage']['total_tokens'], 444)
+        serialized = json.dumps(provider.execution_metadata)
+        self.assertNotIn('untrusted', serialized)
+        self.assertNotIn(CONFIG['AZURE_OPENAI_ENDPOINT'], serialized)
+
+    def test_execution_metadata_omits_unknown_invalid_or_secret_values(self):
+        bad_models = ['https://sensitive.openai.azure.com', 'gpt-4o\nsecret', 'x' * 201,
+                      'sk-credential-value', CONFIG['AZURE_OPENAI_API_KEY'], {'model': 'invalid'}]
+        for model in bad_models:
+            response = completion()
+            response.update({'model': model, 'usage': {'prompt_tokens': True, 'completion_tokens': -1,
+                                                      'total_tokens': '100', 'secret': CONFIG['AZURE_OPENAI_API_KEY']}})
+            provider, _ = self.provider(response)
+            provider.generate(MANIFEST)
+            self.assertEqual(provider.execution_metadata, {'apiFamily': 'chat_completions', 'apiVersion': '2024-10-21'})
+        response = completion()
+        response['usage'] = {'prompt_tokens': 0, 'completion_tokens': 2147483648, 'total_tokens': False}
+        provider, _ = self.provider(response)
+        provider.generate(MANIFEST)
+        self.assertEqual(provider.execution_metadata['usage'], {'prompt_tokens': 0})
+
+    def test_execution_metadata_resets_between_responses_and_before_failed_input(self):
+        response = completion()
+        response.update({'model': 'gpt-4o-mini', 'usage': {'prompt_tokens': 2, 'completion_tokens': 3, 'total_tokens': 5}})
+        provider, _ = self.provider(response)
+        provider.generate(MANIFEST)
+        self.assertIn('usage', provider.execution_metadata)
+        del response['usage']; del response['model']
+        provider.generate(MANIFEST)
+        self.assertEqual(provider.execution_metadata, {'apiFamily': 'chat_completions', 'apiVersion': '2024-10-21'})
+        with self.assertRaises(DomainError):
+            provider.generate({'section': {}, 'evidence': []})
+        self.assertIsNone(provider.execution_metadata)
+
+    def test_failed_transport_records_protocol_without_fabricated_usage(self):
+        provider = ai_provider.AzureProvider(CONFIG, transport=lambda *args: (_ for _ in ()).throw(socket.timeout()))
+        with self.assertRaises(DomainError):
+            provider.generate(MANIFEST)
+        self.assertEqual(provider.execution_metadata, {'apiFamily': 'chat_completions', 'apiVersion': '2024-10-21'})
+
+    def test_configuration_fingerprint_normalizes_equivalent_routes_and_ignores_secret_rotation(self):
+        base = {**CONFIG, 'AZURE_OPENAI_API_VERSION': 'v1'}
+        reference = ai_provider.AzureProvider(base).configuration_id
+        self.assertRegex(reference, r'^[0-9a-f]{64}$')
+        equivalents = [
+            {**base, 'AZURE_OPENAI_ENDPOINT': 'https://SYNTHETIC-TEST.openai.azure.com:443/'},
+            {**base, 'AZURE_OPENAI_ENDPOINT': CONFIG['AZURE_OPENAI_ENDPOINT'] + '/openai/v1/'},
+            {**base, 'AZURE_OPENAI_API_KEY': 'different-fake-rotated-key'},
+            {**base, 'AZURE_OPENAI_AUTH_MODE': 'api_key'},
+            {**base, 'AZURE_OPENAI_TIMEOUT_SECONDS': '60'}]
+        for config in equivalents:
+            with self.subTest(changed=list(set(config) - set(base))):
+                self.assertEqual(ai_provider.AzureProvider(config).configuration_id, reference)
+        self.assertIsNone(ai_provider.UnconfiguredProvider.configuration_id)
+        self.assertNotIn(CONFIG['AZURE_OPENAI_API_KEY'], reference)
+
+    def test_configuration_fingerprint_changes_for_routing_version_deployment_or_authentication_mode(self):
+        reference = ai_provider.AzureProvider(CONFIG).configuration_id
+        differences = [
+            {'AZURE_OPENAI_ENDPOINT': 'https://another-approved-test.openai.azure.com'},
+            {'AZURE_OPENAI_API_VERSION': 'v1'},
+            {'AZURE_OPENAI_DEPLOYMENT': 'another-approved-test-deployment'},
+            {'AZURE_OPENAI_AUTH_MODE': 'entra_token', 'AZURE_OPENAI_AUTH_TOKEN': 'fake-approved-token'}]
+        for difference in differences:
+            with self.subTest(changed=list(difference)):
+                self.assertNotEqual(ai_provider.AzureProvider({**CONFIG, **difference}).configuration_id, reference)
+        token = {**CONFIG, 'AZURE_OPENAI_AUTH_MODE': 'entra_token', 'AZURE_OPENAI_AUTH_TOKEN': 'first-fake-token'}
+        rotated = {**token, 'AZURE_OPENAI_AUTH_TOKEN': 'second-fake-token'}
+        self.assertEqual(ai_provider.AzureProvider(token).configuration_id, ai_provider.AzureProvider(rotated).configuration_id)
+
 
 if __name__ == '__main__':
     unittest.main()
