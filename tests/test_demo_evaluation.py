@@ -116,6 +116,36 @@ class DemoEvaluationTests(unittest.TestCase):
                 service.IDENTITIES['officer'] = officer
                 evaluation.store.close()
 
+    def test_late_failure_cannot_overwrite_a_newer_reconciled_acknowledgment(self):
+        with tempfile.TemporaryDirectory() as directory:
+            evaluation = Evaluation(pathlib.Path(directory) / 'isolated.sqlite3')
+            try:
+                issued = self.issued_action(evaluation, 'ACT-connector-late-result')
+                officer = service.IDENTITIES['officer']
+                delivery = integrations.prepare_action_delivery(evaluation.store, officer, issued['id'], issued['revision'])
+
+                class DelayedFailure(integrations.SimulatedConnector):
+                    def deliver(inner, store, in_flight, outcome='acknowledged'):
+                        current = store.get('IntegrationDelivery', in_flight['id'])
+                        reconciled = integrations.reconcile(store, officer, current['id'], current['revision'], integrations.SimulatedConnector())
+                        self.assertEqual('retryable_failure', reconciled['status'])
+                        newer = integrations.dispatch(store, officer, current['id'], reconciled['revision'], integrations.SimulatedConnector())
+                        self.assertEqual('acknowledged', newer['status'])
+                        raise DomainError(503, 'CONNECTOR_UNAVAILABLE', 'Original attempt returned after the later acknowledgment.')
+
+                result = integrations.dispatch(evaluation.store, officer, delivery['id'], delivery['revision'], DelayedFailure())
+                self.assertEqual('acknowledged', result['status'])
+                self.assertEqual(result, evaluation.store.get('IntegrationDelivery', delivery['id']))
+                self.assertEqual(1, len(evaluation.store.list('DemoConnectorRecord', 'INS-0007')))
+                attempts = evaluation.store.list('IntegrationAttempt', 'INS-0007')
+                late = next(attempt for attempt in attempts if attempt['attempt'] == 1)
+                self.assertTrue(late['superseded'])
+                self.assertEqual('retryable_failure', late['status'])
+                self.assertEqual('CONNECTOR_UNAVAILABLE', late['errorCode'])
+                self.assertEqual(issued, evaluation.store.get('Action', issued['id']))
+            finally:
+                evaluation.store.close()
+
 
 if __name__ == '__main__':
     unittest.main()
