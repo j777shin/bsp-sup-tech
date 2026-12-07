@@ -34,3 +34,13 @@ class ActionAssistantTests(unittest.TestCase):
   if not doc:doc=self.s.get('EvidenceDocument',self.s.get('EvidenceVersion','EVDV-INS-0007-1')['documentId'])
   with self.s.transaction():self.s.save('EvidenceDocument',doc['id'],doc)
   result=self.cmd('actionAssistant.accept',r['id'],{'proposalVersionId':p['id'],'proposalHash':p['contentHash']});self.assertEqual(result['status'],'conflicted')
+ def test_numeric_claim_requires_support_before_adoption(self):
+  r,p=self.ready()
+  self.cmd('actionAssistant.edit',r['id'],{'proposalVersionId':p['id'],'wording':'The NPL ratio is 99.9%.'})
+  r=self.s.get('AssistantRun',r['id']);p=self.s.get('AssistantProposalVersion',r['currentProposalVersionId'])
+  with self.assertRaises(DomainError):self.cmd('actionAssistant.accept',r['id'],{'proposalVersionId':p['id'],'proposalHash':p['contentHash']})
+  self.assertEqual(self.s.get('AssistantRun',r['id'])['status'],'ready')
+ def test_visible_provider_failure_has_no_fallback_proposal(self):
+  r=self.cmd('actionAssistant.request',uid('ACTRUN'),{'assessmentId':self.a['id'],'period':'2026Q3','sectionId':self.v['sections'][0]['id'],'findingVersionId':self.f['approvedVersionId'],'evidenceVersionIds':['EVDV-INS-0007-1'],'demoScenario':'provider_failure'})
+  ram_assistant.process_next(self.path);r=self.s.get('AssistantRun',r['id'])
+  self.assertEqual(r['status'],'failed');self.assertTrue(r['error']);self.assertIsNone(r['currentProposalVersionId'])

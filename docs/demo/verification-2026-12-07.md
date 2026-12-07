@@ -21,12 +21,12 @@ Persisted browser action example: `ACT-f240748d-2b85-494a-ab08-a2d0918020cd`, st
 ## Verification for this pass
 
 - Collected prior outstanding processes: JavaScript parse passed; **197 Python tests passed in 98.405s**; browser suite **45 passed / 1 failed**. Analytical test interacted with an old screen before destination rendering; a destination-heading wait fixes the race; targeted rerun **1 passed in 5.7s**.
-- Full Python suite after action implementation: **200 passed in 106.887s**. After provider-double compatibility adjustments, action control tests separately passed **3/3**. These cover edit/adopt/separate proposal, officer authorization denial, cross-use-case/reviewer denial and stale-source conflict.
+- Full Python suite after action implementation: **200 passed in 106.887s**. After provider-double compatibility adjustments, action control tests separately passed **5/5 in 3.388s**. These cover edit/adopt/separate proposal, officer authorization denial, cross-use-case/reviewer denial stale-source conflict, unsupported numerical-claim denial and visible provider failure without fallback.
 - Complete synthetic service evaluation: **32 passed / 0 failed** in this pass; checkpoint copies rendered at desktop/narrow widths. This exercises requirement aspects, not full acceptance of 32 requirements.
 - A subsequent browser run produced **45 passed / 1 failed** (`SESSION_REQUIRED`) while a second suite reset the shared assistant-test database. Different ports alone do not isolate those fixed test database paths. That run is not claimed green; final sequential results are recorded below.
 - New browser action test exposed incomplete test-provider metadata assumptions and asynchronous navigation/edit races; provider metadata defaults and explicit destination/save waits were corrected. Fixture tests are never live-provider tests.
 
-Final browser/CI outcomes are appended after terminal results are collected. [Screenshots](screenshots.md), [50-row scoped requirement reconciliation](../requirements/mvp-review-2026-12-07.csv).
+Final browser/CI outcomes are reported in PR #2; CI links always identify their exact tested commit. [Screenshots](screenshots.md), [50-row scoped requirement reconciliation](../requirements/mvp-review-2026-12-07.csv).
 
 ## Connected AI and remaining dependencies
 
