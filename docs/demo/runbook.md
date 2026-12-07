@@ -1,3 +1,5 @@
+For the current bounded colleague-review pass, use [Jeongmin’s seven-minute case walkthrough and safe fresh-session procedure](jeongmin-review.md). Earlier demonstrations below remain available.
+
 # Reproducible synthetic demonstration
 
 Use branch `feat/evidence-ram-assistant` in the existing PR #2 worktree. No secrets or institutional services are required. Python 3.9+ with SQLite JSON support runs the native service; Node/npm/Chrome or Playwright Chromium are needed only for frontend verification. No bundler/build is required.

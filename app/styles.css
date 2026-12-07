@@ -2238,3 +2238,7 @@ dialog h2 {
 /* Keep prepared action text readable during officer comparison. */
 form[data-form="action-ai-edit"] textarea,
 form[data-form="action-propose"] textarea[name="terms"] { min-height: 12rem; }
+.action-assistant-comparison { display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; margin:1rem 0; }
+.action-assistant-comparison>section { min-width:0; padding:1rem; border:1px solid var(--border,#d5dfeb); border-radius:6px; background:white; }
+.case-download { display:flex; align-items:center; gap:1rem; flex-wrap:wrap; }
+@media(max-width:1050px){.action-assistant-comparison{grid-template-columns:1fr;}}

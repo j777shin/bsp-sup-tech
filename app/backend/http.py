@@ -129,7 +129,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
             elif method=='GET' and path=='/api/export':
                 query = {k:v[-1] for k,v in urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).items()}
                 data = service.workspace(store,actor,query)
-                self.send(200,data,filename='synthetic-supervision.json')
+                if query.get('format') == 'brief':
+                    from .case_brief import render
+                    self.send(200,render(data,query),'text/html; charset=utf-8',filename='synthetic-case-brief.html')
+                else:
+                    self.send(200,data,filename='synthetic-supervision.json')
             else:
                 raise DomainError(404,'NOT_FOUND','Endpoint not found.')
         except DomainError as exc:
