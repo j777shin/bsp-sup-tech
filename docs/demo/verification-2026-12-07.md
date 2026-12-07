@@ -43,3 +43,7 @@ The action-register filter dropped assessment/concern URL context, which prevent
 ## Final local gates at code head `0179f0a`
 
 **202 Python tests passed in 96.686s; 47 sequential browser tests passed in 2.9m.** JavaScript parsing, source-requirement references and scoped whitespace passed. Synthetic evaluation remains 32/32. Subsequent changes document trusted native Azure discovery only. Exact final CI outcomes are recorded in PR #2.
+
+## CI scenario budget correction
+
+On application code head `0179f0a`, the PR CI run succeeded, including packaging/logo smoke; the push run failed after the existing multi-page context/keyboard/zoom/conflict test exhausted its 30-second total test budget. That single scenario performs 24 page loads plus a second-editor conflict. Its scenario budget is now 60 seconds; individual assertion limits and all assertions remain unchanged. The affected test passed locally **1/1 in 17.1s** (13.9s test execution). This is a test-budget correction, not an application error suppressed by a retry. Final-head CI outcomes are linked in PR #2.
