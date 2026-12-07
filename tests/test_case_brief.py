@@ -29,3 +29,10 @@ class CaseBriefTests(unittest.TestCase):
   d['resources']['Action']=[{'id':'ACT-brief','concernId':'CON-INS-0007','terms':'Obtain reconciliation','status':'under_follow_up','deadline':'2026-12-18','issuedAt':'2026-12-14','requiredItems':[{'label':'Reconciliation'}],'commitments':[{'label':'Verify records','status':'verified_complete'}],'responseCoverage':{'received':1,'accepted':1,'required':1}}]
   html=case_brief.render(d,self.query)
   self.assertIn('1/1 received; 1 accepted',html);self.assertIn('reviewer may authorize action closure; concern review remains separate',html)
+ def test_received_follow_up_evidence_is_included_without_replacing_original_basis(self):
+  d=service.workspace(self.store,service.IDENTITIES['officer'],self.query)
+  d['resources']['Action']=[{'id':'ACT-followup','concernId':'CON-INS-0007','terms':'Obtain complete records','status':'under_follow_up','deadline':'2026-12-18','requiredItems':[],'commitments':[]}]
+  d['resources']['Response']=[{'id':'RSP-followup','actionId':'ACT-followup','items':[{'content':'Received updated packet','evidenceVersionIds':['EV-followup']}]}]
+  d['resources']['EvidenceVersion'].append({'id':'EV-followup','title':'Complete packet','content':'NEW FOLLOW-UP RECORD supports the response.','version':'1','qualityStatus':'verified','contentHash':'synthetic-hash'})
+  html=case_brief.render(d,self.query)
+  self.assertIn('NEW FOLLOW-UP RECORD',html);self.assertIn('RSP-followup',html);self.assertIn('Response history and supporting versions',html);self.assertIn('ASV-INS-0007-baseline',html)

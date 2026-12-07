@@ -28,7 +28,8 @@ def render(data, query):
                 refs(v)
         elif isinstance(value, list):
             for item in value: refs(item)
-    refs(selected); refs(actions)
+    responses = [r for r in rows('Response') if r.get('actionId') in {a['id'] for a in actions}]
+    refs(selected); refs(actions); refs(responses)
     current_proposals = {r.get('acceptedProposalVersionId') or r.get('currentProposalVersionId') for r in runs}
     proposals = [p for p in rows('AssistantProposalVersion') if p['id'] in current_proposals]
     people = {p['id']:p['name'] for p in data.get('directory', [])}
@@ -58,6 +59,8 @@ def render(data, query):
     html += '<details><summary>All '+str(len(sections))+' selected assessment sections</summary>'+table(['Section','Rationale','State / rating'],[[s.get('label',s['id']),s.get('rationale'),s.get('state','')+' / '+str(s.get('netRisk') or s.get('rating') or 'Not assigned')] for s in sections])+'</details>'
     html += '<h2>Action draft and follow-up</h2>'
     html += table(['Action / owner','Terms','State / deadline','Required information','Verification'], [[a['id']+' / '+people.get(a.get('ownerId',a.get('proposedBy')),a.get('ownerId','Unassigned')),a['terms'],a['status'].replace('_',' ')+' / '+a['deadline'],'; '.join(i['label'] for i in a.get('requiredItems',[])),'; '.join(c['label']+': '+c.get('status','unverified').replace('_',' ') for c in a.get('commitments',[]))] for a in actions]) if actions else '<p>No action has been proposed for this concern.</p>'
+    if responses:
+        html += '<details><summary>Response history and supporting versions</summary>'+table(['Response','Items received / exact supporting versions'], [[r['id'], '; '.join(i['content']+' — '+', '.join(i.get('evidenceVersionIds',[])) for i in r.get('items',[]))] for r in responses])+'</details>'
     action_runs = [r for r in runs if r.get('useCase') == 'action_draft']
     for run in action_runs:
         p = get('AssistantProposalVersion', run.get('acceptedProposalVersionId') or run.get('currentProposalVersionId'))

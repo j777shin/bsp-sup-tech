@@ -1,0 +1,12 @@
+[
+  {
+    "period": "2026Q3",
+    "receivedDate": "2026-12-14",
+    "version": "1",
+    "sourceOwner": "Fictional supervisory verification team",
+    "documentId": "DOC-JEONGMIN-VERIFIED-PACKET",
+    "title": "Completed approval packet and verification record — synthetic follow-up",
+    "qualityStatus": "verified",
+    "content": "FICTIONAL FOLLOW-UP — Sample Thrift Bank 07, Q3 2026; scenario date 14 December 2026.\nUpdated approval pages and collateral records are now present for sampled files CF-01, CF-02 and CF-03; the earlier partial packet is superseded for completeness.\nThe remediation plan records completion of the three file-documentation checks; the source-reported NPL ratio remains 6.8% versus 6.1% previously.\nThe synthetic independent verification record compares the complete packet and reconciled monitoring inputs. It supports verification of documentation completion, not a lower risk rating or concern closure.\nEvery statement in this record is fictional demonstration data."
+  }
+]

@@ -20,3 +20,5 @@ One fictional institution, one Q3 case and one continuous browser replay. Captur
 [Downloaded verified case brief](../screenshots/jeongmin-review/case-brief-verified.html) · [Brief rendering](../screenshots/jeongmin-review/12-case-brief-1440.png).
 
 Before captures use the preserved original preview database, which includes repeated earlier demonstration proposals. After captures use a new isolated review session. The layout changes and cleaner fresh-session procedure are separate improvements; no prior action history was deleted.
+
+[Partial response brief with separate incomplete source packet](../screenshots/jeongmin-review/case-brief-partial.html) records the earlier actual saved state. Final verification cites the later completed packet, not the original gap document.
