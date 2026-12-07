@@ -317,6 +317,48 @@ def _successor(store, assessment, version, actor):
     return draft
 
 
+def _submission_contract(store, assessment, draft):
+    """Freeze the local demo template/mapping and product-specific review route.
+
+    These are engineering demonstration contracts, not an approved BSP method
+    or a statement that the same authority route applies to every product.
+    Existing immutable assessment versions remain exactly as originally stored.
+    """
+    iid = assessment['institutionId']
+    baseline = store.get('AssessmentVersion', draft.get('baselineVersionId'))
+    previous_contract = (baseline.get('methodology', {}) if baseline and baseline['institutionId'] == iid
+                         and baseline.get('assessmentId') == assessment['id'] else {})
+    decisions = [d for d in store.list('AssistantDecision', iid) if d.get('decision') == 'accepted'
+                 and d.get('assessmentId') == assessment['id'] and d.get('appliedDraftId') == draft['id']]
+    # Returned/resubmitted successors retain the exact preparation lineage and
+    # definitions already frozen in their declared baseline, even when nobody
+    # invokes the assistant again. This is history, not proof of final wording.
+    manifest_ids = sorted(set(previous_contract.get('assistantManifestIds', [])) |
+                          {d['manifestId'] for d in decisions if d.get('manifestId')})
+    definitions = {d['id']: copy.deepcopy(d) for d in previous_contract.get('indicatorDefinitions', [])}
+    for manifest_id in manifest_ids:
+        manifest = store.get('AssistantManifest', manifest_id)
+        if manifest and manifest['institutionId'] == iid:
+            for definition in manifest.get('methodology', {}).get('definitions', []):
+                definitions[definition['id']] = copy.deepcopy(definition)
+    for section in draft['sections']:
+        for ref in section.get('observationIds', []):
+            observation = store.get('Observation', ref)
+            definition = store.get('IndicatorDefinition', observation.get('definitionId')) if observation and observation['institutionId'] == iid else None
+            if definition:
+                definitions[definition['id']] = {key: copy.deepcopy(definition.get(key)) for key in ('id', 'code', 'unit', 'version', 'status', 'businessValidation')}
+    methodology = {'templateVersion': 'synthetic-ram/v1', 'mappingVersion': 'stable-section-identifiers/v1',
+                   'status': 'Synthetic demonstration; BSP methodology validation required.',
+                   'sectionMappings': [{key: copy.deepcopy(section.get(key)) for key in ('id', 'type', 'activityId', 'riskType', 'targetId')}
+                                       for section in draft['sections']],
+                   'indicatorDefinitions': [definitions[key] for key in sorted(definitions)],
+                   'assistantManifestIds': manifest_ids}
+    authority_route = {'id': 'local-demo-independent-assessment-review/v1', 'product': 'assessment',
+                       'preparationRole': 'officer', 'reviewRole': 'reviewer', 'independentReviewerRequired': True,
+                       'status': 'Illustrative local demo route; BSP product-specific authority confirmation required.'}
+    return {'methodology': methodology, 'authorityRoute': authority_route}
+
+
 def handle(store, actor, command, resource_id, institution_id, payload):
     if command.startswith('assessment.'):
         return _assessment(store, actor, command, resource_id, institution_id, payload)
@@ -372,8 +414,10 @@ def _assessment(store, actor, command, resource_id, iid, payload):
         require(all(s.get('rating') in tuple(section_rating_choices(s)) or (s.get('rating') is None and s['state'] in {'evidence_missing', 'not_applicable'}) for s in draft['sections'] if s['type'] in {'support', 'overlay'}), 422, 'DOMAIN_VALIDATION', 'Review support and overlay ratings on their own scales before submission.')
         refs = sorted({ref for s in draft['sections'] for ref in s.get('evidenceVersionIds', [])})
         content = {'assessmentId': assessment['id'], 'concernId': assessment['concernId'], 'period': assessment['period'], 'sections': copy.deepcopy(draft['sections']), 'baselineVersionId': draft['baselineVersionId'], 'evidenceManifest': _evidence(store, refs, iid, citations=[citation for section in draft['sections'] for citation in section.get('evidenceCitations', _flatten_citations(_evidence(store, section.get('evidenceVersionIds', []), iid)))])}
+        content.update(_submission_contract(store, assessment, draft))
         version = store.create('AssessmentVersion', uid('ASV'), iid, {**content, 'contentHash': digest(content), 'submittedBy': actor['id'], 'submittedAt': utc_now()}, immutable=True)
-        review = store.create('Review', uid('REV'), iid, {'assessmentId': assessment['id'], 'versionId': version['id'], 'contentHash': version['contentHash'], 'baselineVersionId': draft['baselineVersionId'], 'status': 'open', 'submittedBy': actor['id'], 'submittedAt': utc_now(), 'reason': None})
+        review = store.create('Review', uid('REV'), iid, {'assessmentId': assessment['id'], 'versionId': version['id'], 'contentHash': version['contentHash'], 'baselineVersionId': draft['baselineVersionId'], 'status': 'open', 'submittedBy': actor['id'], 'submittedAt': utc_now(), 'reason': None,
+                              'methodologyHash': digest(content['methodology']), 'authorityRouteHash': digest(content['authorityRoute'])})
         _save(store, 'AssessmentDraft', draft, {'status': 'submitted', 'submittedVersionId': version['id']})
         assessment = _save(store, 'Assessment', assessment, {'currentDraftId': None, 'activeReviewId': review['id'], 'lastSubmittedVersionId': version['id']})
         return _event(store, actor, command, 'Assessment', assessment, details={'versionId': version['id'], 'reviewId': review['id'], 'contentHash': version['contentHash']})
@@ -394,7 +438,9 @@ def _assessment(store, actor, command, resource_id, iid, payload):
             _role(actor, 'officer')
             require(actor['id'] == review['submittedBy'], 403, 'FORBIDDEN', 'Only the submitting officer may withdraw this submission.')
             decision = 'withdrawn'
-        _save(store, 'Review', review, {'status': decision, 'decidedBy': actor['id'], 'decidedAt': utc_now(), 'reason': reason})
+        reviewed_contract = {'reviewedMethodologyHash': digest(version['methodology']) if version.get('methodology') else None,
+                             'reviewedAuthorityRouteHash': digest(version['authorityRoute']) if version.get('authorityRoute') else None}
+        _save(store, 'Review', review, {'status': decision, 'decidedBy': actor['id'], 'decidedAt': utc_now(), 'reason': reason, **reviewed_contract})
         patch = {'activeReviewId': None}
         if decision == 'approved':
             patch['approvedVersionId'] = version['id']
@@ -404,7 +450,7 @@ def _assessment(store, actor, command, resource_id, iid, payload):
             successor = _successor(store, assessment, version, actor)
             patch['currentDraftId'] = successor['id']
         assessment = _save(store, 'Assessment', assessment, patch)
-        return _event(store, actor, command, 'Assessment', assessment, reason, {'decision': decision, 'versionId': version['id'], 'reviewId': review['id'], 'contentHash': version['contentHash']})
+        return _event(store, actor, command, 'Assessment', assessment, reason, {'decision': decision, 'versionId': version['id'], 'reviewId': review['id'], 'contentHash': version['contentHash'], **reviewed_contract})
     if command == 'assessment.start':
         _role(actor, 'officer')
         _fields(payload, set())
