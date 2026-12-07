@@ -2208,3 +2208,24 @@ dialog h2 {
 @media(max-width:700px) {
   .summary-strip>div { flex-basis:40%; min-width:130px; padding:12px; }
 }
+
+/* Work surfaces share recorded assignments, deadlines and the same navigation. */
+.eyebrow{display:block;text-transform:uppercase;letter-spacing:.11em;font-size:.69rem;font-weight:650;color:var(--secondary)}
+.work-focus{display:flex;align-items:center;justify-content:space-between;gap:24px;border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:var(--radius);padding:20px 24px;background:var(--surface);margin:0 0 20px;box-shadow:0 3px 12px #02213d04}
+.work-focus h2{margin:7px 0 5px;font-size:1.16rem;line-height:1.4;font-weight:600;color:var(--brand)}
+.work-focus p{margin:0;color:var(--secondary);font-size:.84rem}
+.work-focus-action{display:flex;align-items:center;gap:16px;flex-shrink:0}
+.queue-view-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:-4px 0 16px}
+.queue-view-heading .result-count{margin:0}
+.view-switch{display:flex;gap:3px;padding:3px;background:var(--canvas);border:1px solid var(--border);border-radius:6px;font-size:.8125rem}
+.view-switch a{padding:5px 12px;color:var(--secondary);border:1px solid transparent;border-radius:4px}
+.view-switch a[aria-current=page]{color:var(--brand);background:white;border-color:var(--border);font-weight:600}
+.schedule-day{display:grid;grid-template-columns:130px minmax(0,1fr);gap:24px;padding:18px 0;border-top:1px solid var(--border)}
+.schedule-day h3{font-size:.875rem;margin:2px 0;color:var(--brand)}
+.schedule-day article{display:flex;gap:20px;align-items:flex-start;justify-content:space-between;padding:0 0 16px}
+.schedule-day article:last-child{padding-bottom:0}
+.schedule-day article>div{flex:1;min-width:0}
+.schedule-day p{margin:4px 0 0;font-size:.8125rem;color:var(--secondary)}
+@media(max-width:900px){.work-focus{align-items:flex-start;padding:18px;gap:16px}.work-focus-action{flex-direction:column;align-items:flex-end}}
+@media(max-width:600px){.work-focus{flex-direction:column}.work-focus-action{width:100%;align-items:center;flex-direction:row;justify-content:space-between}.work-focus h2{font-size:1.05rem}.schedule-day{grid-template-columns:1fr;gap:10px}.schedule-day article{flex-wrap:wrap}.schedule-day article>div{flex-basis:100%}}
+.notice-warning{color:var(--warning);background:var(--warning-bg);border-color:#DDC48E}

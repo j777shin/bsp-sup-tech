@@ -41,7 +41,7 @@ async function request(page,instructions='Propose concise wording supported by t
 async function ready(page){await expect(pane(page).locator('.assistant-run-heading .status')).toHaveText('Ready for your review',{timeout:12000});return workspace(page);}
 async function accept(page){
   const form=pane(page).locator('form[data-form=ram-assistant-accept]');await form.locator('[name=reviewed]').check();
-  return save(page,'ramAssistant.accept',()=>form.getByRole('button',{name:'Accept and apply to draft',exact:true}).click(),'Apply to working draft');
+  return save(page,'ramAssistant.accept',()=>form.getByRole('button',{name:'Use in draft',exact:true}).click(),'Apply to working draft');
 }
 async function capture(page,name,target=null){
   mkdirSync('docs/screenshots/evidence-ram-assistant',{recursive:true});
@@ -74,6 +74,8 @@ test('test-only proposal is cited, edited and accepted once into only the select
   await expect(pane(page)).toContainText('Automated test provider');
   await request(page);let data=await ready(page);
   expect(data.resources.AssessmentDraft.find(v=>v.id===initial.draft.id)).toEqual(initial.draft);
+  await expect(pane(page).locator('.assistant-workflow')).toContainText('Bounded workflow');
+  await expect(pane(page).locator('.assistant-checks')).toContainText('Human judgment required');
   const original=data.ramAssistant.proposals.at(-1),source=data.resources.EvidenceVersion.find(v=>v.id===original.citations[0].versionId),citation=original.citations[0];
   expect(citation.quote).toBe(source.content.split(/\r?\n/).slice(citation.startLine-1,citation.endLine).join('\n'));
   await expect(pane(page).locator('[data-assistant-current]')).toHaveText(initial.s.rationale);
@@ -83,7 +85,7 @@ test('test-only proposal is cited, edited and accepted once into only the select
   await capture(page,'test-only-proposal-review');
   const edit=pane(page).locator('form[data-form=ram-assistant-edit]'),wording='Examiner-reviewed wording: the sampled credit files require updated collateral documentation. Obtain current follow-up evidence and verify completion before reaching a final supervisory judgment.';
   await edit.locator('[name=wording]').fill(wording);
-  await expect(pane(page).getByRole('button',{name:'Accept and apply to draft',exact:true})).toBeDisabled();
+  await expect(pane(page).getByRole('button',{name:'Use in draft',exact:true})).toBeDisabled();
   await save(page,'ramAssistant.edit',()=>edit.getByRole('button',{name:'Save proposed wording',exact:true}).click());
   data=await workspace(page);expect(data.ramAssistant.proposals.some(p=>p.id===original.id&&p.proposedWording===original.proposedWording)).toBeTruthy();
   expect(data.resources.AssessmentDraft.find(v=>v.id===initial.draft.id)).toEqual(initial.draft);
@@ -175,7 +177,7 @@ test('a proposal cannot follow a matrix change or crafted URL into a different s
   await expect(pane(page)).toContainText('This proposal belongs to a different RAM section.');
   await expect(pane(page).locator('[data-assistant-wording]')).toHaveCount(0);await expect(pane(page).locator('form[data-form=ram-assistant-accept]')).toHaveCount(0);
   await pane(page).getByRole('link',{name:'Open the proposal’s RAM section',exact:true}).click();await expect(pane(page)).toHaveAttribute('data-assistant-run',created.id);
-  const acceptForm=pane(page).locator('form[data-form=ram-assistant-accept]');await acceptForm.locator('[name=reviewed]').check();await acceptForm.getByRole('button',{name:'Accept and apply to draft',exact:true}).click();
+  const acceptForm=pane(page).locator('form[data-form=ram-assistant-accept]');await acceptForm.locator('[name=reviewed]').check();await acceptForm.getByRole('button',{name:'Use in draft',exact:true}).click();
   const confirmation=page.getByRole('dialog');await expect(confirmation).toContainText(initial.s.label);await expect(confirmation).toContainText('Q3 2026');await expect(confirmation).toContainText('Sample Thrift Bank 07');await confirmation.getByRole('button',{name:'Cancel',exact:true}).click();
   await page.getByRole('link',{name:'View approved assessment',exact:true}).click();await expect(pane(page)).toContainText('This is the preserved approved assessment.');await expect(pane(page).locator('form[data-form=ram-assistant-accept]')).toHaveCount(0);
   const after=await workspace(page);expect(after.resources.AssessmentDraft.find(v=>v.id===initial.draft.id)).toEqual(initial.draft);
