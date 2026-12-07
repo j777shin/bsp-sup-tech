@@ -1,5 +1,7 @@
 # Local service and migration notes
 
+Current additions and retained domain boundaries are described in [the 6 December architecture/transition note](architecture/transition.md), [bounded AI contract](ai/workflow.md) and [integration register](integrations/contracts.md). The separate `Dockerfile.demo` / `compose.demo.yaml` now packages the full synthetic frontend/API/worker/storage; the legacy static production deployment described below remains separate. New submission methodology/mapping/illustrative authority snapshots are additive; older immutable versions are preserved.
+
 ## Baseline and decision
 
 The inspected base (`b4708b7`) had static HTML/CSS/ES modules, a Python static file server, a synthetic JSON bundle, nginx Docker deployment and no transactional backend, migrations, tests or authentication. Existing memory-only writes did not survive reload. The upgrade keeps the frontend/runtime and uses Python’s standard-library HTTP service plus SQLite, avoiding an unnecessary framework or infrastructure rewrite.

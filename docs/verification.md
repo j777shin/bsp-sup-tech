@@ -1,5 +1,7 @@
 # Verification evidence
 
+Current 6 December evidence is in [the new verification report](demo/verification-2026-12-06.md), [replayable evaluation](evaluation/pr2-synthetic-evaluation.json) and [screenshot gallery](demo/screenshots.md). Below are historical checkpoints; their PR states and counts are not reused as current results.
+
 UI refinement verified on **1 December 2026** (America/New_York client date), continuing the existing feature branch and draft PR #1. The scenario evaluation date remains 14 December 2026 / Asia/Manila; actual audit UTC is separate. The initial 66-test backend checkpoint was rerun as a baseline and does not establish this iteration's acceptance.
 
 ## UI-upgrade checkpoint (22e5c54)

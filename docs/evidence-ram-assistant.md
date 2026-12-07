@@ -1,5 +1,7 @@
 # Evidence-to-RAM assistant increment
 
+**Historical implementation note.** The existing draft PR #2 is now extended by the [6 December bounded workflow](ai/workflow.md), [current runbook](demo/runbook.md), [requirements traceability](requirements/traceability.csv) and [actual verification](demo/verification-2026-12-06.md). The older single-call/no-tools and no-demo-provider descriptions below record the earlier increment. The current explicit demo mode and bounded connected tool loop supersede them. PR #1 is merged; PR #2 remains draft/open. Current screenshots are [here](demo/screenshots.md).
+
 ## Starting point and isolation
 
 Started on 2 December 2026 from **`626eb68e336de6507864c732c2a51bb17ee648fc`**. After fetching origin, PR #1 was **OPEN**, ready for review, on `feat/bsp-supervision-upgrade`, with `mergeStateStatus=CLEAN`, no merge commit and both head checks passed. Its verified current head was used because it had not merged. The initial original checkout was clean; neither the requested sibling worktree nor the new local/remote branch existed.

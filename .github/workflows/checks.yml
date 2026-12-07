@@ -19,9 +19,27 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run check
+      - run: python3 scripts/check-requirements.py
       - run: python3 -m unittest discover -s tests -v
       - run: npx playwright install --with-deps chromium
       - run: npm run test:ui
+      - name: Start isolated full-stack synthetic demo
+        run: docker compose -f compose.demo.yaml up --build -d --wait
+      - name: Verify packaged API and logo
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request
+          with urllib.request.urlopen('http://127.0.0.1:8765/api/health') as response:
+              health = json.load(response)
+          assert health['status'] == 'ok' and health['workers'] == 'external'
+          assert health['assistant']['executionMode'] == 'deterministic_demo'
+          with urllib.request.urlopen('http://127.0.0.1:8765/app/assets/brand/bsp-logo.png') as response:
+              assert response.headers.get_content_type() == 'image/png'
+              assert response.read().startswith(b'\x89PNG\r\n\x1a\n')
+          PY
+      - name: Stop isolated demo
+        if: always()
+        run: docker compose -f compose.demo.yaml down
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
