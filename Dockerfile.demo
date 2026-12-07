@@ -1,0 +1,10 @@
+FROM python:3.13.11-slim@sha256:2b9c9803c6a287cafa0a8c917211dddd23dcd2016f049690ee5219f5d3f1636e
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+WORKDIR /demo
+RUN groupadd --gid 10001 demo && useradd --uid 10001 --gid demo --no-create-home demo
+COPY --chown=demo:demo app/ ./app/
+COPY --chown=demo:demo synthetic/output/dsp_synthetic_data.json ./synthetic/output/dsp_synthetic_data.json
+RUN mkdir .local && chown demo:demo .local
+USER demo
+EXPOSE 8765
+CMD ["python3", "app/serve.py", "8765", "--demo", "--assistant-mode", "demo", "--workers", "external", "--container-demo", "--database", "/demo/.local/demo.sqlite3", "--session-cookie-name", "bsp_container_demo"]

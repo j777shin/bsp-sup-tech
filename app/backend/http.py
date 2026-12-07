@@ -46,9 +46,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
     def origin_check(self):
         host = self.headers.get('Host','')
-        require(host in (f'127.0.0.1:{self.server.server_port}',f'localhost:{self.server.server_port}'),403,'INVALID_HOST','Only this local application may access the service.')
+        port = getattr(self.server, 'public_port', self.server.server_port)
+        require(host in (f'127.0.0.1:{port}',f'localhost:{port}'),403,'INVALID_HOST','Only this local application may access the service.')
         origin = self.headers.get('Origin')
-        require(not origin or origin in (f'http://127.0.0.1:{self.server.server_port}',f'http://localhost:{self.server.server_port}'),403,'INVALID_ORIGIN','Cross-origin requests are not permitted.')
+        require(not origin or origin in (f'http://127.0.0.1:{port}',f'http://localhost:{port}'),403,'INVALID_ORIGIN','Cross-origin requests are not permitted.')
         require(self.headers.get('Sec-Fetch-Site') not in ('cross-site',),403,'INVALID_ORIGIN','Cross-site requests are not permitted.')
 
     def body(self):
@@ -79,6 +80,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 self.static(path)
                 return
             store = service.Store(self.server.database)
+            if path == '/api/health' and method == 'GET':
+                from .ai_provider import configuration_status
+                store.conn.execute('SELECT 1').fetchone()
+                self.send(200, {'status': 'ok', 'dataMode': 'synthetic',
+                                'identityMode': 'local_demo',
+                                'assistant': configuration_status(),
+                                'workers': getattr(self.server, 'worker_mode', 'embedded'),
+                                'externalIntegrations': 'unconfigured'})
+                return
             cookie = http.cookies.SimpleCookie()
             try:
                 cookie.load(self.headers.get('Cookie',''))
@@ -153,23 +163,35 @@ def main():
     parser.add_argument('--demo',action='store_true',help='Explicitly enable synthetic local identities and fixture seed')
     parser.add_argument('--database',default=str(service.ROOT/'.local/supervision.sqlite3'))
     parser.add_argument('--session-cookie-name',default='bsp_session',help='Use a distinct cookie name for parallel local previews')
+    parser.add_argument('--assistant-mode',choices=('connected','demo'),default='connected',help='Explicit deterministic demonstration or approved connected provider; never automatic fallback')
+    parser.add_argument('--workers',choices=('embedded','external'),default='embedded',help='Run generation jobs here or in the separate demo worker')
+    parser.add_argument('--container-demo',action='store_true',help='Bind inside a demo container; publish its port on host loopback only')
+    parser.add_argument('--public-port',type=int,help='Loopback published port for the container demo (same as internal port by default)')
     args = parser.parse_args()
     parser.error('Session cookie name must contain 1–80 letters, numbers, underscores or hyphens.') if not re.fullmatch(r'[A-Za-z0-9_-]{1,80}',args.session_cookie_name) else None
     parser.error('Local demo identities must be explicitly enabled with --demo.') if not args.demo else None
+    parser.error('Use ports between 1024 and 65535.') if not 1024 <= args.port <= 65535 or (args.public_port is not None and not 1024 <= args.public_port <= 65535) else None
+    parser.error('--public-port requires --container-demo.') if args.public_port is not None and not args.container_demo else None
     candidate=pathlib.Path(args.database).absolute()
     require(not (service.ROOT/'.local').is_symlink() and not any(p.is_symlink() for p in [candidate,*candidate.parents] if p!=service.ROOT),400,'UNSAFE_DATABASE','Local storage must not use symbolic links.')
     database = candidate.resolve()
     # A separate, checkout-local directory is the only allowed database destination.
     require((service.ROOT/'.local').resolve() in database.parents,400,'UNSAFE_DATABASE','Database must be inside this checkout’s .local directory.')
+    from .ai_provider import configure_execution_mode
+    configure_execution_mode(args.assistant_mode)
     store = service.initialize(database)
     from .generation import recover_interrupted
-    recover_interrupted(store)
+    if args.workers == 'embedded':
+        recover_interrupted(store)
     from .ram_assistant import recover_interrupted as recover_assistant
-    recover_assistant(store)
+    if args.workers == 'embedded':
+        recover_assistant(store)
     store.close()
-    server = http.server.ThreadingHTTPServer(('127.0.0.1',args.port),Handler)
+    server = http.server.ThreadingHTTPServer(('0.0.0.0' if args.container_demo else '127.0.0.1',args.port),Handler)
     server.database = database
     server.session_cookie_name = args.session_cookie_name
+    server.public_port = args.public_port or args.port
+    server.worker_mode = args.workers
     print(f'Local synthetic supervision: http://127.0.0.1:{args.port}/app/\nDatabase: {database}\nIdentity: local demo sessions; not enterprise authentication',flush=True)
     stop = threading.Event()
     def background():
@@ -181,7 +203,8 @@ def main():
                 # A failed iteration is retried; no business approval is exercised.
                 pass
     worker = threading.Thread(target=background, daemon=True)
-    worker.start()
+    if args.workers == 'embedded':
+        worker.start()
     def assistant_background():
         from .ram_assistant import process_next
         while not stop.wait(1):
@@ -192,11 +215,13 @@ def main():
                 # Claimed runs remain recoverable after a process interruption.
                 pass
     assistant_worker = threading.Thread(target=assistant_background, daemon=True)
-    assistant_worker.start()
+    if args.workers == 'embedded':
+        assistant_worker.start()
     try:
         with server:
             server.serve_forever()
     finally:
         stop.set()
-        worker.join(timeout=3)
-        assistant_worker.join(timeout=3)
+        if args.workers == 'embedded':
+            worker.join(timeout=3)
+            assistant_worker.join(timeout=3)
