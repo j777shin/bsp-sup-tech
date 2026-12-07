@@ -30,7 +30,7 @@ Final browser/CI outcomes are reported in PR #2; CI links always identify their 
 
 ## Connected AI and remaining dependencies
 
-**Live provider tests: not run.** Azure CLI management discovery fails verified TLS with `Missing Authority Key Identifier`, including a process-scoped trusted local bundle retry. Native curl TLS reachability is not Azure inference authorization. Approved text deployment, exact API version, inference permission and provider network access remain unverified. [Precise diagnosis and unsent IT request](../azure-connectivity-2026-12-07.md).
+**Live provider tests: not run.** Azure CLI management discovery fails verified TLS with `Missing Authority Key Identifier`, including a process-scoped trusted local bundle retry. A subsequent authenticated native curl fallback succeeded across seven enabled subscriptions using normal system certificate verification and the existing token only in memory. Only an unrelated production embedding account is visible, with two embedding deployments and public network access Disabled. The documented lab-group read returns `AuthorizationFailed`. No approved BSP text deployment is identified; its exact API version, inference permission and provider network access remain unverified. [Precise diagnosis and unsent IT request](../azure-connectivity-2026-12-07.md).
 
 50-row reconciliation: 28 verified local subsets, 6 implemented/unverified scopes, 7 simulations, 4 deferred/specification scopes and 5 concrete blocked dependencies. No requirement is claimed fully institutionally accepted. Approved BSP methodology, authority/timelines, enterprise identity, external connectors/custody, expert semantic evaluation, accessibility and production operations remain outside demonstrated acceptance.
 
@@ -39,3 +39,7 @@ Recommendation: suitable for a guided colleague review of local synthetic workfl
 ## Final action context regression
 
 The action-register filter dropped assessment/concern URL context, which prevented the copied action form's local edit buffer from restoring after reload. Preserving those two context fields for `w6` fixes the actual behavior. The focused browser test now passes **1/1 in 7.2s**, including generation, officer editing/adoption, no automatically created Action, empty human deadline/commitments, and reload preserving both terms and assistant decision provenance. An intermediate sequential full suite had **46 passed / 1 failed** in the then-incomplete new action test; the corrected focused test is reported separately rather than labelling that full run green.
+
+## Final local gates at code head `0179f0a`
+
+**202 Python tests passed in 96.686s; 47 sequential browser tests passed in 2.9m.** JavaScript parsing, source-requirement references and scoped whitespace passed. Synthetic evaluation remains 32/32. Subsequent changes document trusted native Azure discovery only. Exact final CI outcomes are recorded in PR #2.
