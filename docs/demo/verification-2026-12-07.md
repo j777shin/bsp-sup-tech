@@ -35,3 +35,7 @@ Final browser/CI outcomes are reported in PR #2; CI links always identify their 
 50-row reconciliation: 28 verified local subsets, 6 implemented/unverified scopes, 7 simulations, 4 deferred/specification scopes and 5 concrete blocked dependencies. No requirement is claimed fully institutionally accepted. Approved BSP methodology, authority/timelines, enterprise identity, external connectors/custody, expert semantic evaluation, accessibility and production operations remain outside demonstrated acceptance.
 
 Recommendation: suitable for a guided colleague review of local synthetic workflow and controls once final gates pass. Not ready to present as a proven connected AI MVP; a successful approved live inference and expert claim review remain required.
+
+## Final action context regression
+
+The action-register filter dropped assessment/concern URL context, which prevented the copied action form's local edit buffer from restoring after reload. Preserving those two context fields for `w6` fixes the actual behavior. The focused browser test now passes **1/1 in 7.2s**, including generation, officer editing/adoption, no automatically created Action, empty human deadline/commitments, and reload preserving both terms and assistant decision provenance. An intermediate sequential full suite had **46 passed / 1 failed** in the then-incomplete new action test; the corrected focused test is reported separately rather than labelling that full run green.

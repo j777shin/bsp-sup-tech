@@ -9,7 +9,7 @@ test('action preparation requires officer adoption before a separate action prop
  await expect(edit.locator('textarea')).toHaveValue(/Request updated documentation/);
  const accept=page.locator('[data-form=action-ai-accept]');await accept.locator('input').check();await accept.getByRole('button').click();await page.getByRole('button',{name:'Copy reviewed wording to action form'}).click();
  const form=page.locator('[data-form=action-propose]');await expect(form.locator('[name=terms]')).toHaveValue(/Request updated documentation/);await expect(form.locator('[name=assistantDecisionId]')).toHaveValue(/ACTDEC/);
- await expect(form.locator('[name=deadline]')).toHaveValue('');await expect(form.locator('[name=commitments]')).toHaveValue('');
+ await expect(form.locator('[name=deadline]')).toHaveValue('');await expect(form.locator('[name=commitments]')).toHaveValue('');await page.reload();await expect(page.locator('#screen[data-screen=w6]')).toBeVisible();await expect(form.locator('[name=terms]')).toHaveValue(/Request updated documentation/);await expect(form.locator('[name=assistantDecisionId]')).toHaveValue(/ACTDEC/);
  // Copying a reviewed draft cannot issue or authorize an action.
- const r=await page.request.get(`http://127.0.0.1:${port}/api/workspace?institution=INS-0007&period=2026Q3&assessment=ASM-INS-0007`);const d=await r.json();const runs=d.actionAssistant.runs;expect(runs.at(-1).status).toBe('accepted');expect(d.resources.Action.filter(a=>a.preparation?.runId===runs.at(-1).id)).toEqual([]);
+ const r=await page.request.get(`http://127.0.0.1:${port}/api/workspace?institution=INS-0007&period=2026Q3&assessment=ASM-INS-0007`);const d=await r.json();const runs=d.actionAssistant.runs;expect(runs.at(-1).status).toBe('accepted');expect((d.resources.Action||[]).filter(a=>a.preparation?.runId===runs.at(-1).id)).toEqual([]);
 });

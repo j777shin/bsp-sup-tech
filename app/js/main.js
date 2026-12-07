@@ -28,7 +28,7 @@ export function href(screen,extra={}){
   const current=state.route?.query||{};
   const remembered=screen===state.route?.screen?Object.fromEntries(Object.entries(current).filter(([k])=>!['concern','assessment','review','action','view','section','document'].includes(k))):{};
   const q={...remembered,institution:current.institution||state.session?.actor.institutions[0]||'INS-0007',period:current.period||'2026Q3',group:extra.institution&&extra.institution!==current.institution&&!Object.hasOwn(extra,'group')?'':current.group||'',...extra};
-  const contextual=['w2','w5','w7','drafting','evidence'];
+  const contextual=['w2','w5','w6','w7','drafting','evidence'];
   if(contextual.includes(screen))for(const key of ['concern','assessment'])if(!(key in extra)&&current[key])q[key]=current[key];
   if(current.returnTo&&!('returnTo'in q))q.returnTo=current.returnTo;
   return `#/${screen}?${new URLSearchParams(Object.entries(q).filter(([,v])=>v!==''&&v!=null))}`;
