@@ -569,7 +569,7 @@ def received_accepted(store, action):
 def _action(store, actor, command, resource_id, iid, payload):
     if command == 'action.propose':
         _role(actor, 'officer')
-        _fields(payload, {'concernId', 'findingVersionId', 'terms', 'deadline', 'requiredItems', 'commitments'})
+        _fields(payload, {'concernId', 'findingVersionId', 'terms', 'deadline', 'requiredItems', 'commitments', 'assistantDecisionId'})
         require(not store.get('Action', resource_id), 409, 'INVALID_TRANSITION', 'This action already exists.')
         concern = _get(store, 'Concern', payload.get('concernId'), iid)
         require(concern['status'] not in {'closed', 'dismissed'}, 409, 'INVALID_TRANSITION', 'Reopen the concern before proposing another action.')
@@ -578,6 +578,9 @@ def _action(store, actor, command, resource_id, iid, payload):
         require(finding['concernId'] == concern['id'] and finding['approvedVersionId'] == version['id'], 422, 'FINDING_NOT_APPROVED', 'Use an exact approved finding linked to this concern.')
         data = {'concernId': concern['id'], 'findingVersionId': version['id'], 'findingContentHash': version['contentHash'], 'terms': _text(payload.get('terms'), 'Action terms'), 'deadline': _date(payload.get('deadline')), 'requiredItems': _validate_items(payload.get('requiredItems')), 'commitments': _validate_items(payload.get('commitments'), True), 'status': 'proposed', 'proposedBy': actor['id'], 'proposedAt': utc_now(), 'responseIds': [], 'extensions': [], 'closureDecisionIds': []}
         data['ownerId']=actor['id']
+        if payload.get('assistantDecisionId'):
+            from .action_assistant import action_provenance
+            data['preparation'] = action_provenance(store, actor, payload['assistantDecisionId'], iid, concern['id'], version['id'], data['terms'])
         for commitment in data['commitments']:
             commitment['ownerId']=actor['id']
         data['termsHash'] = _terms_hash(data)

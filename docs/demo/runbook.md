@@ -78,3 +78,15 @@ Timings are suggested, not measured performance claims. Fictional identities, fi
 `/api/health` probes database and reports safe mode/configuration, not successful inference or worker liveness. Use Compose `ps`/worker logs and persisted run states to diagnose jobs. A failed iteration produces a sanitized message; inspect the run outcome. Resource errors preserve edit/retry recovery. For a locked database retry the same command key; do not create a second action. For uncertain connector outcome reconcile its original hash/key.
 
 Stop processes before backup/reset. A stopped `.sqlite3` can be copied to a protected local backup; when a live backup is required use SQLite's backup API, not an unsafe copy of the main file without WAL. Restore to a new isolated `.local` filename and verify immutable hashes with the evaluator/tests. There is no destructive schema migration in this increment. Rollback uses the previous Git commit and a separately preserved compatible database; never rewrite immutable approved history. Native reset remains `python3 scripts/reset-local.py pr2-demo.sqlite3` only after deliberately stopping that demo. Production backup/retention, monitoring and rollback require BSP/platform ownership and approval.
+
+## Current review preview and action preparation (7 December)
+
+The active isolated preview is **http://127.0.0.1:8784/app/**:
+
+```sh
+python3 app/serve.py 8784 --demo --assistant-mode demo --database .local/pr2-review-2026-12-07.sqlite3 --session-cookie-name bsp_pr2_review
+```
+
+In Decisions and CAPs, open **Propose action** with assessment `ASM-INS-0007` selected. Under **Prepare action wording**, deliberately choose the approved finding, approved section and exact evidence; enter a preparation request. Prepare the draft, inspect its cited evidence, edit/save the wording, and explicitly use the reviewed version. **Copy reviewed wording to action form** fills the concern, approved finding and terms. The officer supplies the required information, commitments and deadline before **Propose action**. A reviewer separately authorizes exact terms; issuance and independently verified closure remain separate. The saved Action retains the assistant decision, manifest, proposal hash, exact evidence citations and approved assessment/finding basis. Source changes prevent use of stale preparation.
+
+The preview uses deterministic preparation, not live inference. See [current Azure diagnosis and unsent IT request](../azure-connectivity-2026-12-07.md). Existing scenario business dates are labelled in the app; they are synthetic dates, not today's operational queue.

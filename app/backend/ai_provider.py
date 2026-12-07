@@ -75,6 +75,17 @@ the proposal. Tool retrieval is controlled by the server preparation policy;
 no model-directed tools or external retrieval are available."""
 
 
+def _system_instructions(manifest):
+    if manifest.get('useCase') == 'action_draft':
+        return SYSTEM_INSTRUCTIONS.replace('Draft a proposed rationale for the one selected RAM section.',
+            'Prepare proposed supervisory action wording from the selected approved assessment section, separately approved finding and exact evidence. '
+            'This is a proposal for officer editing, not an authorized action. Do not invent deadlines, statutory powers, mandatory thresholds or required approvals. '
+            'Leave requested items, commitments and deadlines for the officer to specify in the separate action form.').replace(
+            'for human comparison with the existing rationale.', 'for human review before a separate action proposal. '
+            'Cite the evidence supporting the proposed request and flag what still needs verification.')
+    return SYSTEM_INSTRUCTIONS
+
+
 def _setting(environ, key):
     value = environ.get(key, '')
     return value.strip() if isinstance(value, str) else ''
@@ -211,6 +222,10 @@ class DeterministicDemoProvider:
         wording = ('The selected working-paper passage records: ' + citations[0]['quote'] +
                    '\n\nThe source statement requires supervisory review against the approved baseline. '
                    'Completion claims remain subject to independent evidence and verification; no rating change is inferred.')
+        if manifest.get('useCase') == 'action_draft':
+            wording = ('Request reconciliation and supporting documentation for the matters described in the selected evidence: '
+                       + citations[0]['quote'] + '\n\nAsk the institution to distinguish information supplied from independently verified remediation. '
+                       'The officer must specify the requested items, commitments and appropriate deadline before proposing this action for independent authorization.')
         return {'proposedWording': wording, 'citations': citations, 'evidenceGaps': gaps[:MAX_GAPS]}
 
 
@@ -265,6 +280,9 @@ def _minimal_input(manifest):
     result = {'assessment': {'assessmentId': manifest.get('assessmentId'), 'reportingPeriod': manifest.get('period')},
             'targetSection': {key: section.get(key) for key in ('id', 'type', 'label', 'riskType', 'inherentRisk', 'riskManagement', 'netRisk', 'rating', 'rationale')},
             'examinerRequest': manifest.get('instructions', ''), 'selectedEvidence': evidence}
+    if manifest.get('useCase') == 'action_draft':
+        result['useCase'] = 'action_draft'
+        result['preparationContext'] = manifest['preparationContext']
     # Only server-assembled, authorized tool outputs enter the connected prompt.
     for key in ('approvedBaseline', 'indicatorCalculations', 'methodology'):
         if key in manifest:
@@ -347,7 +365,7 @@ class AzureProvider:
         # never inherit the model or token accounting of its previous response.
         self.execution_metadata = None
         selected = _minimal_input(manifest)
-        payload = {'model': self.model_id, 'messages': [{'role': 'system', 'content': SYSTEM_INSTRUCTIONS},
+        payload = {'model': self.model_id, 'messages': [{'role': 'system', 'content': _system_instructions(manifest)},
                     {'role': 'user', 'content': json.dumps(selected, ensure_ascii=False, allow_nan=False)}],
                    'response_format': {'type': 'json_schema', 'json_schema': {'name': 'ram_section_proposal', 'strict': True, 'schema': PROPOSAL_SCHEMA}},
                    'max_completion_tokens': 3000, 'stream': False}

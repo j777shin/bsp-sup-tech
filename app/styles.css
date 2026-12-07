@@ -2229,3 +2229,12 @@ dialog h2 {
 @media(max-width:900px){.work-focus{align-items:flex-start;padding:18px;gap:16px}.work-focus-action{flex-direction:column;align-items:flex-end}}
 @media(max-width:600px){.work-focus{flex-direction:column}.work-focus-action{width:100%;align-items:center;flex-direction:row;justify-content:space-between}.work-focus h2{font-size:1.05rem}.schedule-day{grid-template-columns:1fr;gap:10px}.schedule-day article{flex-wrap:wrap}.schedule-day article>div{flex-basis:100%}}
 .notice-warning{color:var(--warning);background:var(--warning-bg);border-color:#DDC48E}
+.workspace-loading{position:sticky;top:0;z-index:25;padding:12px 18px;margin:0 0 16px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--brand);box-shadow:0 3px 10px #02213d12;font-weight:600}
+.workspace-loading[hidden]{display:none}
+.workspace-pending{opacity:.45}
+#notice>.text-action{display:inline-block;margin-left:16px}
+.returned-feedback{border-left:4px solid var(--warning);background:var(--warning-bg)}
+.returned-feedback h2{margin:6px 0 12px}
+/* Keep prepared action text readable during officer comparison. */
+form[data-form="action-ai-edit"] textarea,
+form[data-form="action-propose"] textarea[name="terms"] { min-height: 12rem; }

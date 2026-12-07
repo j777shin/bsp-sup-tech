@@ -36,3 +36,7 @@ The PNG already exists on PR #2, tracked at `app/assets/brand/bsp-logo.png`, SHA
 5. Package frontend/API/assets plus one job runner and persistent storage; add native/container runbooks, contracts, evaluation evidence, all-requirement traceability and vendor phases.
 
 External dependencies: approved Azure text-generation deployment/API/auth/network; verified source-system interfaces and consent; BSP methodology and product authority decisions; enterprise identity; production operations/security. Later modules: full staffing optimizer, licensing workflow, institutional portal, methodology administration and authoritative custody/retention. A scoped calendar can reuse real queue dates but is not a staffing optimizer.
+
+## 7 December review reconciliation
+
+[50 individually classified requirements](mvp-review-2026-12-07.csv) preserve the source register and distinguish verified local subsets from unverified implementation, simulation, deferred specification and concrete blockers. A verified subset never establishes completion of the full institutional requirement. The new evidence-linked action preparation shares the persisted assistant pipeline and hands wording to the existing independently authorized action workflow. Azure remains blocked by verified CLI certificate-chain failure; external integrations and enterprise identity remain simulations/contracts.

@@ -60,3 +60,17 @@ node scripts/capture-pr2-checkpoints.mjs .local/evaluation-visual-new .local/pr2
 The helper starts loopback-only services on available ports, uses temporary copies of checkpoint databases, verifies the logo and horizontal overflow, writes the images, then stops its services. Chrome is used if installed; otherwise install Playwright Chromium. It sends no institutional data to external services. Before/after and assistant exception screens were captured separately through the same browser against isolated local preview databases.
 
 Tests use separate fixed-purpose databases. Preserve interactive user databases and actual audit timestamps; audit UTC can differ from the fixed scenario business date.
+
+## Current running application — 7 December 2026
+
+Captured from the running native application using the existing packaged logo and synthetic databases. Review/RAM/follow-up captures use isolated copies of this pass's evaluated checkpoints. No screenshot is evidence of live inference.
+
+| Journey stage | Actual screenshot |
+|---|---|
+| My work | [Current queue](../screenshots/pr2-review-2026-12-07/my-work.png) |
+| Institution | [Current assessments first](../screenshots/pr2-review-2026-12-07/institution.png) |
+| Exact human review | [Review](../screenshots/pr2-review-2026-12-07/review-1366.png), [comparison](../screenshots/pr2-review-2026-12-07/exact-review-comparison-1366.png) |
+| Approved RAM | [Approved matrix](../screenshots/pr2-review-2026-12-07/approved-matrix-1366.png) |
+| Officer-reviewed action | [Cited proposal](../screenshots/pr2-review-2026-12-07/action-proposal.png), [separate action form](../screenshots/pr2-review-2026-12-07/officer-action-form.png) |
+| Response and closure | [Partial coverage](../screenshots/pr2-review-2026-12-07/partial-follow-up-coverage-1366.png), [verified coverage](../screenshots/pr2-review-2026-12-07/verified-follow-up-coverage-1366.png) |
+| Narrow layout | [Review at 683px](../screenshots/pr2-review-2026-12-07/review-683.png), [follow-up at 683px](../screenshots/pr2-review-2026-12-07/verified-follow-up-683.png) |

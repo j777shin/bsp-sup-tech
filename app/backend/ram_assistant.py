@@ -135,6 +135,9 @@ def _authorized_sources(store, actor, manifest):
 
 
 def _context_change(store, manifest):
+    if manifest.get('useCase') == 'action_draft':
+        from .action_assistant import context_change
+        return context_change(store, manifest)
     iid = manifest['institutionId']
     assessment = store.get('Assessment', manifest['assessmentId'])
     draft = store.get('AssessmentDraft', manifest['draftId'])
@@ -196,7 +199,7 @@ def validate_output(store, actor, manifest, output):
 
 def _proposal(store, run, manifest, output, actor_id=None):
     quality_issues = assistant_tools.quality_issues(manifest, output)
-    content = {**output, 'runId': run['id'], 'manifestId': manifest['id'], 'assessmentId': run['assessmentId'],
+    content = {**output, 'useCase': run.get('useCase', 'assessment'), 'runId': run['id'], 'manifestId': manifest['id'], 'assessmentId': run['assessmentId'],
                'sectionId': run['sectionId'], 'period': run['period'], 'provider': run.get('provider'),
                'model': run.get('model'), 'createdAt': utc_now(), 'editedBy': actor_id,
                'requiresHumanReview': True, 'validation': {'exactPassagesVerified': True,
@@ -207,19 +210,27 @@ def _proposal(store, run, manifest, output, actor_id=None):
                         {**content, 'contentHash': digest(content)}, immutable=True)
 
 
-def read(store, actor, assessment, period):
+def read(store, actor, assessment, period, use_case='assessment'):
     configuration = ai_provider.configuration_status()
     aid = assessment['id'] if assessment else None
     iid = assessment['institutionId'] if assessment else None
     rows = {kind: [r for r in store.list(kind, iid) if aid and r.get('assessmentId') == aid
                    and r.get('period') == period and r['institutionId'] in actor['institutions']]
             for kind in KINDS}
+    runs = [r for r in rows['AssistantRun'] if r.get('useCase', 'assessment') == use_case]
+    run_ids = {r['id'] for r in runs}
+    rows = {kind: [r for r in values if (r['id'] in run_ids if kind == 'AssistantRun' else
+             r.get('runId') in run_ids if kind != 'AssistantManifest' else
+             r['id'] in {run['manifestId'] for run in runs})] for kind, values in rows.items()}
     return {'configuration': configuration, 'runs': rows['AssistantRun'], 'manifests': rows['AssistantManifest'],
             'proposals': rows['AssistantProposalVersion'], 'decisions': rows['AssistantDecision'],
             'steps': rows['AssistantStep']}
 
 
 def handle(store, actor, command, resource_id, institution_id, payload):
+    if command.startswith('actionAssistant.'):
+        from .action_assistant import handle as action_handle
+        return action_handle(store, actor, command, resource_id, institution_id, payload)
     if not command.startswith('ramAssistant.'):
         return None
     _officer(actor, institution_id)
@@ -299,6 +310,7 @@ def handle(store, actor, command, resource_id, institution_id, payload):
                               'calculations': prepared['indicatorCalculations']})
         return _event(store, actor, 'ramAssistant.requested', run)
     run = _get(store, 'AssistantRun', resource_id, institution_id)
+    require(run.get('useCase', 'assessment') == 'assessment', 422, 'CONTEXT_MISMATCH', 'Use this run in the action preparation workspace.')
     manifest = _get(store, 'AssistantManifest', run['manifestId'], institution_id)
     _authorized_sources(store, actor, manifest)
     if command == 'ramAssistant.cancel':
@@ -465,7 +477,7 @@ def process_next(path, provider=None):
             else:
                 version = _proposal(store, current, manifest, validated)
                 assistant_tools.step(store, current, 'propose_assessment_patch', {'manifestId': manifest['id'], 'provider': current['provider']},
-                                     {'summary': 'Structured wording prepared for the selected section without changing ratings or workflow state.',
+                                     {'summary': 'Action wording prepared for officer review; no action was proposed, authorized or issued.' if manifest.get('useCase') == 'action_draft' else 'Structured wording prepared for the selected section without changing ratings or workflow state.',
                                       'proposalVersionId': version['id'], 'contentHash': version['contentHash']})
                 assistant_tools.step(store, current, 'validate_proposal', {'proposalVersionId': version['id']},
                                      {'summary': 'Shape, exact citation passages, numeric support and source freshness checked. Factual support requires expert review.',
@@ -473,7 +485,7 @@ def process_next(path, provider=None):
                                       'qualityIssues': version['validation']['qualityIssues']})
                 change = _context_change(store, manifest)
                 assistant_tools.step(store, current, 'prepare_review_package', {'proposalVersionId': version['id'], 'baselineVersionId': manifest['baselineVersionId']},
-                                     {'summary': 'Paused for an authorized officer to inspect sources, edit, reject or explicitly use wording in the draft. Assessment approval remains separate.',
+                                     {'summary': 'Paused for officer review before a separate action proposal and independent authorization.' if manifest.get('useCase') == 'action_draft' else 'Paused for an authorized officer to inspect sources, edit, reject or explicitly use wording in the draft. Assessment approval remains separate.',
                                       'sectionId': manifest['sectionId'], 'conflictCode': change[0] if change else None}, status='waiting_for_human')
                 updated = _save(store, current, {'status': 'conflicted' if change else 'ready',
                     'currentProposalVersionId': version['id'], 'completedAt': utc_now(), 'execution': execution,

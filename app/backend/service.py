@@ -237,11 +237,12 @@ def workspace(store, actor, query):
         carry_preview = carry_forward_preview(store, assessment) if assessment else None
         from .readmodels import portfolio
         portfolio_data = portfolio(store, actor, query, document, clock)
-        from . import prototype, prototype_views, overlays, ram_assistant
+        from . import prototype, prototype_views, overlays, ram_assistant, action_assistant
         prototype_data = prototype.read(store, actor, query, document, clock)
         original_views = prototype_views.read(store, actor, query, document, clock)
         overlay_data = overlays.read(store, actor, query, document, clock)
         assistant_data = ram_assistant.read(store, actor, assessment, period_id)
+        action_assistant_data = ram_assistant.read(store, actor, assessment, period_id, use_case='action_draft')
         # Proposal provenance is scoped to the selected assessment and period,
         # including when this institution has several same-period assessments.
         for kind in ram_assistant.KINDS:
@@ -260,6 +261,7 @@ def workspace(store, actor, query):
         'carryForwardPreview': carry_preview, 'resources': resources, 'metrics': result_metrics, 'portfolio': portfolio_data,
         'prototype': prototype_data, 'prototypeViews': original_views, 'overlays': overlay_data,
         'ramAssistant': assistant_data,
+        'actionAssistant': action_assistant_data,
         'audit': events, 'clock': clock,
         'directory': [{'id': p['id'], 'name': p['name'], 'role': p['role']} for p in IDENTITIES.values() if set(p['institutions']) & set(actor['institutions'])],
         'capabilities': {'workflow': 'Working', 'evidence': 'Working', 'manualImport': 'Working', 'indicators': 'Working', 'identity': 'Local demo identity',
@@ -272,7 +274,7 @@ FORBIDDEN_FIELDS = {'actor','actorId','actor_id','role','approvedBy','approved_b
 
 
 def command(store, actor, body, expected_revision, key):
-    from . import workflow, evidence, indicators, generation, prototype, prototype_views, overlays, ram_assistant
+    from . import workflow, evidence, indicators, generation, prototype, prototype_views, overlays, ram_assistant, action_assistant
     require(isinstance(body,dict),422,'VALIDATION_ERROR','Command body must be an object.')
     require(not (FORBIDDEN_FIELDS & body.keys()),400,'SERVER_OWNED_FIELD','Actor and authority fields are server-owned.')
     cmd, rid, inst, payload = (body.get(k) for k in ('command','resourceId','institutionId','payload'))
@@ -282,7 +284,7 @@ def command(store, actor, body, expected_revision, key):
     require(isinstance(key,str) and 8<=len(key)<=200,400,'IDEMPOTENCY_REQUIRED','An Idempotency-Key is required.')
     require(isinstance(expected_revision,int) and expected_revision>=0,428,'PRECONDITION_REQUIRED','If-Match must contain the resource revision.')
     reviewer_commands={'assessment.review','finding.approve','action.authorize','action.assessResponse','action.verify','action.extend','action.close','action.reopen','action.escalate','rule.publish','request.assess','overlay.review'}
-    officer_prefixes=('assessment.','finding.','action.','concern.','evidence.','indicators.','generation.','handback.propose','signal.','request.','signalSummary.generate','tickler.','overlay.propose','ramAssistant.')
+    officer_prefixes=('assessment.','finding.','action.','concern.','evidence.','indicators.','generation.','handback.propose','signal.','request.','signalSummary.generate','tickler.','overlay.propose','ramAssistant.','actionAssistant.')
     if cmd == 'signalSummary.review':
         require(actor['role'] in {'officer', 'reviewer'},403,'FORBIDDEN','This local demonstration role cannot review a signal summary.')
     elif cmd in reviewer_commands:
@@ -303,7 +305,7 @@ def command(store, actor, body, expected_revision, key):
             return json.loads(receipt['result'])
         require((resource['revision'] if resource else 0)==expected_revision,412,'STALE_RESOURCE','This resource changed. Keep your text and reload or compare before saving.')
         result = evaluate_overdue_in_transaction(store,[inst]) if cmd=='overdue.evaluate' else None
-        for module in (() if result is not None else (workflow,evidence,indicators,generation,prototype,prototype_views,overlays,ram_assistant)):
+        for module in (() if result is not None else (workflow,evidence,indicators,generation,prototype,prototype_views,overlays,ram_assistant,action_assistant)):
             result = module.handle(store,actor,cmd,rid,inst,payload)
             if result is not None:
                 break

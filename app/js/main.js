@@ -249,7 +249,7 @@ export async function navigate(hash){
   if(isPortfolio()&&(next.query.assessment||next.query.concern||next.query.action||next.query.view==='detail')){state.returnTo=location.hash;writeStorage('bsp:return-to',state.returnTo);}
   location.hash=hash;return true;
 }
-function navHref(screen){return href(screen,{concern:'',assessment:'',review:'',action:'',view:screen==='w1'?'detail':'',returnTo:'',section:'',signal:'',sig:'',summary:'',s:'',summaryVersion:'',document:'',request:'',activity:'',tab:'',assistant:'',assistantRun:'',assistantProposal:'',assistantEvidence:''});}
+function navHref(screen){return href(screen,{concern:'',assessment:'',review:'',action:'',view:screen==='w1'?'detail':'',returnTo:'',section:'',signal:'',sig:'',summary:'',s:'',summaryVersion:'',document:'',request:'',activity:'',tab:'',assistant:'',assistantRun:'',assistantProposal:'',assistantEvidence:'',actionAssistantRun:'',actionAssistantDecision:''});}
 function contextHTML(data){
   if(ABOUT[state.route.screen])return `<div class="portfolio-context">${icon('book')}<span>Historical reference</span><span class="scope-note">Authorized synthetic snapshot</span></div>`;
   if(isPortfolio())return `<div class="portfolio-context">${icon('building')}<span>Permitted portfolio</span><span class="scope-note">All originating periods</span></div>`;
@@ -257,7 +257,7 @@ function contextHTML(data){
 }
 function ensureShell(data){
   if(!document.getElementById('screen')){
-    app.innerHTML=`<a class="skip-link" href="#main">Skip to main content</a><header class="topbar"><button type="button" id="nav-toggle" class="icon-button" aria-label="Toggle navigation" aria-expanded="false">${icon('menu')}</button><a class="brand" href="#/home" aria-label="Bangko Sentral ng Pilipinas — Supervisory workspace home"><img src="${esc(BSP_LOGO)}" alt="" width="48" height="48"><span>Supervisory workspace<small>Bangko Sentral ng Pilipinas</small></span></a><div class="top-meta"><span class="demo-tag">Demo · Synthetic data</span><button type="button" id="open-demo-settings" class="identity-menu" aria-haspopup="dialog" aria-label="Demo settings and identity">${icon('user')}<span id="identity-name"></span>${icon('chevron',16)}</button></div></header><nav class="sidenav" aria-label="Primary navigation"><div class="nav-label">Supervision</div>${NAV.map(([id,title,name])=>`<a data-nav="${id}" href="#/${id}">${icon(name)}<span>${title}</span></a>`).join('')}<details class="more-nav"><summary>More workspaces</summary>${MORE.map(([id,title,name])=>`<a data-nav="${id}" href="#/${id}">${icon(name)}<span>${title}</span></a>`).join('')}</details><details class="about-nav" open><summary>Platform and demo</summary>${REFERENCE.map(([id,title])=>`<a data-nav="${id}" href="#/${id}">${title}</a>`).join('')}</details><div class="nav-footer"><button type="button" class="link-button" id="nav-demo-settings">Demo settings</button></div></nav><main id="main" tabindex="-1"><div class="contextbar"></div><nav class="breadcrumbs" aria-label="Breadcrumb"></nav><div id="notice" role="status" aria-live="polite" tabindex="-1" hidden></div><div id="screen"></div><div id="latest-comparison"></div></main><div id="evidence-host"></div>`;
+    app.innerHTML=`<a class="skip-link" href="#main">Skip to main content</a><header class="topbar"><button type="button" id="nav-toggle" class="icon-button" aria-label="Toggle navigation" aria-expanded="false">${icon('menu')}</button><a class="brand" href="#/home" aria-label="Bangko Sentral ng Pilipinas — Supervisory workspace home"><img src="${esc(BSP_LOGO)}" alt="" width="48" height="48"><span>Supervisory workspace<small>Bangko Sentral ng Pilipinas</small></span></a><div class="top-meta"><span class="demo-tag">Demo · Synthetic data</span><button type="button" id="open-demo-settings" class="identity-menu" aria-haspopup="dialog" aria-label="Demo settings and identity">${icon('user')}<span id="identity-name"></span>${icon('chevron',16)}</button></div></header><nav class="sidenav" aria-label="Primary navigation"><div class="nav-label">Supervision</div>${NAV.map(([id,title,name])=>`<a data-nav="${id}" href="#/${id}">${icon(name)}<span>${title}</span></a>`).join('')}<details class="more-nav"><summary>More workspaces</summary>${MORE.map(([id,title,name])=>`<a data-nav="${id}" href="#/${id}">${icon(name)}<span>${title}</span></a>`).join('')}</details><details class="about-nav" open><summary>Platform and demo</summary>${REFERENCE.map(([id,title])=>`<a data-nav="${id}" href="#/${id}">${title}</a>`).join('')}</details><div class="nav-footer"><button type="button" class="link-button" id="nav-demo-settings">Demo settings</button></div></nav><main id="main" tabindex="-1"><div class="contextbar"></div><nav class="breadcrumbs" aria-label="Breadcrumb"></nav><div id="notice" role="status" aria-live="polite" tabindex="-1" hidden></div><div id="workspace-loading" class="workspace-loading" role="status" aria-live="polite" hidden>Loading workspace…</div><div id="screen"></div><div id="latest-comparison"></div></main><div id="evidence-host"></div>`;
     document.querySelector('.skip-link').onclick=event=>{event.preventDefault();document.getElementById('main').focus();};
     document.getElementById('nav-toggle').onclick=event=>{const open=document.querySelector('.sidenav').classList.toggle('nav-open');event.currentTarget.setAttribute('aria-expanded',String(open));};
     document.getElementById('open-demo-settings').onclick=openDemoSettings;document.getElementById('nav-demo-settings').onclick=openDemoSettings;
@@ -272,9 +272,9 @@ function ensureShell(data){
   document.querySelector('.breadcrumbs').hidden=isPortfolio();
   document.querySelector('.breadcrumbs').innerHTML=`${safeBack?`<a href="${esc(safeBack)}">${icon('back',16)} Return to work queue</a><span aria-hidden="true">/</span>`:''}<span>${text(sectionTitle)}</span>${!isPortfolio()?`<span aria-hidden="true">/</span><a href="${href('w1',{view:'detail',assessment:'',concern:''})}">${text(data.institution.name)}</a>`:''}`;
   const institution=document.getElementById('institution'),group=document.getElementById('group'),period=document.getElementById('period');
-  if(institution)institution.onchange=async event=>{const value=event.target.value;if(!(await navigate(href(state.route.screen,{institution:value,concern:'',assessment:'',review:'',action:'',section:'',signal:'',sig:'',request:'',summary:'',s:'',summaryVersion:'',document:'',signalOrigin:'',assistantRun:'',assistantProposal:'',assistantEvidence:''}))))event.target.value=state.route.query.institution;};
-  if(group)group.onchange=async event=>{const groupId=event.target.value,member=(data.allPermittedInstitutions||data.institutions).find(i=>!groupId||i.group_id===groupId);if(!(await navigate(href(state.route.screen,{group:groupId,institution:member?.institution_id||state.route.query.institution,concern:'',assessment:'',review:'',action:'',section:'',signal:'',sig:'',request:'',summary:'',s:'',summaryVersion:'',document:'',signalOrigin:'',assistantRun:'',assistantProposal:'',assistantEvidence:''}))))event.target.value=state.route.query.group||'';};
-  if(period)period.onchange=async event=>{if(!(await navigate(href(state.route.screen,{period:event.target.value,assessment:'',concern:'',review:'',section:'',signal:'',sig:'',request:'',summary:'',s:'',summaryVersion:'',document:'',signalOrigin:'',assistantRun:'',assistantProposal:'',assistantEvidence:''}))))event.target.value=state.route.query.period;};
+  if(institution)institution.onchange=async event=>{const value=event.target.value;if(!(await navigate(href(state.route.screen,{institution:value,concern:'',assessment:'',review:'',action:'',section:'',signal:'',sig:'',request:'',summary:'',s:'',summaryVersion:'',document:'',signalOrigin:'',assistantRun:'',assistantProposal:'',assistantEvidence:'',compose:'',actionAssistantRun:'',actionAssistantDecision:''}))))event.target.value=state.route.query.institution;};
+  if(group)group.onchange=async event=>{const groupId=event.target.value,member=(data.allPermittedInstitutions||data.institutions).find(i=>!groupId||i.group_id===groupId);if(!(await navigate(href(state.route.screen,{group:groupId,institution:member?.institution_id||state.route.query.institution,concern:'',assessment:'',review:'',action:'',section:'',signal:'',sig:'',request:'',summary:'',s:'',summaryVersion:'',document:'',signalOrigin:'',assistantRun:'',assistantProposal:'',assistantEvidence:'',compose:'',actionAssistantRun:'',actionAssistantDecision:''}))))event.target.value=state.route.query.group||'';};
+  if(period)period.onchange=async event=>{if(!(await navigate(href(state.route.screen,{period:event.target.value,assessment:'',concern:'',review:'',section:'',signal:'',sig:'',request:'',summary:'',s:'',summaryVersion:'',document:'',signalOrigin:'',assistantRun:'',assistantProposal:'',assistantEvidence:'',action:'',compose:'',actionAssistantRun:'',actionAssistantDecision:''}))))event.target.value=state.route.query.period;};
 }
 function openDemoSettings(){
   const previous=document.activeElement,dialog=document.createElement('dialog');dialog.className='demo-settings-dialog';
@@ -321,6 +321,9 @@ async function renderData(data,options={}){
 export async function refreshPage(reloadSession=false,options={}){
   const seq=++state.sequence;controller?.abort();controller=new AbortController();
   const view=Object.hasOwn(options,'view')?options.view:(state.data?snapshotView():null);
+  const navigating=Boolean(state.data&&options.view===null),pendingScreen=document.getElementById('screen');
+  let navigationFailed=false;
+  if(navigating&&pendingScreen){pendingScreen.inert=true;pendingScreen.classList.add('workspace-pending');document.getElementById('workspace-loading')?.removeAttribute('hidden');document.getElementById('main')?.setAttribute('aria-busy','true');}
   if(!document.getElementById('screen'))app.innerHTML='<div class="loading" role="status">Loading supervisory workspace…</div>';
   try{
     if(!state.session||reloadSession)state.session=await request('/api/session',{signal:controller.signal});
@@ -331,16 +334,28 @@ export async function refreshPage(reloadSession=false,options={}){
       const path=[state.route.screen,...state.route.params].join('/');history.replaceState(null,'',`#/${path}?${new URLSearchParams(state.route.query)}`);
     }
     if(options.forceShell)app.replaceChildren();
+    if(navigating)document.getElementById('notice')?.setAttribute('hidden','');
     await renderData({...data,identities:state.session.identities},{...options,view});if(seq!==state.sequence)return;
     if(canonical(route(location.hash))===canonical(state.route))state.lastHash=location.hash;const pending=readStorage(pendingKey());state.pending=pending;
     if(pending){announce('A previous save has an uncertain outcome. Recover its original result before continuing.',true);showPendingRecovery(pending);}
     const activeRuns=[...list(data,'GenerationRun'),...list(data,'AssistantRun')].some(run=>['queued','running'].includes(run.status));
-    if(activeRuns&&['w2','drafting'].includes(state.route.screen))setTimeout(()=>{if(!state.dirty&&!state.busy&&seq===state.sequence)refreshPage();},1400);
+    if(activeRuns&&['w2','drafting','w6'].includes(state.route.screen))setTimeout(()=>{if(!state.dirty&&!state.busy&&seq===state.sequence)refreshPage();},1400);
     return true;
   }catch(error){
     if(error.name==='AbortError'||seq!==state.sequence)return false;
-    if(document.getElementById('screen')){announce(error.message,true);return false;}
+    if(document.getElementById('screen')){
+      announce(error.message,true);
+      if(navigating){
+        navigationFailed=true;const notice=document.getElementById('notice'),note=document.createElement('p'),retry=document.createElement('button'),back=document.createElement('a');
+        note.textContent='The requested workspace did not load. The previous snapshot is read only until you retry or return.';
+        retry.type='button';retry.textContent='Retry requested workspace';retry.onclick=()=>refreshPage(false,{view:null});
+        back.href=state.lastHash||'#/home';back.textContent='Return to previous workspace';back.className='text-action';notice.append(note,retry,back);
+      }
+      return false;
+    }
     app.innerHTML=`<main class="standalone-error"><section class="panel"><h1>${error.status===403?'Access restricted':'Workspace unavailable'}</h1><p>${text(error.message)}</p><button type="button" id="retry">Try again</button><a href="#/home?institution=${state.session?.actor.institutions[0]||'INS-0007'}&period=2026Q3">Open permitted work</a></section></main>`;document.getElementById('retry').onclick=()=>refreshPage(true);return false;
+  }finally{
+    if(seq===state.sequence){const screen=document.getElementById('screen');if(screen){screen.inert=navigationFailed;screen.classList.toggle('workspace-pending',navigationFailed);}document.getElementById('workspace-loading')?.setAttribute('hidden','');document.getElementById('main')?.setAttribute('aria-busy',String(state.busy));}
   }
 }
 app.addEventListener('click',async event=>{if(event.defaultPrevented)return;const link=event.target.closest('a[href^="#/"]');if(!link||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;event.preventDefault();await navigate(link.getAttribute('href'));});

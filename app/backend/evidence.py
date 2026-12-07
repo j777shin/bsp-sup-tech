@@ -90,7 +90,7 @@ def _write_version(store, actor, institution_id, item, version_id=None, correcti
         store.save("EvidenceDocument", document_id, metadata)
         notice_id = "CORR-" + digest([previous, version_id])[:24]
         affected = []
-        for kind in ("AssessmentVersion", "AssessmentDraft", "FindingVersion", "Response", "ClosureDecision", "Commitment", "HandbackVersion", "AssistantManifest", "AssistantProposalVersion"):
+        for kind in ("AssessmentVersion", "AssessmentDraft", "FindingVersion", "Response", "ClosureDecision", "Commitment", "HandbackVersion", "AssistantManifest", "AssistantProposalVersion", "Action"):
             for resource in store.list(kind, institution_id):
                 if _references(resource, previous):
                     affected.append({"kind": kind, "id": resource["id"]})
