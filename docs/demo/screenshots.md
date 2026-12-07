@@ -74,3 +74,5 @@ Captured from the running native application using the existing packaged logo an
 | Officer-reviewed action | [Cited proposal](../screenshots/pr2-review-2026-12-07/action-proposal.png), [separate action form](../screenshots/pr2-review-2026-12-07/officer-action-form.png) |
 | Response and closure | [Partial coverage](../screenshots/pr2-review-2026-12-07/partial-follow-up-coverage-1366.png), [verified coverage](../screenshots/pr2-review-2026-12-07/verified-follow-up-coverage-1366.png) |
 | Narrow layout | [Review at 683px](../screenshots/pr2-review-2026-12-07/review-683.png), [follow-up at 683px](../screenshots/pr2-review-2026-12-07/verified-follow-up-683.png) |
+
+[Visible navigation failure and retry](../screenshots/pr2-review-2026-12-07/navigation-failure.png) was captured during a deliberately intercepted local request; retry recovered after the interception was removed.

@@ -1,0 +1,179 @@
+{
+  "notice": "Actual running application; deterministic demo, no live model call",
+  "run": {
+    "id": "ACTRUN-810a068e-d9d7-42ff-9294-faf5b001d13e",
+    "institutionId": "INS-0007",
+    "revision": 5,
+    "acceptedProposalVersionId": "RAMPV-2abe5702563d46ac",
+    "assessmentId": "ASM-INS-0007",
+    "budgets": {
+      "maxCompletionTokens": 12000,
+      "maxCompletionTokensPerCall": 3000,
+      "maxInputBytes": 300000,
+      "maxModelCalls": 4,
+      "maxObservationVersions": 12,
+      "maxProviderSeconds": 60,
+      "maxSourceVersions": 12,
+      "maxSteps": 12,
+      "maxToolCalls": 4
+    },
+    "completedAt": "2026-12-07T14:23:37.762910Z",
+    "configuration": {
+      "authenticationMode": "not_applicable",
+      "configured": true,
+      "connectionVerified": false,
+      "executionMode": "deterministic_demo",
+      "issues": [],
+      "message": "Deterministic demonstration; no live inference or BSP connection.",
+      "missingSettings": [],
+      "provider": "Deterministic demonstration",
+      "simulated": true,
+      "status": "simulated"
+    },
+    "createdAt": "2026-12-07T14:23:34.981434Z",
+    "currentProposalVersionId": "RAMPV-2abe5702563d46ac",
+    "decisionId": "ACTDEC-10b74a74b4224187",
+    "execution": {
+      "elapsedMs": 0
+    },
+    "executionMode": "deterministic_demo",
+    "humanPause": null,
+    "manifestHash": "ed4af70042c95e1a5525fb0a5700ec0227c2918a8f4ecc23756cd265f49ce88c",
+    "manifestId": "ACTM-419c20c74a824f67",
+    "model": null,
+    "period": "2026Q3",
+    "provider": "deterministic-evidence-workflow/v1",
+    "providerConfigurationId": "explicit-local-demo/v1",
+    "requestedBy": "officer",
+    "reviewPackage": {
+      "baselineVersionId": "ASV-INS-0007-baseline",
+      "manifestId": "ACTM-419c20c74a824f67",
+      "officialRAMChanged": false,
+      "proposalVersionId": "RAMPV-803c72b3ee3d4d27",
+      "requiresHumanReview": true,
+      "sectionId": "CELL-0007-RET-CR"
+    },
+    "sectionId": "CELL-0007-RET-CR",
+    "simulated": true,
+    "startedAt": "2026-12-07T14:23:35.499748Z",
+    "status": "accepted",
+    "useCase": "action_draft",
+    "workflowVersion": "bounded-assessment/v1"
+  },
+  "proposal": {
+    "id": "RAMPV-2abe5702563d46ac",
+    "institutionId": "INS-0007",
+    "revision": 1,
+    "assessmentId": "ASM-INS-0007",
+    "citations": [
+      {
+        "endLine": 4,
+        "quote": "Institution: Sample Thrift Bank 07\nSection 1. Published indicator observations\nNPL ratio: 6.8% for Q3 2026; previous period: 6.1%.",
+        "startLine": 2,
+        "versionId": "EVDV-INS-0007-1"
+      }
+    ],
+    "contentHash": "26118663692c1eab1dcb0c01420af335d3b5193bf19a7a4aab80727f07c831a9",
+    "createdAt": "2026-12-07T14:23:37.207890Z",
+    "editedBy": "officer",
+    "evidenceGaps": [
+      "Independent verification of the reported completion or remediation is not included."
+    ],
+    "manifestId": "ACTM-419c20c74a824f67",
+    "model": null,
+    "period": "2026Q3",
+    "proposedWording": "Request reconciliation and supporting documentation for the matters described in the selected evidence: Institution: Sample Thrift Bank 07\nSection 1. Published indicator observations\nNPL ratio: 6.8% for Q3 2026; previous period: 6.1%.\n\nAsk the institution to distinguish information supplied from independently verified remediation. The officer must specify the requested items, commitments and appropriate deadline before proposing this action for independent authorization.",
+    "provider": "deterministic-evidence-workflow/v1",
+    "requiresHumanReview": true,
+    "runId": "ACTRUN-810a068e-d9d7-42ff-9294-faf5b001d13e",
+    "sectionId": "CELL-0007-RET-CR",
+    "useCase": "action_draft",
+    "validation": {
+      "exactPassagesVerified": true,
+      "numericCheckPassed": true,
+      "qualityIssues": [
+        {
+          "code": "MISSING_ANALYTICAL_INPUT",
+          "message": "Missing evidence: no analytical observation was selected; do not infer a quantitative assessment.",
+          "severity": "warning"
+        }
+      ],
+      "semanticEntailmentVerified": false,
+      "sourceVersionCount": 1
+    }
+  },
+  "decision": {
+    "id": "ACTDEC-10b74a74b4224187",
+    "institutionId": "INS-0007",
+    "revision": 1,
+    "assessmentId": "ASM-INS-0007",
+    "decidedAt": "2026-12-07T14:23:37.762860Z",
+    "decidedBy": "officer",
+    "decision": "prepared_action_draft",
+    "manifestId": "ACTM-419c20c74a824f67",
+    "period": "2026Q3",
+    "proposalHash": "26118663692c1eab1dcb0c01420af335d3b5193bf19a7a4aab80727f07c831a9",
+    "proposalVersionId": "RAMPV-2abe5702563d46ac",
+    "runId": "ACTRUN-810a068e-d9d7-42ff-9294-faf5b001d13e",
+    "useCase": "action_draft"
+  },
+  "action": {
+    "id": "ACT-f240748d-2b85-494a-ab08-a2d0918020cd",
+    "institutionId": "INS-0007",
+    "revision": 1,
+    "closureDecisionIds": [],
+    "commitments": [
+      {
+        "deadline": "2027-01-15",
+        "effectiveDeadline": "2027-01-15",
+        "evidenceVersionIds": [],
+        "id": "commit-1",
+        "label": "Reconcile credit file documentation",
+        "originalDeadline": "2027-01-15",
+        "ownerId": "officer",
+        "required": true,
+        "status": "open"
+      }
+    ],
+    "concernId": "CON-INS-0007",
+    "deadline": "2027-01-15",
+    "extensions": [],
+    "findingContentHash": "f7ec6dcc6f3aa1f54d7abca977575ffa3324dd0c2ffc2ccd2e8a17b515353a4e",
+    "findingVersionId": "FNV-INS-0007-baseline",
+    "ownerId": "officer",
+    "preparation": {
+      "approvedAssessmentVersionId": "ASV-INS-0007-baseline",
+      "assistantDecisionId": "ACTDEC-10b74a74b4224187",
+      "evidenceCitations": [
+        {
+          "endLine": 4,
+          "quote": "Institution: Sample Thrift Bank 07\nSection 1. Published indicator observations\nNPL ratio: 6.8% for Q3 2026; previous period: 6.1%.",
+          "startLine": 2,
+          "versionId": "EVDV-INS-0007-1"
+        }
+      ],
+      "evidenceVersionIds": [
+        "EVDV-INS-0007-1"
+      ],
+      "finalTermsHash": "2889bc6cad3aff66826d76a92d31bf38efc294019c70634ee37391de167e5885",
+      "findingVersionId": "FNV-INS-0007-baseline",
+      "humanEditedTerms": false,
+      "manifestId": "ACTM-419c20c74a824f67",
+      "proposalHash": "26118663692c1eab1dcb0c01420af335d3b5193bf19a7a4aab80727f07c831a9",
+      "proposalVersionId": "RAMPV-2abe5702563d46ac",
+      "runId": "ACTRUN-810a068e-d9d7-42ff-9294-faf5b001d13e"
+    },
+    "proposedAt": "2026-12-07T14:23:38.674739Z",
+    "proposedBy": "officer",
+    "requiredItems": [
+      {
+        "id": "item-1",
+        "label": "Provide a reconciliation of the selected credit files"
+      }
+    ],
+    "responseIds": [],
+    "status": "proposed",
+    "terms": "Request reconciliation and supporting documentation for the matters described in the selected evidence: Institution: Sample Thrift Bank 07\nSection 1. Published indicator observations\nNPL ratio: 6.8% for Q3 2026; previous period: 6.1%.\n\nAsk the institution to distinguish information supplied from independently verified remediation. The officer must specify the requested items, commitments and appropriate deadline before proposing this action for independent authorization.",
+    "termsHash": "65a2ceaabf994982e81a533c4c2b8e45cfd43f083fe7c1294a4ae6a436acf8aa"
+  }
+}
