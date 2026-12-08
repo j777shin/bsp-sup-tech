@@ -49,6 +49,8 @@ def main():
         from .ram_assistant import recover_interrupted as recover_assistant
         recover_interrupted(store)
         recover_assistant(store)
+        from .analytics_assistant import recover_interrupted as recover_analytics
+        recover_analytics(store)
     store.close()
     stop = threading.Event()
     for sig in (signal.SIGINT, signal.SIGTERM):

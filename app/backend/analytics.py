@@ -68,7 +68,16 @@ def _point(store, rows, definition, period, adjustment=None):
     return point
 
 def _baseline(series, iid, bank_type):
-    usable = [(p['period'], dec(p['value'])) for p in series if p['value'] is not None]
+    # A baseline cannot mix definitions/sources, compress gaps or project from
+    # an older observation while pretending the current quarter was available.
+    suffix=[]
+    current=series[-1] if series else {}
+    identity=tuple(current.get(k) for k in ('source','definitionId','unit'))
+    expected=current.get('period')
+    for point in reversed(series):
+        if point.get('value') is None or point['period']!=expected or tuple(point.get(k) for k in ('source','definitionId','unit'))!=identity:break
+        suffix.append(point);expected=shift(point['period'],-1)
+    usable=[(p['period'],dec(p['value'])) for p in reversed(suffix)]
     result = {'anomaly': None, 'forecast': None}
     if iid == 'INS-0001' and len(usable) >= 7:
         history = [v for _, v in usable[:-1]][-8:]
@@ -222,7 +231,7 @@ def handle(store, actor, command, rid, iid, payload):
                 source=_ensure_source(store,actor,iid,point,metric);evidence.assert_current_inputs(store,source)
                 inputs.append({'versionId':source['id'],'documentId':source['documentId'],'contentHash':source['contentHash']})
             facts=_own_facts(metric)
-            content=f"SYNTHETIC ANALYTICAL REVIEW\nInstitution: {iid}; period: {period}\nIndicator: {metric['name']}\nCurrent reported value: {current['value']}%; previous quarter: {metric['previous']['value']}%; change: {metric['change']} percentage points.\nMovement: {metric['movement']}; direction: {metric['direction']}.\nMethod: latest reported quarter observation; comparison is adjacent quarter in the same source/definition.\nHistorical support:\n"+'\n'.join(f"{p['period']}: {p['value']}%; reference {p.get('referenceDate')}; source {p.get('sourceId')}" for p in metric['series'])+f"\nStatistical baseline: {metric['baseline']}\nObservations are distinct from hypotheses. No cause, misconduct or official rating is inferred. Peer values are excluded from this institution evidence package to preserve access boundaries."
+            content=f"SYNTHETIC ANALYTICAL REVIEW\nInstitution: {iid}; period: {period}\nIndicator: {metric['name']}\nCurrent reported value: {current['value']}%; previous quarter: {metric['previous']['value']}%; change: {metric['change']} percentage points.\nMovement: {metric['movement']}; direction: {metric['direction']}.\nMethod: latest reported quarter observation; comparison is adjacent quarter in the same source/definition.\nHistorical support:\n"+'\n'.join(f"{p['period']}: {p['value']}%; reference {p.get('referenceDate')}; source {p.get('sourceId')}" for p in metric['series'])+f"\nStatistical baseline (exploratory only): {metric['baseline']}\nForecast points apply only to their listed future quarters; no current-period forecast, confidence interval or significance test is supplied. An outlier is not established by this package.\nObservations are distinct from hypotheses. No cause, misconduct or official rating is inferred. Peer values are excluded from this institution evidence package to preserve access boundaries."
             item=evidence._normalize({'documentId':'EVDOC-'+rid,'title':metric['name']+' — captured analytical review','sourceOwner':'Local supervisory analytics over synthetic reports','period':period,'receivedDate':current['referenceDate'],'version':'1','content':content,'qualityStatus':'verified'},iid,0)
             item['provenance']={'inputs':inputs,'analyticalCaptureId':rid,'dataMode':'synthetic','inferenceMode':'deterministic_calculation','factsHash':metric['factsHash']}
             output=evidence._write_version(store,actor,iid,item)[0]

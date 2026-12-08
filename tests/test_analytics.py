@@ -3,6 +3,9 @@ import io
 import tempfile
 import pathlib
 import unittest
+import copy
+import subprocess
+import time
 from unittest.mock import patch
 from app.backend import service, analytics, evidence, ai_provider, analytics_assistant
 from app.backend.core import DomainError,uid
@@ -61,6 +64,40 @@ class AnalyticsTests(unittest.TestCase):
         dsib=self.read('portfolio-viewer',institution='INS-0001')['detail']['selected']['baseline'];self.assertTrue(dsib['anomaly']);self.assertIsNone(dsib['forecast'])
         initial=self.read()['detail']['selected']['baseline'];self.assertIsNone(initial['anomaly']);self.assertEqual(4,len(initial['forecast']['points']));self.assertEqual(2,initial['forecast']['backtestN'])
         self.adjust('7.4');changed=self.read()['detail']['selected']['baseline'];self.assertNotEqual(initial['forecast']['points'],changed['forecast']['points']);self.assertEqual(changed,self.read()['detail']['selected']['baseline'])
+    def test_baselines_never_mix_series_or_compress_missing_quarters(self):
+        original=self.read()['detail']['selected']['series']
+        for field,value in [('definitionId','new-definition'),('source','different-source'),('unit','different-unit'),('value',None)]:
+            changed=copy.deepcopy(original);changed[-1][field]=value
+            self.assertEqual({'anomaly':None,'forecast':None},analytics._baseline(changed,'INS-0007','thrift_bank'))
+            self.assertEqual({'anomaly':None,'forecast':None},analytics._baseline(changed,'INS-0001','universal_commercial_bank'))
+        missing=copy.deepcopy(original);missing[-3]['value']=None
+        self.assertIsNone(analytics._baseline(missing,'INS-0007','thrift_bank')['forecast'])
+        # Actual source-definition succession yields the same unavailable result.
+        doc=service.fixture();old=next(d for d in doc['tables']['IndicatorDefinition'] if d['code']=='NPL_RATIO')
+        successor={**old,'indicator_id':'IND-NPL-ANALYTICS-NEXT','effective_from':'2026-07-01','version':old['version']+1};old['effective_to']='2026-07-01';doc['tables']['IndicatorDefinition'].append(successor)
+        raw=self.s.get('SourceIndicatorValue','IV-0007-NPL_RATIO-2026Q3')
+        with self.s.transaction():self.s.create('SourceIndicatorValue','IV-SUCCESSOR','INS-0007',{**raw,'indicator_id':successor['indicator_id']},immutable=True)
+        selected=analytics.read(self.s,service.IDENTITIES['officer'],{'institution':'INS-0007','period':'2026Q3'},doc)['detail']['selected']
+        self.assertEqual(successor['indicator_id'],selected['definitionId']);self.assertIsNone(selected['change']);self.assertIsNone(selected['baseline']['forecast'])
+
+    def test_external_worker_restart_reports_interruption_and_preserves_saved_context(self):
+        folder=service.ROOT/'.local';folder.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix='analytics-restart-',dir=folder) as tmp:
+            path=pathlib.Path(tmp)/'worker.sqlite3';s=service.initialize(path)
+            capture=s.create('AnalyticalCapture','CAPTURE-RESTART','INS-0007',{'period':'2026Q3','indicatorCode':'NPL_RATIO'},immutable=True)
+            note=s.create('AnalyticalNote','NOTE-RESTART','INS-0007',{'text':'Officer material retained.','period':'2026Q3','indicatorCode':'NPL_RATIO','captureId':capture['id']},immutable=True)
+            s.create('AnalyticalExplanation','RUN-RESTART','INS-0007',{'status':'running','requestedBy':'officer','captureId':capture['id'],'period':'2026Q3','indicatorCode':'NPL_RATIO'});s.close()
+            process=subprocess.Popen(['python3','-m','app.backend.worker','--watch','--assistant-mode','demo','--database',str(path)],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+            try:
+                end=time.monotonic()+10
+                while time.monotonic()<end:
+                    s=service.initialize(path);run=s.get('AnalyticalExplanation','RUN-RESTART');s.close()
+                    if run['status']=='failed':break
+                    time.sleep(.1)
+                self.assertEqual('failed',run['status']);self.assertEqual('WORKER_INTERRUPTED',run['errorCode'])
+                s=service.initialize(path);self.assertEqual(note,s.get('AnalyticalNote',note['id']));self.assertEqual(capture,s.get('AnalyticalCapture',capture['id']));s.close()
+            finally:process.terminate();process.wait(timeout=10)
+
     def test_invalid_adjustments_and_stale_facts_are_atomic(self):
         original=self.read()['detail']['selected']['factsHash']
         for value in ['NaN','101','-1','infinity']:

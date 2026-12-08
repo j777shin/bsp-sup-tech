@@ -23,7 +23,7 @@ def request(store,actor,rid,iid,payload):
     status=ai_provider.configuration_status()
     configured=status.get('configured') and not status.get('simulated')
     provider=ai_provider.AzureProvider() if configured else None
-    manifest={'institutionId':iid,'period':capture['period'],'evidence':[source],'observations':[],
+    manifest={'useCase':'analytical_explanation','promptVersion':'analytical-investigation/v2','institutionId':iid,'period':capture['period'],'evidence':[source],'observations':[],
               'section':{'id':'analytical-investigation','type':'investigation','label':capture['indicatorCode']+' investigation','rationale':''},
               'instructions':QUESTIONS[payload['question']]+' Produce a useful investigation note, not an approved assessment. Cite exact supporting lines. All data are synthetic; computations are already supplied by the server.'}
     frozen=store.create('AnalyticalExplanationManifest',uid('ANMAN'),iid,{**manifest,'captureId':capture['id'],'manifestHash':digest(manifest)},immutable=True)
@@ -31,7 +31,7 @@ def request(store,actor,rid,iid,payload):
        'question':payload['question'],'manifestId':frozen['id'],'status':'queued' if configured else 'not_configured',
        'error':None if configured else 'Azure generation is unavailable in this running application. Saved facts and manual investigation notes remain available.',
        'providerConfigurationId':getattr(provider,'configuration_id',None),'model':getattr(provider,'model_id',None),
-       'requestedBy':actor['id'],'requestedAt':utc_now(),'dataMode':'synthetic','inferenceMode':'pending' if configured else 'unavailable','externalConnection':'unverified'})
+       'promptVersion':'analytical-investigation/v2','requestedBy':actor['id'],'requestedAt':utc_now(),'dataMode':'synthetic','inferenceMode':'pending' if configured else 'unavailable','externalConnection':'unverified'})
     store.audit(actor,'analytics.explain','AnalyticalExplanation',rid,iid,details={'captureId':capture['id'],'manifestId':frozen['id'],'status':result['status']})
     store.outbox('analytics.explanation_requested',rid,iid,{'runId':rid})
     return result
@@ -61,7 +61,7 @@ def process_next(path,provider=None):
             actor=IDENTITIES.get(run['requestedBy']);validated=ram_assistant.validate_output(store,actor,manifest,output)
             capture=store.get('AnalyticalCapture',run['captureId'])
             from .assistant_tools import quality_issues
-            issues=quality_issues(manifest,validated)
+            issues=[i for i in quality_issues(manifest,validated) if i['code'] not in {'MISSING_BASELINE','MISSING_ANALYTICAL_INPUT'}]
             version=store.create('AnalyticalExplanationVersion',uid('ANEV'),run['institutionId'],{**validated,'runId':run['id'],'captureId':run['captureId'],'indicatorCode':run['indicatorCode'],'period':run['period'],
                    'evidenceVersionId':capture['evidenceVersionId'],'validation':{'exactPassagesVerified':True,'semanticEntailmentVerified':False,'qualityIssues':issues,'numericCheckPassed':not any(i['severity']=='error' for i in issues)},'dataMode':'synthetic','inferenceMode':'live_model','externalConnection':'connected','execution':execution,'recordedAt':utc_now(),'contentHash':digest(validated)},immutable=True)
             updated=store.save('AnalyticalExplanation',run['id'],{**current,'status':'ready','versionId':version['id'],'inferenceMode':'live_model','externalConnection':'connected','execution':execution,'completedAt':utc_now()})
@@ -85,3 +85,4 @@ def recover_interrupted(store):
         for run in store.list('AnalyticalExplanation'):
             if run['status']=='running':
                 store.save('AnalyticalExplanation',run['id'],{**run,'status':'failed','errorCode':'WORKER_INTERRUPTED','error':'The server stopped during generation. Saved facts and notes are preserved; request a fresh explanation.','completedAt':utc_now()})
+                store.audit({'id':'analytics-worker'},'analytics.explanation_interrupted','AnalyticalExplanation',run['id'],run['institutionId'],details={'errorCode':'WORKER_INTERRUPTED'})
