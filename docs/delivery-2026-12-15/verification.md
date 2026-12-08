@@ -1,3 +1,29 @@
+# Institution workflow verification — 8 December 2026
+
+Current product candidate **`8aeb6f539d78426e27679de3b9385c847b64516e`**, same draft [PR3](https://github.com/WBG-ITS-Innovation/bsp-sup-tech/pull/3), `feat/solution2-connected-workflow`. Planning target remains **Tuesday 15 December 2026**. This entry supersedes earlier current-status summaries; historical checks retain their original scope. Main was fetched again and remains `827adcbb8f8d72cc18d2e8387e3e1eb1dfec2ee5`. No merge or deployment.
+
+| Fixed candidate / actual check | Result |
+| --- | --- |
+| 8aeb6f5 — complete Python suite | **277 passed**,175.705s |
+| 8aeb6f5 — complete Chrome/Playwright suite | **61 passed**,4.4minutes; isolated archive/ports8855–58, no retries |
+| f1378f3 — deterministic evaluation; backend unchanged at8a | **34 passed / 0 failed** |
+| 8a product code + current requirement records — JS / metadata / whitespace | Pass; all50 source records retain metadata and valid implementation/evidence/dependency paths |
+| f1378f3 — independent code review after ff2 repairs | Saved-editor reset and stale-derived inquiry repaired; all-source handoff checked with two current sources, stale and cross-institution cases;23 focused tests passed atff2 |
+| ff2ecb6 — independent source recheck | All10 AI/ML +7 supporting-system mappings reconciled with supplied PDF; stale validation references repaired; no BSP model/service acceptance claimed |
+| d61b361 — independent normal browser review | All20 institution journeys, institution/period switching, DSIB exact approval/RAM preserved, thrift follow-up, examination reply/wording review; no material blocker. Later editor repair tested separately |
+| 8aeb6f5 — final independent static preservation audit | Five actual route-function cases passed; main action/closure/outcome and HTTP origin handlers AST-identical; deployment preserved except pinned-PBI metadata COPY |
+| Actual8851 — visual / preservation | Directory/workspace inspected at1920px and683px without document overflow; actual seal, synthetic labels, reply wording and operations inspected. All24 originally preserved local files match starting hashes |
+| Actual8851 — authenticated Power BI | Correct all20/Q3/NPL and INS7/thrift/Q2/CAR render, four SDK filters acknowledged, visible correct bank, no visual errors, scoped token replacement. Fresh DAX:876facts, Q3NPLmedian4.05%/n20, INS7/Q2CAR14.1%, mixed-metric median blank |
+| Effective8851 Azure — fresh strict-TLS synthetic inference | **401 PermissionDenied**, explicitly missing `Microsoft.CognitiveServices/accounts/OpenAI/deployments/chat/completions/action`; intended identity/tenant/audience/expiry confirmed. Exact owner request prepared **unsent** |
+
+Earlier f137 UI passed60/61: an old journey assertion expected former directory controls. The final test exercises directory → new workspace → retained original bank view; original detail URLs are preserved. An initial disposable run could not start SQLite under disk pressure; only owned stopped test databases were backed up/compressed. Interactive databases and unrelated files were preserved. Full-suite screenshot output is isolated in ignored candidate archives. Final screenshot capture initially raced identity switching; waiting for the completed switch allowed inspection of the exact saved reply version.
+
+Coverage, complete10+7 mapping, three-journey record IDs, screenshots, preview and exact external actions: [INSTITUTIONS_01](handoffs/INSTITUTIONS_01.md). Independent [code](reviews/INSTITUTIONS_CODE.md), [source](reviews/INSTITUTIONS_SOURCE.md) and [browser](reviews/INSTITUTIONS_BROWSER.md) reports state their fixed review scopes. Lead logs: `.local/institutions-20261208/full-python-8aeb6f5.log`, `verify-8aeb6f5/.local/full-ui-8aeb6f5.log`, `evaluate-f1378f3.log`, `visual-final.log`, `powerbi-current-values.json`. Fixture tests do not establish live AI access.
+
+**Working:** authorized synthetic directory/missing-data retention, coherent bank/period tasks, native historical baselines, editable immutable response wording/review, three connected journeys, legacy routes, separate human RAM/action authorities, local persistence and real synthetic Power BI. **Blocked/pending:** authoritative BSP roster/DSIB/NBFI data; Azure operation access; actual BSP service/model/corpus contracts; approved hosted identity/private target/storage/worker and second-device verification; human product/domain/semantic acceptance. [Exact Azure request](handoffs/AZURE_ACCESS_REQUEST.md) is unsent; no roles/keys/accounts/network policy changed. Power BI remains a pinned synthetic snapshot, not an official QiT feed or automatic synchronization of working corrections.
+
+**Next ready work:** product/domain walkthrough of the three saved journeys, then existing EVAL_01 mechanical-case/challenge-set reconciliation. After owner confirmation, run fresh supported-input in-app inference and inspect claims/sources. Local Docker daemon remains unavailable; packaged startup is checked by GitHub CI. CI must be checked for the **exact pushed head** on PR3; older c42 successes do not establish this increment. This record was assembled before push; current-head run links/results are reported on the PR and in the delivery response.
+
 # Analytical product verification — 8 December 2026
 
 This entry supersedes historical blanket Azure/Power BI blockers below. Delivery target remains Tuesday15December. Final product candidate30d9e096f6b86196847ef4c38df4d1a1f97cf134 is on the same draft PR3 feature branch, based on current main827adcbb8f8d72cc18d2e8387e3e1eb1dfec2ee5. No merge/deployment.

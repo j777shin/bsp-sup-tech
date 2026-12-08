@@ -2,6 +2,19 @@
 
 The lead owns this file. Task-specific evidence belongs in handoffs; acceptance by the product owner is separate from integration.
 
+## Current institution workflow increment — 8 December
+
+| Priority / task | Status | Acceptance / next step |
+| --- | --- | --- |
+| P0 INSTITUTIONS_01 | Implemented at8aeb6f5;277 Python/61 browser/34 deterministic checks pass | Authorized20-record directory including missing analytics; coherent bank/period workspaces;10+7 honest contextual mappings; DSIB/thrift/examination-reply journeys; exact review and separate RAM/action authority. See current handoff/verification. |
+| P0 Independent engineering review | Material findings repaired; final static preservation audit clear | Three fixed code/source/browser reports retained; source freshness, all-source handoff, immutable wording versions and legacy links verified. Human acceptance pending. |
+| P0 Azure operation access | Owner action; request prepared **unsent** | Confirm/restore existing approved inference data action onhanw-oai; exact target/resource/network request in handoffs/AZURE_ACCESS_REQUEST.md. Then fresh in-app inference + expert claim check. No role changes authorized. |
+| P0 Authoritative roster / BSP services | External data/contracts absent | Supply official bank/NBFI/DSIB data and per-service contracts in reviews/INSTITUTIONS_SOURCE.md. Current20 fictional banks are not the BSP register. |
+| P1 Product walkthrough + EVAL_01 | **Next ready task** | Walk saved journeys and review data/method conventions; reconcile34 mechanical checks against16 development/8 independent challenge slots. Preparation has no Azure dependency. |
+| P1 Hosted/private validation | Pending approved target/identity/storage/worker | Local Power BI uses CLI-backed operator auth/pinned synthetic data; hosted auth, official QiT refresh and second-device access remain unverified. No deployment/merge authorized. |
+
+The tables below retain checkpoint history. Same draft PR3; current-head CI is checked at publication separately from older c42 success.
+
 | Priority / task | Owner / status | Acceptance / dependency |
 |---|---|---|
 | P0 CODEX_01 — controlled RAM application | Codex / implemented and verified locally; human acceptance pending | Approval leaves RAM unchanged; explicit authorized exact-version/hash apply; immutable old/new sections/evidence/actor/reason receipt; deny stale/wrong/source-corrected/unauthorized operations; retry once; UI/export and restart preserve distinction. See handoff and verification. |

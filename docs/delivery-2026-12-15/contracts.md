@@ -1,5 +1,11 @@
 # Interfaces and ownership v1
 
+Current INSTITUTIONS_01 extension (8 December; lead is sole product writer): `GET /api/workspace?...&hub=1` adds scoped `institutionHub` and `supervisoryTasks` without changing legacy read models. Master rows are independent of analytics, `authoritative=false`; current-period source/assessment results are separate from continuing obligations. Directory filters never expand server-resolved role scope.
+
+Officer-only `task.saveNote` creates immutable SupervisoryTaskNote with exact source fingerprints. `replyReview.prepare` freezes exact action/finding/selected reply/latest-reply list/current source context; `replyReview.save` saves immutable editable wording; independent reviewer-only `replyReview.review` binds exact draftID/contentHash and a rationale. Existing transaction/audit/outbox/revision/idempotency policy applies, including authorization before replay. Context is rechecked at preparation, save and review. These commands never accept reply adequacy, verify remediation, issue an action, apply RAM or send communication. Existing manual actions have no intrinsic quarter; reply context requires their actual bound/matching saved assessment period, never an invented date. No schema migration or historical-record rewrite.
+
+Lead owns new `institution_workspace.py`, `supervisory_tasks.py`, institution/task/reply views, shared router/service/policy, tests and current records. Specialists are read-only reviewers with fixed reports. Existing separate worktrees and earlier ownership/checkpoint history below remain preserved.
+
 Python standard library HTTP + SQLite generic versioned resources; native ES modules/CSS. No framework/build change or new dependency. Existing commands: `POST /api/command`, `If-Match: aggregate revision`, `Idempotency-Key`, body `{command,resourceId,institutionId,payload}`. Server session owns identity and scope. `412 STALE_RESOURCE`, `409 INVALID_TRANSITION`, exact-version conflict and replay policies remain per CONTRIBUTING.
 
 ## CODEX_01 (lead-owned contract)
