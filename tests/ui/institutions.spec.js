@@ -67,3 +67,13 @@ test('directive and exact institution reply produce editable response wording wi
  await actor(page,'reviewer');form=page.locator('[data-form=reply-review]');await form.locator('[name=reason]').fill('Exact proposed wording inspected; no adequacy or issuance decision made.');const decision=await save(page,form,'Record exact wording review','replyReview.review','Record wording review');expect(decision.contentHash).toBe(draft.contentHash);const after=await data(page);expect(after.resources.Action.find(a=>a.id===action.id)).toEqual(before.resources.Action.find(a=>a.id===action.id));expect(after.resources.ResponseAssessment).toEqual(before.resources.ResponseAssessment);expect(after.ramApplication).toEqual(before.ramApplication);
  await page.setViewportSize({width:683,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth)).toBeTruthy();await shot(page,'07-reviewed-reply-683');
 });
+
+
+test('source inquiry preserves every explicitly selected source when saved material enters assessment',async({page})=>{
+ await open(page,'insights','INS-0007',{tool:'virtual-assistant',question:'credit'});
+ await expect(page.locator('.retrieved-passage').first()).toBeVisible();const form=page.locator('[data-form=task-note]'),sources=form.locator('[name=evidenceVersionIds]');expect(await sources.count()).toBeGreaterThan(1);
+ const ids=[];for(let n=0;n<2;n++){ids.push(await sources.nth(n).getAttribute('value'));await sources.nth(n).check();}
+ const text='Inspect both exact source versions and resolve documentary gaps before proposing a judgment.';await form.locator('[name=text]').fill(text);const note=await save(page,form,'Save working material','task.saveNote');expect(note.sources.map(s=>s.versionId)).toEqual(ids);
+ await page.getByRole('link',{name:'Use saved material in assessment'}).click();const pane=page.locator('#ram-assistant');await pane.locator('[data-assistant-section-picker] [name=sectionId]').selectOption({index:1});await pane.getByRole('button',{name:'Open section',exact:true}).click();
+ for(const id of ids)await expect(pane.locator(`[name=evidenceVersionIds][value="${id}"]`)).toBeChecked();await expect(pane.locator('[name=instructions]')).toHaveValue(text);
+});
