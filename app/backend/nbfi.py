@@ -80,6 +80,10 @@ def read(store, period):
         now = facts(current); prior = facts(previous) if previous else [None]*3
         names = [('assets','Reported assets','PHP million','Reported total assets'), ('past_due','Past-due pledged advances','%','Past-due advances / pledged advances ×100; fictional management definition'), ('cash_cover','Cash / short-term payables','×','Cash / short-term payables; not a regulatory LCR')]
         metrics = [{'code': code, 'name': name, 'unit': unit, 'formula': formula, 'current': _value(n), 'previous': _value(p), 'change': _value(n-p) if n is not None and p is not None else None} for (code,name,unit,formula),n,p in zip(names,now,prior)]
+        if previous and current['report']['pastDueDefinition'].strip()!=previous['report']['pastDueDefinition'].strip():
+            metrics[1].update(previous=None,change=None,
+                comparisonIssue='Past-due definitions differ between quarters; no comparable previous value or percentage-point change is calculated.',
+                previousDefinition=previous['report']['pastDueDefinition'],currentDefinition=current['report']['pastDueDefinition'])
         rows = []
         for raw in current['report']['locations']:
             city = ' '.join(raw['city'].strip().split()).casefold()

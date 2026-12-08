@@ -102,3 +102,12 @@ class NBFITests(unittest.TestCase):
         with self.assertRaises(DomainError):service.command(self.s,service.IDENTITIES['officer'],body,0,key)
         with self.assertRaises(DomainError):service.command(self.s,service.IDENTITIES['portfolio-viewer'],body,0,key)
         self.assertEqual(1,len(self.s.list('NBFIFollowupDraft',nbfi.ID)))
+
+    def test_changed_management_definition_does_not_create_a_false_quarter_comparison(self):
+        source=self.s.get('EvidenceVersion',self.s.get('EvidenceDocument','EVDOC-NBFI-2026Q2')['currentVersionId'])
+        report=json.loads(source['content']);report['pastDueDefinition']='More than90days past the redemption date; different fictional management definition.'
+        self.cmd('evidence.correct',{'version':'2','content':json.dumps(report),'reason':'Correct the prior management definition.'},rid=source['documentId'])
+        data=self.read()['nbfi'];metric=data['metrics'][1]
+        self.assertEqual('12.00',metric['current']);self.assertIsNone(metric['previous']);self.assertIsNone(metric['change'])
+        self.assertIn('definitions differ',metric['comparisonIssue']);self.assertEqual(report['pastDueDefinition'],metric['previousDefinition']);self.assertIn('30days',metric['currentDefinition'].replace(' ',''))
+        self.assertEqual('30.00',data['metrics'][0]['change']);self.assertEqual('-0.80',data['metrics'][2]['change'])
