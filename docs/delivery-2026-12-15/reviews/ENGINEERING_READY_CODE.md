@@ -14,3 +14,9 @@ Earlier initial-candidate checks passed29 focused tests in34.645s, loaded all 21
 Final static delta confirmation at **81ed3d21ec438d14c9278c9dc4d5a72d2b596ebb**: only product change afterfd59 was the NBFI inquiry term pastDue→redemption. Redemption occurs in both exact source definitions and matches the lexical tokenizer. Other changes strengthen UI count assertions. NBFI backend unchanged; both P2 conclusions remain valid. Lead's subsequent62de5e7 changes only contained report scrolling and NBFI card layout; actual browser validation and CI are separate evidence.
 
 Not performed by this code reviewer: browser automation, live Azure/Power BI requests, deployment or supervisory/domain acceptance. Bounded review supports engineering review subject to final candidate CI and lead verification; it is not formal Copilot or product approval.
+
+## Bank-request context finding and recheck
+
+A subsequent bounded check on1af43e8 found a third P2: after a full-portfolio user navigated from NBFI to global bank analytics, the displayed bank facts were valid but CSV and Power BI still inherited the NBFI route institution. Both endpoints correctly rejected that context. Root reproduced local workspace200/20bank rows with both actions422 NOT_APPLICABLE. This was an integration defect, not an authorization bypass.
+
+Independent static recheck **69604bee657dacfe73d724eee1df7f5eb0e2eb1d** confirms resolved: both request anchors use the explicit selected bank or the server-authorized bank analytical detail. Backend NBFI rejection, role/token and bank action/RAM controls are byte-identical. New regression covers actual NBFI navigation, fullCSV20/noNBFI, selectedCSV1, mock report requestINS-0007 and direct NBFI rejection. Lead separately ran7 focused browser tests (45.3s) and actual8851 NBFI→bankCSV20→authenticated report successfully. The independent recheck was static; it did not claim those lead executions.
