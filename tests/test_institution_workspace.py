@@ -95,3 +95,12 @@ class InstitutionWorkspaceTests(unittest.TestCase):
         for payload in ({'period':'2026Q3','actionId':[],'responseId':'bad'},{'period':'2026Q3','actionId':'bad','responseId':{}},{'period':'2026Q3','reviewId':[]}):
             with self.assertRaises(DomainError):self.cmd('replyReview.prepare' if 'actionId' in payload else 'replyReview.save',uid('RR'),payload)
         self.assertEqual([],self.s.list('ReplyReview','INS-0007'))
+
+    def test_corrected_analytical_inputs_are_not_returned_as_current_inquiry_support(self):
+        a=self.read();metric=a['institutionHub']['financial']['selected']
+        capture=self.cmd('analytics.capture',uid('ANCAP'),{'period':'2026Q3','indicatorCode':'NPL_RATIO','factsHash':metric['factsHash']})
+        self.assertTrue(any(m['versionId']==capture['evidenceVersionId'] for m in self.read(question='current published value')['supervisoryTasks']['matches']))
+        self.cmd('analytics.adjust','ANIN-INS-0007-2026Q3-NPL_RATIO',{'period':'2026Q3','indicatorCode':'NPL_RATIO','factsHash':metric['factsHash'],'valuePercent':'7.8','reason':'Synthetic source correction.'})
+        current=self.read(question='current published value')['supervisoryTasks']
+        self.assertFalse(any(m['versionId']==capture['evidenceVersionId'] for m in current['matches']));self.assertGreater(current['staleSourceCount'],0)
+        self.assertTrue(self.s.get('EvidenceVersion',capture['evidenceVersionId']))

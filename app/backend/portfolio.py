@@ -62,6 +62,18 @@ def inventory():
                     implementationStatus=status,prototypeBehavior=status,dependency=dependency,
                     resultUse='Saved working material or exact evidence; human review and authority controls remain separate',
                     prototypeFit=task,designDecision='INSTITUTIONS_01: contextual prototype tasks, separate from dated BSP status and official services')
+    validation={
+        'virtual-assistant':'tests/test_institution_workspace.py: exact scoped lexical passages, source freshness and durable notes; no policy-answer inference validation',
+        'flora':'tests/ui/institutions.spec.js: internal operations procedure search; local repository guidance only, not BSP FLORA acceptance',
+        'erra':'tests/test_institution_workspace.py and tests/ui/institutions.spec.js: exact reply/source comparison, immutable edited wording, independent review and no authority transition; no semantic-adequacy inference validation',
+        'fss-draft':'tests/test_ram_assistant.py and tests/ui/institutions.spec.js: exact-source draft/adoption/human review; fixture tests do not prove live generation',
+        'brains':'tests/test_institution_workspace.py: scoped current-period readiness and saved human scoping notes; no automatic examination-scope validation',
+        'idea':'tests/test_analytics.py and tests/ui/institutions.spec.js: executed contiguous historical MAD baseline, source capture and review journey; no trained BSP model validation',
+        'pulse':'tests/test_capabilities.py: exact source and declared term counts; legacy illustrative example, not sentiment-model validation',
+        'alert':'tests/test_analytics.py and tests/ui/institutions.spec.js: executed OLS four-quarter baseline, holdout/persistence comparison and follow-up; no BSP forecast-accuracy validation',
+        'safr':'tests/test_institution_workspace.py: scoped document/assessment readiness and human working notes; no rating model, training or inference validation',
+        'crews':'app/backend/supervisory_tasks.py: authorized known group members and human checklist; no inferred contagion or aggregate-rating validation'}
+    for item in capabilities:item['validationEvidence']=validation[item['id']]
     systems = [
         ('SAFr–QiT', 2, 'Deployed', 'Timely financial-condition analytics; Fabric/Power BI'),
         ('TANAW', 2, 'Deployed · sandbox', 'NBFI financial-condition analytics; Fabric/Power BI'),

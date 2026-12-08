@@ -1,7 +1,7 @@
 """Authorized master coverage and task navigation; never an official BSP register."""
 from collections import Counter
-from . import analytics
-from .core import digest,require
+from . import analytics,evidence as evidence_module
+from .core import digest,require,DomainError
 
 ROSTER_GAP = 'Authoritative BSP institution IDs, licensing/status history, complete bank/NBFI coverage, official DSIB designations and a dated roster feed were not supplied.'
 
@@ -18,10 +18,15 @@ def read(store,actor,query,document):
         assessments=[a for a in store.list('Assessment',bid) if a['period']==period]
         evidence=[e for e in store.list('EvidenceVersion',bid) if e.get('period')==period]
         current_ids={d['currentVersionId'] for d in store.list('EvidenceDocument',bid)}
+        fresh=[]
+        for version in evidence:
+            if version['id'] not in current_ids:continue
+            try:evidence_module.assert_current_inputs(store,version);fresh.append(version)
+            except DomainError:pass
         actions=[a for a in store.list('Action',bid) if a.get('status')!='closed']
         concerns=[c for c in store.list('Concern',bid) if c.get('status') not in {'closed','dismissed'}]
         rows.append({**bank,'financialStatus':state,'availableMetrics':available,'metricCount':4,
-                     'evidenceCount':sum(e['id'] in current_ids for e in evidence),'assessmentCount':len(assessments),
+                     'evidenceCount':len(fresh),'assessmentCount':len(assessments),
                      'openConcerns':len(concerns),'openActions':len(actions),
                      'nextReview':min((c['nextReviewDate'] for c in concerns if c.get('nextReviewDate')),default=None)})
     selected=next(b for b in rows if b['institution_id']==iid)

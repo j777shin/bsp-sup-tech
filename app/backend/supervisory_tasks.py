@@ -38,10 +38,14 @@ def read(store,actor,iid,period,document,question=''):
     require(isinstance(question,str) and len(question)<=400,422,'INVALID_QUESTION','Keep the source-search question within400 characters.')
     sources=[v for v in store.list('EvidenceVersion',iid) if v.get('period')==period]
     heads={d['currentVersionId'] for d in store.list('EvidenceDocument',iid)}
+    current=[];stale=[]
+    for source in sources:
+        if source['id'] not in heads:continue
+        try:evidence.assert_current_inputs(store,source);current.append(source)
+        except DomainError:stale.append(source)
     terms=set(re.findall(r'[a-z0-9]{3,}',question.lower()))
     matches=[]
-    for v in sources:
-        if v['id'] not in heads:continue
+    for v in current:
         for n,line in enumerate(v['content'].splitlines(),1):
             hits=len(terms & set(re.findall(r'[a-z0-9]{3,}',line.lower())))
             if hits:matches.append({'versionId':v['id'],'title':v['title'],'qualityStatus':v['qualityStatus'],'startLine':n,'endLine':n,'quote':line,'matches':hits})
@@ -60,10 +64,10 @@ def read(store,actor,iid,period,document,question=''):
     concerns=[c for c in store.list('Concern',iid) if c.get('status') not in {'closed','dismissed'}]
     actions=[a for a in store.list('Action',iid) if a.get('status')!='closed']
     return {'notes':notes,'matches':matches[:16],
-            'sourceCount':sum(v['id'] in heads for v in sources),
+            'sourceCount':len(current),'staleSourceCount':len(stale),
             'facts':{'period':period,'openConcerns':len(concerns),'openActions':len(actions),'currentAssessments':len(assessments),
                      'approvedAssessments':sum(bool(a.get('approvedVersionId')) for a in assessments),
-                     'unverifiedSources':sum(v['id'] in heads and v.get('qualityStatus')!='verified' for v in sources),
+                     'unverifiedSources':sum(v.get('qualityStatus')!='verified' for v in current),
                      'permittedGroupMembers':[{'id':b['institution_id'],'name':b['name'],'type':b['institution_type']} for b in group]},
             'operations':OPERATIONS,
             'replyActionIds':[a['id'] for a in store.list('Action',iid) if period in action_periods(store,a)],
