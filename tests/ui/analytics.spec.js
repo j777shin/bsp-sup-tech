@@ -107,3 +107,21 @@ test('identity change disposes a full-portfolio report even if the restricted wo
  await page.locator('#open-demo-settings').click();await page.locator('#identity').selectOption('officer');
  await expect(page.getByRole('heading',{name:'Workspace unavailable'})).toBeVisible();await expect(page.getByTitle('Prior full portfolio fixture')).toHaveCount(0);expect(await page.evaluate(()=>window.__analyticsResets)).toBe(1);
 });
+
+test('bank exports and report requests use bank context after navigating from an NBFI',async({page})=>{
+ await open(page,'analytics');await identity(page,'portfolio-viewer');
+ await open(page,'institution',{institution:'NBFI-0001',assessment:'',concern:''});
+ await page.getByRole('navigation',{name:'Primary navigation'}).getByRole('link',{name:'Portfolio analytics',exact:true}).click();
+ await expect(page.locator('.analytics-scope')).toContainText('20 matching banks');
+ let href=await page.getByRole('link',{name:'Export filtered table',exact:true}).getAttribute('href');
+ expect(new URL(href,base).searchParams.get('institution')).toBe('INS-0001');
+ let response=await page.request.get(href);expect(response.status()).toBe(200);let csv=await response.text();expect(csv.trim().split(/\r?\n/)).toHaveLength(21);expect(csv).not.toContain('NBFI-0001');
+ await page.locator('#analytics-filters [name=analyticsInstitution]').selectOption('INS-0007');await apply(page);
+ href=await page.getByRole('link',{name:'Export filtered table',exact:true}).getAttribute('href');expect(new URL(href,base).searchParams.get('institution')).toBe('INS-0007');
+ response=await page.request.get(href);expect(response.status()).toBe(200);csv=await response.text();expect(csv.trim().split(/\r?\n/)).toHaveLength(2);expect(csv).toContain('INS-0007');
+ let reportContext;
+ await page.evaluate(()=>{window.powerbi={embed(canvas){canvas.innerHTML='<iframe title="Explicit bank-context test fixture" src="about:blank"></iframe>';return{on(){},setAccessToken(){}};},reset(canvas){canvas.replaceChildren();}};});
+ await page.route('**/api/powerbi/embed?*',async route=>{reportContext=new URL(route.request().url()).searchParams.get('institution');await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({available:true,accessToken:'explicit-test-only-not-a-service-token',tokenType:'Embed',allowEdit:false,reportId:'fixture-report',semanticModelId:'fixture-model',embedUrl:'https://app.powerbi.com/reportEmbed?reportId=fixture',webUrl:'https://app.powerbi.com/groups/fixture/reports/fixture',expiration:new Date(Date.now()+90000).toISOString(),source:{tablesSha256:'fixture'},publishedAt:'fixture'})});});
+ await page.getByRole('link',{name:'Power BI report',exact:true}).click();await expect(page.getByTitle('Explicit bank-context test fixture')).toBeVisible();expect(reportContext).toBe('INS-0007');
+ const direct=await page.request.get('/api/analytics/export?institution=NBFI-0001&period=2026Q3');expect(direct.status()).toBe(422);
+});
