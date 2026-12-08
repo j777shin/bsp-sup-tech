@@ -49,3 +49,7 @@ python3 app/serve.py 8772 --demo --database .local/refinement-visual.sqlite3
 ```
 
 This synthetic scenario has two distinct same-period concerns/assessments, an open exact submission and a partially received/accepted action for screenshots. It never opens `.local/supervision.sqlite3`. The UI test server uses only `.local/ui-test.sqlite3`; Python tests use temporary isolated databases. Do not reset existing user data to reproduce a screenshot.
+
+## Evidence-to-RAM increment
+
+The new assistant stays within `#/w2`: `assistant=1`, explicit `section`, optional `assistantRun`, `assistantProposal` and deliberate `assistantEvidence` context. `workspace/ram-assistant.js` renders the current/proposed comparison, exact source viewer links, gaps, human edits and outcomes. The evidence version history links into this workflow without silently choosing an assessment or section. Ordinary RAM/support/overlay section navigation clears a different section's proposal; crafted mismatched links cannot expose an apply action. Approved views remain read only. Existing view/tab navigation is unchanged. See [the increment note](evidence-ram-assistant.md) for the separate preview, server contracts and verification.

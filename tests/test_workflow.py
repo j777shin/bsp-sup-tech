@@ -135,6 +135,29 @@ class WorkflowTests(unittest.TestCase):
         self.assert_error('IMMUTABLE_RESOURCE', lambda: self.store.save('AssessmentVersion', version['id'], {'sections': []}))
         self.assertEqual(version, self.store.get('AssessmentVersion', version['id']))
 
+    def test_new_submission_freezes_demo_method_and_authority_without_rewriting_existing_versions(self):
+        historical = self.store.get('AssessmentVersion', self.store.get('Assessment', AID)['approvedVersionId'])
+        self.assertNotIn('methodology', historical)
+        self.store.close()
+        self.store = Store(self.path)
+        assessment, review = self.submit()
+        version = self.store.get('AssessmentVersion', review['versionId'])
+        self.assertEqual(historical, self.store.get('AssessmentVersion', historical['id']))
+        self.assertEqual(digest(version['methodology']), review['methodologyHash'])
+        self.assertEqual(digest(version['authorityRoute']), review['authorityRouteHash'])
+        self.assertIn('Synthetic demonstration', version['methodology']['status'])
+        self.assertEqual({section['id'] for section in version['sections']},
+                         {mapping['id'] for mapping in version['methodology']['sectionMappings']})
+        approved = self.command('assessment.review', {'decision': 'approved', 'versionId': version['id'],
+                                'reason': 'Exact content, mapping, methodology and illustrative route reviewed.'}, actor=REVIEWER)
+        decision = self.store.get('Review', review['id'])
+        self.assertEqual(review['methodologyHash'], decision['reviewedMethodologyHash'])
+        self.assertEqual(review['authorityRouteHash'], decision['reviewedAuthorityRouteHash'])
+        self.assertEqual(version['id'], approved['approvedVersionId'])
+        audit = self.store.conn.execute("SELECT details FROM audit WHERE action='assessment.review' ORDER BY sequence DESC LIMIT 1").fetchone()
+        self.assertEqual(review['methodologyHash'], json.loads(audit['details'])['reviewedMethodologyHash'])
+        self.assertEqual(historical, self.store.get('AssessmentVersion', historical['id']))
+
     def test_unauthorized_decisions_fail_without_partial_audit(self):
         assessment, review = self.submit()
         count = self.store.conn.execute('SELECT count(*) FROM audit').fetchone()[0]

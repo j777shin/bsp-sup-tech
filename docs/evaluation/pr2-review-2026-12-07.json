@@ -1,0 +1,597 @@
+{
+  "schemaVersion": "bsp-synthetic-evaluation-v1",
+  "recordedAt": "2026-12-07T14:25:38.583605Z",
+  "institutionId": "INS-0007",
+  "period": "2026Q3",
+  "businessClock": "2026-12-14T01:00:00Z",
+  "mode": "Explicit deterministic demo; synthetic data; no network/model inference",
+  "status": "passed",
+  "cases": [
+    {
+      "id": "bounded-draft",
+      "requirements": [
+        "BSP-001",
+        "BSP-002",
+        "BSP-034",
+        "BSP-035",
+        "BSP-037",
+        "BSP-038",
+        "BSP-044"
+      ],
+      "expected": "Explicit deterministic provider proposes cited draft; approved RAM is unchanged",
+      "actual": {
+        "status": "ready",
+        "provider": "deterministic-evidence-workflow/v1",
+        "approvedUnchanged": true
+      },
+      "status": "passed"
+    },
+    {
+      "id": "governed-numeric-and-quality-boundaries",
+      "requirements": [
+        "BSP-019",
+        "BSP-034",
+        "BSP-035",
+        "BSP-038",
+        "BSP-039"
+      ],
+      "expected": "Source decimals compare to a governed 0.7pp change; exact citation checks do not assert semantic truth",
+      "actual": {
+        "sourceValue": "0.068",
+        "sourceChange": "0.007",
+        "percentagePointChange": "0.7",
+        "exactPassagesVerified": true,
+        "semanticEntailmentVerified": false,
+        "qualityIssueCodes": [
+          "MISSING_VERIFICATION"
+        ]
+      },
+      "status": "passed"
+    },
+    {
+      "id": "human-rejection",
+      "requirements": [
+        "BSP-006",
+        "BSP-036"
+      ],
+      "expected": "rejected without adopting",
+      "actual": "rejected",
+      "status": "passed"
+    },
+    {
+      "id": "human-edit-and-adopt",
+      "requirements": [
+        "BSP-003",
+        "BSP-004",
+        "BSP-006",
+        "BSP-036"
+      ],
+      "expected": "Only explicit acceptance updates the selected editable section",
+      "actual": "accepted",
+      "status": "passed"
+    },
+    {
+      "id": "review-eligible-carry-forward-initial",
+      "requirements": [
+        "BSP-002",
+        "BSP-003",
+        "BSP-006"
+      ],
+      "expected": "Only eligible unchanged synthetic sections are explicitly reviewed",
+      "actual": {
+        "eligibleReviewed": 23,
+        "unreviewed": 0
+      },
+      "status": "passed"
+    },
+    {
+      "id": "self-approval-denied",
+      "requirements": [
+        "BSP-006",
+        "BSP-030",
+        "BSP-032",
+        "BSP-036"
+      ],
+      "expected": {
+        "code": "FORBIDDEN",
+        "noPartialAudit": true
+      },
+      "actual": {
+        "code": "FORBIDDEN",
+        "httpStatus": 403,
+        "noPartialAudit": true
+      },
+      "status": "passed"
+    },
+    {
+      "id": "stale-save-denied",
+      "requirements": [
+        "BSP-006",
+        "BSP-038",
+        "BSP-043"
+      ],
+      "expected": {
+        "code": "STALE_RESOURCE",
+        "noPartialAudit": true
+      },
+      "actual": {
+        "code": "STALE_RESOURCE",
+        "httpStatus": 412,
+        "noPartialAudit": true
+      },
+      "status": "passed"
+    },
+    {
+      "id": "provider-failure-preserves-manual-work",
+      "requirements": [
+        "BSP-037",
+        "BSP-039",
+        "BSP-040",
+        "BSP-044"
+      ],
+      "expected": {
+        "status": "failed",
+        "errorCode": "AI_CONNECTION_FAILED",
+        "manualUnchanged": true
+      },
+      "actual": {
+        "status": "failed",
+        "errorCode": "AI_CONNECTION_FAILED",
+        "manualUnchanged": true
+      },
+      "status": "passed"
+    },
+    {
+      "id": "late-proposal-does-not-overwrite",
+      "requirements": [
+        "BSP-006",
+        "BSP-036",
+        "BSP-038"
+      ],
+      "expected": {
+        "status": "conflicted",
+        "code": "DRAFT_CHANGED",
+        "manualUnchanged": true
+      },
+      "actual": {
+        "status": "conflicted",
+        "code": "DRAFT_CHANGED",
+        "manualUnchanged": true
+      },
+      "status": "passed"
+    },
+    {
+      "id": "review-eligible-carry-forward-resubmission",
+      "requirements": [
+        "BSP-002",
+        "BSP-003",
+        "BSP-006"
+      ],
+      "expected": "Only eligible unchanged synthetic sections are explicitly reviewed",
+      "actual": {
+        "eligibleReviewed": 23,
+        "unreviewed": 0
+      },
+      "status": "passed"
+    },
+    {
+      "id": "wrong-version-approval-denied",
+      "requirements": [
+        "BSP-003",
+        "BSP-004",
+        "BSP-006",
+        "BSP-036"
+      ],
+      "expected": {
+        "code": "EXACT_VERSION_MISMATCH",
+        "noPartialAudit": true
+      },
+      "actual": {
+        "code": "EXACT_VERSION_MISMATCH",
+        "httpStatus": 409,
+        "noPartialAudit": true
+      },
+      "status": "passed"
+    },
+    {
+      "id": "approved-ram-and-retry",
+      "requirements": [
+        "BSP-004",
+        "BSP-006",
+        "BSP-017",
+        "BSP-036",
+        "BSP-043"
+      ],
+      "expected": "Approval points to the frozen revised RAM once, with source hash/locators and prior version retained",
+      "actual": {
+        "approvedVersionId": "ASV-eef89d57c8104fda",
+        "replaySame": true,
+        "sourceInManifest": true
+      },
+      "status": "passed"
+    },
+    {
+      "id": "version-bound-methodology-and-authority",
+      "requirements": [
+        "BSP-004",
+        "BSP-006",
+        "BSP-007",
+        "BSP-019",
+        "BSP-040"
+      ],
+      "expected": "Exact demo methodology/mapping and illustrative authority hashes are reviewed; return/resubmit keeps assistant lineage",
+      "actual": {
+        "templateVersion": "synthetic-ram/v1",
+        "mappingVersion": "stable-section-identifiers/v1",
+        "independentReviewerRequired": true,
+        "methodologyHashMatches": true,
+        "authorityHashMatches": true,
+        "assistantLineageRetained": true
+      },
+      "status": "passed"
+    },
+    {
+      "id": "issue-before-authorization-denied",
+      "requirements": [
+        "BSP-007",
+        "BSP-008",
+        "BSP-036"
+      ],
+      "expected": {
+        "code": "INVALID_TRANSITION",
+        "noPartialAudit": true
+      },
+      "actual": {
+        "code": "INVALID_TRANSITION",
+        "httpStatus": 409,
+        "noPartialAudit": true
+      },
+      "status": "passed"
+    },
+    {
+      "id": "authorization-separate-from-issuance",
+      "requirements": [
+        "BSP-007",
+        "BSP-014",
+        "BSP-036"
+      ],
+      "expected": {
+        "status": "authorized",
+        "notIssued": true
+      },
+      "actual": {
+        "status": "authorized",
+        "notIssued": true
+      },
+      "status": "passed"
+    },
+    {
+      "id": "simulated-issuance",
+      "requirements": [
+        "BSP-008",
+        "BSP-044"
+      ],
+      "expected": "simulated",
+      "actual": "simulated",
+      "status": "passed"
+    },
+    {
+      "id": "unconfigured-connector-denied",
+      "requirements": [
+        "BSP-042",
+        "BSP-043",
+        "BSP-044"
+      ],
+      "expected": {
+        "code": "INTEGRATION_NOT_CONFIGURED",
+        "noPartialAudit": true
+      },
+      "actual": {
+        "code": "INTEGRATION_NOT_CONFIGURED",
+        "httpStatus": 503,
+        "noPartialAudit": true
+      },
+      "status": "passed"
+    },
+    {
+      "id": "connector-restricted-scope-denied",
+      "requirements": [
+        "BSP-030",
+        "BSP-032",
+        "BSP-043"
+      ],
+      "expected": {
+        "code": "FORBIDDEN",
+        "noPartialAudit": true
+      },
+      "actual": {
+        "code": "FORBIDDEN",
+        "httpStatus": 403,
+        "noPartialAudit": true
+      },
+      "status": "passed"
+    },
+    {
+      "id": "connector-stale-write-denied",
+      "requirements": [
+        "BSP-038",
+        "BSP-043"
+      ],
+      "expected": {
+        "code": "STALE_RESOURCE",
+        "noPartialAudit": true
+      },
+      "actual": {
+        "code": "STALE_RESOURCE",
+        "httpStatus": 412,
+        "noPartialAudit": true
+      },
+      "status": "passed"
+    },
+    {
+      "id": "connector-outage-visible",
+      "requirements": [
+        "BSP-040",
+        "BSP-043",
+        "BSP-044"
+      ],
+      "expected": {
+        "status": "retryable_failure",
+        "noDestinationRecord": true
+      },
+      "actual": {
+        "status": "retryable_failure",
+        "noDestinationRecord": true
+      },
+      "status": "passed"
+    },
+    {
+      "id": "lost-acknowledgment-visible",
+      "requirements": [
+        "BSP-040",
+        "BSP-043"
+      ],
+      "expected": "unknown outcome",
+      "actual": "unknown",
+      "status": "passed"
+    },
+    {
+      "id": "unknown-outcome-cannot-redeliver",
+      "requirements": [
+        "BSP-036",
+        "BSP-043"
+      ],
+      "expected": {
+        "code": "RECONCILIATION_REQUIRED",
+        "noPartialAudit": true
+      },
+      "actual": {
+        "code": "RECONCILIATION_REQUIRED",
+        "httpStatus": 409,
+        "noPartialAudit": true
+      },
+      "status": "passed"
+    },
+    {
+      "id": "reconcile-original-key-without-duplicate",
+      "requirements": [
+        "BSP-040",
+        "BSP-043",
+        "BSP-044"
+      ],
+      "expected": "One durable simulated receipt; source action unchanged",
+      "actual": {
+        "status": "acknowledged",
+        "destinationRecords": 1,
+        "sameIdempotencyKey": true,
+        "sourceActionUnchanged": true
+      },
+      "status": "passed"
+    },
+    {
+      "id": "partial-receipt-is-not-completion",
+      "requirements": [
+        "BSP-013",
+        "BSP-014"
+      ],
+      "expected": {
+        "received": 2,
+        "accepted": 1,
+        "required": 3
+      },
+      "actual": {
+        "accepted": 1,
+        "acceptedItemIds": [
+          "return"
+        ],
+        "received": 2,
+        "receivedItemIds": [
+          "approval",
+          "return"
+        ],
+        "required": 3
+      },
+      "status": "passed"
+    },
+    {
+      "id": "premature-closure-denied",
+      "requirements": [
+        "BSP-013",
+        "BSP-014",
+        "BSP-036"
+      ],
+      "expected": {
+        "code": "UNVERIFIED_COMMITMENTS",
+        "noPartialAudit": true
+      },
+      "actual": {
+        "code": "UNVERIFIED_COMMITMENTS",
+        "httpStatus": 409,
+        "noPartialAudit": true
+      },
+      "status": "passed"
+    },
+    {
+      "id": "officer-verification-denied",
+      "requirements": [
+        "BSP-013",
+        "BSP-030",
+        "BSP-036"
+      ],
+      "expected": {
+        "code": "FORBIDDEN",
+        "noPartialAudit": true
+      },
+      "actual": {
+        "code": "FORBIDDEN",
+        "httpStatus": 403,
+        "noPartialAudit": true
+      },
+      "status": "passed"
+    },
+    {
+      "id": "verified-action-closure",
+      "requirements": [
+        "BSP-013",
+        "BSP-014",
+        "BSP-036"
+      ],
+      "expected": "Closed action, separate open concern retained",
+      "actual": {
+        "actionStatus": "closed",
+        "concernStatus": "investigating"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "source-correction-preserves-history",
+      "requirements": [
+        "BSP-006",
+        "BSP-017",
+        "BSP-018"
+      ],
+      "expected": "Correction identifies approved work while preserving exact historical source and assessment",
+      "actual": {
+        "noticeStatus": "review_required",
+        "affectedKinds": [
+          "Action",
+          "AssessmentDraft",
+          "AssessmentVersion",
+          "AssistantManifest",
+          "AssistantProposalVersion",
+          "ClosureDecision",
+          "Response"
+        ],
+        "sourceUnchanged": true,
+        "approvedUnchanged": true
+      },
+      "status": "passed"
+    },
+    {
+      "id": "corrected-source-proposal-cannot-apply",
+      "requirements": [
+        "BSP-006",
+        "BSP-017",
+        "BSP-018",
+        "BSP-038"
+      ],
+      "expected": {
+        "status": "conflicted",
+        "code": "SOURCE_CORRECTED",
+        "draftUnchanged": true
+      },
+      "actual": {
+        "status": "conflicted",
+        "code": "SOURCE_CORRECTED",
+        "draftUnchanged": true
+      },
+      "status": "passed"
+    },
+    {
+      "id": "restricted-scope-denied",
+      "requirements": [
+        "BSP-030",
+        "BSP-032",
+        "BSP-041"
+      ],
+      "expected": {
+        "code": "FORBIDDEN",
+        "noPartialAudit": true
+      },
+      "actual": {
+        "code": "FORBIDDEN",
+        "httpStatus": 403,
+        "noPartialAudit": true
+      },
+      "status": "passed"
+    },
+    {
+      "id": "portable-scoped-package",
+      "requirements": [
+        "BSP-040",
+        "BSP-049"
+      ],
+      "expected": "Reopened JSON contains exact approved version, citations, review and action history",
+      "actual": {
+        "versionMatches": true,
+        "reviews": 2,
+        "closedActionPresent": true
+      },
+      "status": "passed"
+    },
+    {
+      "id": "restart-preserves-decisions",
+      "requirements": [
+        "BSP-006",
+        "BSP-037",
+        "BSP-043",
+        "BSP-050"
+      ],
+      "expected": "Reinitialization preserves approved version, closed action and accepted proposal",
+      "actual": {
+        "approvedVersionId": "ASV-eef89d57c8104fda",
+        "actionStatus": "closed",
+        "assistantStatus": "accepted"
+      },
+      "status": "passed"
+    }
+  ],
+  "passed": 32,
+  "failed": 0,
+  "coverageNote": "Requirement IDs identify exercised aspects, not complete BSP acceptance or approval of proposed policy, methodology or integration contracts.",
+  "requirementsExercised": [
+    "BSP-001",
+    "BSP-002",
+    "BSP-003",
+    "BSP-004",
+    "BSP-006",
+    "BSP-007",
+    "BSP-008",
+    "BSP-013",
+    "BSP-014",
+    "BSP-017",
+    "BSP-018",
+    "BSP-019",
+    "BSP-030",
+    "BSP-032",
+    "BSP-034",
+    "BSP-035",
+    "BSP-036",
+    "BSP-037",
+    "BSP-038",
+    "BSP-039",
+    "BSP-040",
+    "BSP-041",
+    "BSP-042",
+    "BSP-043",
+    "BSP-044",
+    "BSP-049",
+    "BSP-050"
+  ],
+  "unverified": [
+    "Connected Azure inference and BSP source-system access",
+    "Semantic accuracy and policy/methodology approval by BSP experts",
+    "Production operations and enterprise identity"
+  ],
+  "packageHash": "063fd11dd10e9aee30ff018c1763535879ae4f14015996f1900b5aca4ad83c65"
+}

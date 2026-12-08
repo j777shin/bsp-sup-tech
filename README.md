@@ -2,6 +2,34 @@
 
 A persistent **local, synthetic demonstration** of continuous supervision. An officer investigates a concern, inspects versioned evidence, prepares the existing RAM, submits an exact snapshot, obtains independent review, and follows an authorized action through receipt, adequacy, verification and closure. Offsite work has no examination prerequisite.
 
+## Current draft: bounded evidence-to-RAM workflow
+
+Verified 6 December 2026: default branch `main`; PR #1 merged; existing [draft PR #2](https://github.com/WBG-ITS-Innovation/bsp-sup-tech/pull/2) continues on `feat/evidence-ram-assistant`. The original analytical tabs and workflow controls remain. My work now provides contextual continuation and a schedule from the same queue; assessment preparation shows evidence, baseline, gaps, bounded steps and the next human decision.
+
+For the complete runnable demonstration, explicitly select deterministic assistance:
+
+```sh
+cd /Users/omakhlouk/bsp-sup-tech-evidence-ai
+python3 app/serve.py 8780 --demo --assistant-mode demo --database .local/pr2-demo.sqlite3 --session-cookie-name bsp_pr2_demo
+```
+
+Open **http://127.0.0.1:8780/app/**. The [runbook](docs/demo/runbook.md) also documents a separate job runner and a loopback-only full-stack Docker demo using `docker compose -f compose.demo.yaml up --build -d`. Storage and human review pauses persist. Neither option needs credentials or institutional connections. The connected mode remains the default when `--assistant-mode` is omitted and never silently falls back to a fixture.
+
+Review [before/after and complete-journey screenshots](docs/demo/screenshots.md), [actual checks](docs/demo/verification-2026-12-06.md), [all 50 requirements and current coverage](docs/requirements/traceability.csv), [integration/API contracts](docs/integrations/contracts.md), [bounded provider/tool limits](docs/ai/workflow.md) and [vendor handover](docs/vendor-handover/README.md). `python3 scripts/evaluate_demo.py` replays the complete synthetic return/resubmit/approved-RAM/action/verified-follow-up journey and exceptions without touching an interactive database. Valid citations/JSON are mechanical checks; expert semantic evaluation and live Azure/BSP integrations remain unverified.
+
+## Earlier evidence-to-RAM feature increment
+
+This branch adds an evidence-to-RAM assistant separately from PR #1. It starts at `626eb68` in the sibling `bsp-sup-tech-evidence-ai` worktree. Use its isolated preview:
+
+```sh
+cd /Users/omakhlouk/bsp-sup-tech-evidence-ai
+python3 app/serve.py 8780 --demo --database .local/evidence-ai-dev.sqlite3 --session-cookie-name bsp_evidence_ai_session
+```
+
+Open http://127.0.0.1:8780/app/ . From a selected RAM section, choose **Propose update from evidence**. Requests freeze exact source versions; reviewed proposals can be edited, rejected or explicitly applied to the working section. The real Azure adapter has no simulated fallback. Without approved configuration the UI reports **AI connection not configured** and retains the draft. See [setup, demonstration, correctness and verification](docs/evidence-ram-assistant.md), including the exact missing settings, [screenshots](docs/evidence-ram-assistant-screenshots.md) and the distinction between automated test output and a live model call. Original prototype views and workflows remain available.
+
+The [3 December Azure discovery report](docs/azure-live-verification-2026-12-03.md) records the authenticated read-only investigation, visible embedding-only candidate, lab authorization error and exact allocation information still needed before live inference.
+
 ## Run on macOS
 
 Verified with Python **3.9.6**, SQLite **3.51.0** (check your version below), Node **22.23.2** and npm **10.9.8**. The application itself uses the Python standard library and native JavaScript modules; no Python packages, API credentials or database service are needed. Node/npm are for verification only.
@@ -61,13 +89,13 @@ npx playwright install chromium
 npm run test:ui
 ```
 
-On this Mac, Playwright uses the installed Google Chrome if present. Otherwise it uses Playwright Chromium. If browser download fails because of a corporate certificate chain, configure your approved CA trust; do not disable TLS verification. UI tests use a freshly reset **`.local/ui-test.sqlite3` on port 8766**, never the interactive database. Screenshots are written under `.local/screenshots/`; failing test artifacts go under ignored `test-results/`. No bundler/build is required: the checked ES modules are served directly. CI runs syntax, Python integration and Playwright checks; it contains no deployment step.
+On this Mac, Playwright uses the installed Google Chrome if present. Otherwise it uses Playwright Chromium. If browser download fails because of a corporate certificate chain, configure your approved CA trust; do not disable TLS verification. On this feature branch, UI tests use freshly reset **`.local/ui-test.sqlite3` on port8781** and a separate **`.local/assistant-ui-test.sqlite3` on port8782** for explicitly labeled test-provider scenarios, never the interactive database. The original review ports8765/8766 are left alone. Screenshots are written under `.local/screenshots/`; failing test artifacts go under ignored `test-results/`. No bundler/build is required: the checked ES modules are served directly. CI runs syntax, Python integration and Playwright checks; it contains no deployment step.
 
 ```sh
 python3 -m app.backend.worker
 ```
 
-This evaluates overdue obligations transactionally using the fixed scenario clock and deduplicates escalation-review work. It does not approve actions or fabricate responses. Draft generation has a separate small in-process worker: it persists queued/running/terminal states and calls its provider outside database transactions. Interrupted running jobs become explicit failures on restart.
+This runs one generation/assistant/deadline cycle using the fixed scenario clock and deduplicates escalation-review work. It does not approve actions or fabricate responses. Add `--database .local/pr2-demo.sqlite3 --assistant-mode demo --watch` to use it as the separate persistent queue owner with an API started using `--workers external`. Otherwise the API retains its embedded generation workers. Use one queue owner per database and matching assistant modes. Interrupted running jobs become explicit failures on worker restart; completed proposals and human decisions remain.
 
 ## Evidence and indicator imports
 
@@ -103,6 +131,8 @@ Identical document versions/hashes and observation identities/hashes are idempot
 | Evidence limits/import/correction | `app/backend/evidence.py` |
 | Decimal calculations, definitions, rules/evaluations | `app/backend/indicators.py` |
 | Simulated provider interface and persisted runs | `app/backend/generation.py` |
+| Bounded assistant, tools, Azure transport and model tool loop | `app/backend/{ram_assistant,assistant_tools,ai_provider,ai_tool_provider}.py` |
+| Simulated delivery/reconciliation contract harness | `app/backend/integrations.py` |
 | HTTP transport/static allowlist | `app/backend/http.py` |
 
 See the [screen map and UI editing guide](docs/ui-screen-map.md), [before/after screenshot gallery](docs/ui-refinement-screenshots.md), [implementation status](docs/implementation-status.md), [architecture and migrations](docs/architecture.md), [verification evidence](docs/verification.md) and [contribution guide](CONTRIBUTING.md).
@@ -111,7 +141,7 @@ See the [screen map and UI editing guide](docs/ui-screen-map.md), [before/after 
 
 Working: SQLite persistence, exact-version assessment/finding review, evidence content/citations/imports, observations/rules, actions/responses/verification/closure, approved extensions, escalation reviews, handback, scoped exports and management drilldowns.
 
-Simulated: identities, fixture approvals/history, drafting provider, explicitly simulated dispatch. Manually recorded dispatch is a local record of an external reference, not transmission. Drafting assistance is secondary within the selected editable assessment and requires explicit sources, preview and insertion. Live AI, institutional connectors, enterprise authentication and external reporting queues remain unconfigured/planned. No inference or institutional data transmission occurs. Provider integration requires approved configuration and a separately authorized credential setup; there is no key in this project.
+Simulated: identities, fixture approvals/history, legacy drafting provider, explicitly selected deterministic assistant and simulated dispatch/reconciliation. Manually recorded dispatch is a local record of an external reference, not transmission. Assistance requires explicit sources, preview and draft-only adoption. The connected Azure adapter supports bounded model-selected read tools and has mocked transport coverage; no live inference succeeded in this review. Approved Azure endpoint/text deployment/API/auth/network, institutional connectors, enterprise authentication and external reporting queues remain dependencies. There is no institutional transmission, credential provisioning or fixture fallback reported as live AI.
 
 BSP confirmation is still needed for legal deadlines, approval authority, scope precedence, threshold levels, SAFr scales/aggregation, the proposed NPL formula’s overlapping inputs, and exceptional closure. No automatic supervisory rating calculation is asserted.
 
@@ -125,4 +155,4 @@ python3 scripts/reset-local.py
 
 For an alternate local database, pass only its file name, e.g. `python3 scripts/reset-local.py colleague.sqlite3`. The script accepts no paths or database URLs and refuses symlinks. Restart with `--demo` to seed again. The legacy generator needs the untracked `refs/dsp_data_model.json`; the committed fixture and backend repeatable seed do not require it.
 
-The existing `Dockerfile`, `compose.yaml` and production scripts remain the **legacy static deployment**, which does not serve this new API. They were not run or modified. This branch is local/demo work; production backend hosting, enterprise security and migration planning require a separate reviewed deployment change. Do not deploy this feature branch using the old guide.
+The existing `Dockerfile`, `compose.yaml` and production scripts remain the **legacy static deployment**, which does not serve this API. The separate **`Dockerfile.demo` / `compose.demo.yaml`** packages the frontend/API/assets, queue worker and persistent demo storage on host loopback. See [the runbook](docs/demo/runbook.md) and [actual verification](docs/demo/verification-2026-12-06.md). This is local/demo work; production runtime, enterprise identity/security, migration and operations need a separate reviewed change. Do not deploy this feature branch using the old guide.

@@ -1,6 +1,6 @@
 # Docker and HTTPS deployment
 
-> This guide describes the legacy static prototype. The supervision-upgrade branch adds a local Python/SQLite API that this nginx setup does not serve. Do not deploy this branch with these scripts; see README.md for local operation and the separate production-hosting limitation.
+> This guide describes the legacy static prototype. This nginx setup does not serve the Python/SQLite API. Use the separate [local full-stack demo runbook](docs/demo/runbook.md) and `compose.demo.yaml` for synthetic review. These legacy scripts are not the demo configuration and were not run. Production hosting remains a separately reviewed dependency.
 
 This serves the static app at `https://<server-ip>.nip.io` with Nginx and
 Let's Encrypt. The server needs Docker Compose, a public IPv4 address, and

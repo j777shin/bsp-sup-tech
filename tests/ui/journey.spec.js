@@ -63,6 +63,9 @@ test('officer and reviewer complete the persistent supervisory journey',async({p
 });
 
 test('context, keyboard evidence, field conflicts, zoom and legacy links',async({page,context})=>{
+  // This scenario performs 24 full page loads plus responsive and second-editor checks.
+  // Keep individual assertion waits unchanged; allow the complete CI journey to finish.
+  test.setTimeout(60000);
   for(const screen of ['home','institutions','w1','w2','w3','concerns','w4','evidence','w5','w6','w7','w8','drafting','c1','m1','overview','flow','coverage','scenarios']){await open(page,screen,otherFixture);await expect(page.locator('#screen')).not.toContainText('Screen error');expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth)).toBeTruthy();}
   await open(page,'institutions',otherFixture);await page.getByRole('link',{name:'Open institution',exact:true}).filter({hasText:'Open institution'}).last().click();await expect(page.getByRole('heading',{name:'Current assessments'})).toBeVisible();await page.locator('#screen').getByRole('link',{name:'Risk-area dashboard',exact:true}).click();await expect(page.locator('.indicator-trend').first()).toBeVisible();await page.getByRole('link',{name:'Liquidity',exact:true}).click();await expect(page).toHaveURL(/risk=liquidity/);
   await open(page,'c1/thresholds',otherFixture,{code:'CAR'});await expect(page.locator('#library-filter [name=libraryCode]')).toHaveValue('CAR');await expect(page.locator('#screen')).toContainText('Capital adequacy');

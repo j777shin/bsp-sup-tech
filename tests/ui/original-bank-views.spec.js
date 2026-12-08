@@ -29,7 +29,7 @@ test('risk dashboard restores full source history, threshold lines, peers and re
  await npl.getByText('View reported data and source details',{exact:true}).click();await expect(npl).toContainText('Selected source series');await expect(npl.getByRole('link',{name:'Inspect linked submission'})).toBeVisible();
  const submission=data.prototypeViews.risk.submissions.find(s=>data.prototypeViews.risk.validations[s.submission_id]?.length)||data.prototypeViews.risk.submissions[0];
  await panel(page,'Latest submissions and validation issues').locator(`a[href*="submission=${submission.id}"]`).click();await expect(page.getByRole('heading',{name:'Submission detail',exact:true})).toBeVisible();await expect(panel(page,'Submission detail')).toContainText(submission.report_type);
- await page.getByRole('navigation',{name:'Risk area'}).getByRole('link',{name:/Liquidity/}).click();await expect(page).toHaveURL(/risk=liquidity/);await expect(page.locator('[data-indicator-code]').first()).toBeVisible();
+ await page.getByRole('navigation',{name:'Risk area'}).getByRole('link',{name:/Liquidity/}).click();await expect(page).toHaveURL(/risk=liquidity/);await expect(page.getByRole('heading',{name:'Liquid assets to deposits',exact:true})).toBeVisible();await expect(page.locator('[data-indicator-code]').first()).toBeVisible();
  await page.locator('[name=analysisBasis]').selectOption('consolidated');await page.getByRole('button',{name:'Apply reporting basis'}).click();await expect(page).toHaveURL(/analysisBasis=consolidated/);await expect(page.locator('#screen')).toContainText(/No reported observations|No observation was reported for this quarter/);await expect(page.locator('.indicator-trend')).toHaveCount(0);
 });
 

@@ -1,3 +1,4 @@
+import {render as actionAssistant,bind as bindActionAssistant} from './action-assistant.js';
 import {actionTabs,sourceActionView,bindActionSources} from './action-sources.js';
 import { esc, text, label, status, date, dateTime, periodLabel, person, list, find, selectedAssessment, selectedConcern, head, section, table, field, area, options, submit, reason, empty, asOf, versionDetails } from '../components.js';
 import { evidenceChoice, citations } from '../evidence.js';
@@ -87,7 +88,7 @@ function proposal(d, route) {
   const concerns = list(d, 'Concern').filter(concern => !['closed', 'dismissed'].includes(concern.status));
   const chosenConcern = selectedConcern(d, route);
   const findings = list(d, 'Finding').filter(finding => finding.approvedVersionId && (!chosenConcern || finding.concernId === chosenConcern.id));
-  return `<details class="panel edit-panel" id="propose-action" ${route.query.compose === 'action' ? 'open' : ''}><summary>Propose action</summary><p class="small muted">Link the proposed terms to an open concern and separately approved finding. Authorization and issuance follow as distinct steps.</p>${form('action-propose', null, `<label>Concern<select name="concernId" required><option value="">Choose an open concern</option>${options(concerns.map(concern => [concern.id, concern.title]), chosenConcern?.id || '')}</select></label><label>Approved finding<select name="findingVersionId" required><option value="">Choose an approved finding</option>${options(findings.map(finding => [finding.approvedVersionId, find(d, 'FindingVersion', finding.approvedVersionId)?.title || 'Approved finding']), '')}</select></label>` + area('terms', 'Proposed action terms') + field('deadline', 'Proposed response and commitment deadline', '', 'date') + area('requiredItems', 'Required information — one item per line') + area('commitments', 'Required commitments — one per line') + submit('Propose action'), '', 'form-grid')}</details>`;
+  return `<details class="panel edit-panel" id="propose-action" ${route.query.compose === 'action' ? 'open' : ''}><summary>Propose action</summary><p class="small muted">Link the proposed terms to an open concern and separately approved finding. Authorization and issuance follow as distinct steps.</p>${actionAssistant(d,route)}${form('action-propose', null, `${route.query.actionAssistantDecision?`<input type="hidden" name="assistantDecisionId" value="${esc(route.query.actionAssistantDecision)}">`:''}<label>Concern<select name="concernId" required><option value="">Choose an open concern</option>${options(concerns.map(concern => [concern.id, concern.title]), chosenConcern?.id || '')}</select></label><label>Approved finding<select name="findingVersionId" required><option value="">Choose an approved finding</option>${options(findings.map(finding => [finding.approvedVersionId, find(d, 'FindingVersion', finding.approvedVersionId)?.title || 'Approved finding']), '')}</select></label>` + area('terms', 'Proposed action terms') + field('deadline', 'Proposed response and commitment deadline', '', 'date') + area('requiredItems', 'Required information — one item per line') + area('commitments', 'Required commitments — one per line') + submit('Propose action'), '', 'form-grid')}</details>`;
 }
 function transferPackage(d, record, index, href) {
   const version = find(d, 'HandbackVersion', record.versionId);
@@ -170,7 +171,7 @@ export function bind(root, api) {
       if (error) error.hidden = true;
       const validation = message => { if (error) { error.hidden = false; error.textContent = message; error.tabIndex = -1; error.focus(); } else api.announce(message, true); return null; };
       const call = (name, resource, payload, id = null) => api.command(name, resource, payload, formElement, id);
-      if (type === 'action-propose') return call('action.propose', null, { concernId: values.concernId, findingVersionId: values.findingVersionId, terms: values.terms, deadline: values.deadline, requiredItems: values.requiredItems.split('\n').filter(value => value.trim()).map((value, index) => ({ id: 'item-' + (index + 1), label: value.trim() })), commitments: values.commitments.split('\n').filter(value => value.trim()).map((value, index) => ({ id: 'commit-' + (index + 1), label: value.trim(), required: true, deadline: values.deadline })) }, formElement.dataset.createId ||= 'ACT-' + crypto.randomUUID());
+      if (type === 'action-propose') return call('action.propose', null, { concernId: values.concernId, findingVersionId: values.findingVersionId, terms: values.terms, ...(values.assistantDecisionId?{assistantDecisionId:values.assistantDecisionId}:{}), deadline: values.deadline, requiredItems: values.requiredItems.split('\n').filter(value => value.trim()).map((value, index) => ({ id: 'item-' + (index + 1), label: value.trim() })), commitments: values.commitments.split('\n').filter(value => value.trim()).map((value, index) => ({ id: 'commit-' + (index + 1), label: value.trim(), required: true, deadline: values.deadline })) }, formElement.dataset.createId ||= 'ACT-' + crypto.randomUUID());
       if (type === 'action-authorize') {
         if (!(await api.confirm({ title: 'Authorize this action?', message: action.terms, confirmLabel: 'Authorize action' }))) return null;
         return call('action.authorize', action, { reason: values.reason, termsHash: action.termsHash });
@@ -214,4 +215,5 @@ export function bind(root, api) {
       return result;
     };
   });
+  bindActionAssistant(root,api);
 }

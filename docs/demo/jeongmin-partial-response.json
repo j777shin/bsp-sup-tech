@@ -1,0 +1,22 @@
+[
+  {
+    "period": "2026Q3",
+    "receivedDate": "2026-12-14",
+    "version": "1",
+    "sourceOwner": "Fictional institution reporting team",
+    "documentId": "DOC-JEONGMIN-NPL-RESPONSE",
+    "title": "NPL reconciliation — synthetic response",
+    "qualityStatus": "unverified",
+    "content": "FICTIONAL RESPONSE — Sample Thrift Bank 07, Q3 2026.\nReceived in the scenario on 14 December 2026.\nThe portfolio reconciliation matches the published source: NPL ratio 6.8%; previous period 6.1%; movement 0.7 percentage points.\nThis return supports the information request; it does not establish that approval records or remediation are complete."
+  },
+  {
+    "period": "2026Q3",
+    "receivedDate": "2026-12-14",
+    "version": "1",
+    "sourceOwner": "Fictional institution reporting team",
+    "documentId": "DOC-JEONGMIN-PARTIAL-APPROVALS",
+    "title": "Partial approval records — synthetic response",
+    "qualityStatus": "incomplete",
+    "content": "FICTIONAL PARTIAL RESPONSE — Sample Thrift Bank 07.\nOnly sampled file CF-01 has its updated approval page. CF-02 and CF-03 remain missing.\nThis incomplete packet cannot establish completion of the documentation commitment."
+  }
+]
