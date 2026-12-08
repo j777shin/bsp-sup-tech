@@ -89,7 +89,7 @@ class ProcessRestartTests(unittest.TestCase):
                 response_id = action['responseIds'][-1]
                 command('action.assessResponse', {'responseId': response_id, 'itemAssessments': [{'itemId': 'portfolio', 'accepted': True, 'reason': 'Coverage and adequacy independently assessed.'}], 'reason': 'Required response evidence is adequate.'}, resource_id=action_id, identity='reviewer')
                 command('action.verify', {'commitmentId': 'monitoring', 'evidenceVersionIds': [EVID], 'reason': 'Independent evidence-backed verification completed.'}, resource_id=action_id, identity='reviewer')
-                closed = command('action.close', {'reason': 'All required evidence accepted and commitment independently verified.'}, resource_id=action_id, identity='reviewer')
+                closed = command('action.close', {'reason': 'All required evidence accepted and commitment independently verified.', 'nextReviewDate': '2027-03-31'}, resource_id=action_id, identity='reviewer')
                 self.assertEqual(closed['status'], 'closed')
                 response = store.get('Response', response_id)
                 closure = store.get('ClosureDecision', closed['closureDecisionIds'][-1])

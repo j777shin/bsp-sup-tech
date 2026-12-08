@@ -79,7 +79,7 @@ class ReviewerWorkTests(unittest.TestCase):
         self.assertEqual(closure[0]['followUpKind'],'closure')
         self.assertEqual(closure[0]['status'],'awaiting_closure')
         self.assertIsNone(closure[0]['dueDate'])
-        self.command('action.close',action['id'],{'reason':'All required work verified and required information accepted'},'reviewer')
+        self.command('action.close',action['id'],{'reason':'All required work verified and required information accepted', 'nextReviewDate': '2027-03-31'},'reviewer')
         self.assertFalse(self.queue())
 
     def test_verification_requires_accepted_specific_claim_and_closure_requires_full_coverage(self):

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DSP sprint prototype · capability map (8 Dec 2026)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=block" rel="stylesheet">
+<link rel="stylesheet" href="diagram.css">
+<style>
+body{width:2060px;padding:28px 30px}
+header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:4px solid var(--navy);padding-bottom:10px}
+header h1{font-size:29px;letter-spacing:-.01em}
+header .src{font:12.5px var(--mono);color:var(--muted);text-align:right}
+.task{display:flex;gap:14px;align-items:center;border:1.5px solid var(--line);border-radius:8px;padding:12px 16px;margin:16px 0 14px}
+.task>b{font:700 13px Inter;letter-spacing:.1em;color:var(--muted);flex:none;width:120px}
+.task ol{display:flex;flex-wrap:wrap;gap:8px 6px;margin:0;padding:0;list-style:none;align-items:center}
+.task li{border:1.5px solid var(--line);border-radius:16px;padding:5px 12px;font-size:14px}
+.task li em{font-style:normal;font-weight:700;color:var(--navy)}
+.task li.new{border:1.5px dashed var(--delta)}
+.task i{color:var(--faint);font-style:normal}
+.grid{display:grid;grid-template-columns:168px repeat(6,1fr);gap:10px}
+.colhead{background:var(--navy);color:#fff;border-radius:5px;padding:9px 12px 10px}
+.colhead .m{font:12px var(--mono);opacity:.8}
+.colhead h2{font-size:18px;margin-top:2px}
+.colhead p{font-size:12.5px;opacity:.9}
+.colhead.ctrl{background:#9a5b00}
+.rowhead{border-left:6px solid var(--navy);background:#edf2f8;border-radius:4px;padding:12px 12px}
+.rowhead h2{font-size:28px;color:var(--navy)}
+.rowhead b{display:block;font-size:15px;margin-top:2px}
+.rowhead span{display:block;font-size:12.5px;color:var(--muted);margin-top:8px}
+.rowhead.p2{border-left-color:#2b82b0}.rowhead.p2 h2{color:#2b6f96}
+.rowhead.p3{border-left-color:#8a96a3;background:#f3f5f7}.rowhead.p3 h2{color:#5b6673}
+.cell{background:#edf2f8;border-radius:4px;padding:7px;display:flex;flex-direction:column;gap:7px}
+.cell.p2{background:#eaf3f8}.cell.p3{background:#f3f5f7;padding:12px 14px;font-size:13.5px;color:var(--muted)}
+.cell.p3 b{color:var(--ink);font-weight:600}
+.card{background:#fff;border:1px solid #d7dee6;border-left:4px solid var(--real);border-radius:4px;padding:9px 10px 9px 10px;display:grid;grid-template-columns:24px 1fr;gap:0 8px}
+.card.ai{border-left-color:var(--ai)} .card.h{border-left-color:var(--navy)}
+.card.new{border:1.5px dashed var(--delta);border-left:4px solid var(--delta);background:#fff9f6}
+.badge{width:22px;height:22px;border-radius:5px;display:grid;place-items:center;color:#fff;font:700 12px/1 Inter;background:var(--real);margin-top:1px}
+.ai .badge{background:var(--ai);border-radius:50%;font-size:10.5px}
+.h .badge{background:var(--navy)}
+.new .badge{background:var(--navy)}
+.card h3{font-size:15px;line-height:1.22}
+.card p{font-size:13px;color:#33404e;margin-top:3px;line-height:1.34}
+.card p.todo{color:var(--partial);font-size:12.5px}
+.card .bsp{font:11.5px var(--mono);color:var(--faint);margin-top:6px}
+.card .tags{grid-column:2;margin-top:6px;gap:4px}
+.card .tags .tag,.card .tags .st,.card .tags .delta{font-size:10.5px;padding:2px 5px}
+.foot{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px;margin-top:14px}
+.panel{border:1.5px solid var(--line);border-radius:8px;padding:12px 16px}
+.panel h2{font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.panel p{font-size:14px}
+.panel mark{background:none;color:inherit}
+.legend{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;border:1.5px solid var(--line);border-radius:8px;padding:12px 16px;margin-top:12px;font-size:13.5px}
+.legend b{font-size:14px;margin-right:6px}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+.legend small{color:var(--muted);font-size:12.5px}
+.lb{width:20px;height:20px;border-radius:5px;display:inline-grid;place-items:center;color:#fff;font:700 11px Inter}
+</style>
+</head>
+<body>
+<header>
+  <h1>DSP sprint prototype · capability map</h1>
+  <div class="src">Columns and rows follow the BSP supervisory capability map (sheet 2)<br>Status labels checked against main, 8 Dec 2026</div>
+</header>
+<div class="task"><b>THE ONE TASK</b><ol>
+  <li>A signal for bank DEMO-001 appears in <em>Lara</em>’s queue</li><i>→</i>
+  <li>she records concern CON-001 and chooses assess; the indicator is already in the RAM with source and date; the agent drafts the section rationale, she edits</li><i>→</i>
+  <li><em>Teresa</em> reviews the exact version, returns once, then approves</li><i>→</i>
+  <li><em>Antonio</em> chooses direct action and authorises it; the implementation owner is named</li><i>→</i>
+  <li><em>Teresa</em> verifies the response; <em>Antonio</em> approves closure</li><i>→</i>
+  <li>the concern’s next review and the tickler are updated</li>
+</ol></div>
+
+<div class="grid" id="grid"></div>
+
+<div class="foot">
+  <div class="panel"><h2>Human decision points · never automated</h2><p>Disposition of a signal (monitor / clarify / assess / act) · <mark>supervisory response choice (monitor / direct action / examine)</mark> · rating confirmation and any overlay · acceptance or rejection of an AI draft · approval of an assessment version · authorisation of a supervisory action · verification of a response · approval of closure. AI drafts and suggests; the supervisor decides and the record shows who, under which authority.</p></div>
+  <div class="panel"><h2>Tested on Thursday</h2><p>Observed task completion (time to disposition, retyping avoided, rationale present) · review, return and version controls · agent exceptions (citations, missing or conflicting evidence, tool failure, review gate) · closure writes the next review and outcome to the concern · ranked findings and a Friday retest script.</p></div>
+  <div class="panel"><h2>For Friday</h2><p>Every capability above leaves with its WORKING / SIM / PARTIAL / NOT BUILT label, an owner, a measurable outcome and a readiness criterion. PARTIAL cards name what is missing. P1 is the candidate 2027 module set; P2 and P3 feed the phased roadmap and the retain / integrate / migrate decision.</p></div>
+</div>
+<div class="legend">
+  <b>Legend</b>
+  <span><i class="lb" style="background:var(--real)">A</i>Automated <small>system does it, no judgment involved</small></span>
+  <span><i class="lb" style="background:var(--ai);border-radius:50%">AI</i>AI-assisted <small>drafts or suggests, labelled and cited, supervisor approves</small></span>
+  <span><i class="lb" style="background:var(--navy)">H</i>Human-led <small>supervisory judgment and authority</small></span>
+  <span><span class="tag code">W#</span><small>prototype code</small></span>
+  <span><span class="tag person">name</span><small>persona from the preparation pack</small></span>
+  <span><span class="st real">WORKING</span><small>runs in the prototype on synthetic data</small></span>
+  <span><span class="st sim">SIM</span><small>interface defined, fixture behind it</small></span>
+  <span><span class="st partial">PARTIAL</span><small>runs, but a claimed part is missing (in red on the card)</small></span>
+  <span><span class="st notbuilt">NOT BUILT</span><small>mock or requirement only</small></span>
+</div>
+<script>
+const COLS=[['Stage 01','Prepare','Institution, evidence and planning'],['Stage 02','Detect','Signals, context and triage'],['Stage 03','Assess and review','Judgement, examination and approval'],['Stages 04–05','Coordinate and act','Authority, response and follow-up'],['Stage 06','Learn and records','Continuity, outcomes and policy'],['Across all stages','Shared controls','Methods, access and service governance']];
+const S={real:'<span class="st real">WORKING</span>',sim:'<span class="st sim">SIM source</span>',simp:'<span class="st sim">SIM provider</span>',simo:'<span class="st sim">SIM</span>',pat:'<span class="st real">WORKING pattern</span>',partial:'<span class="st partial">PARTIAL</span>',nb:'<span class="st notbuilt">NOT BUILT</span>'};
+const d=t=>'', w=(...c)=>c.map(x=>`<span class="tag code">${x}</span>`).join(''), p=n=>`<span class="tag person">${n}</span>`;
+// [type, title, text, todo, bsp, tags]
+const P1=[
+ [['a','One view of a bank','Baseline tiles for every bank: impact rating with date, open directives and requests, the tickler. Closure outcomes and the next review land here.','','Common institution view',w('W1')+p('Lara')+S.real+S.sim],
+  ['a','Evidence linked to the work','Versioned evidence with source owner, period and hash. A correction flags affected reviews and keeps the basis that was reviewed.','','Evidence linked to the work',w('W2','W4')+p('Lara')+S.real+d('added')]],
+ [['a','Risk-area panel with thresholds','Indicator vs unit threshold, trend, peer band, drill-down to the submission and its validation record.','','Common risk dashboards',w('W7')+p('Lara · Paolo')+S.real+S.sim],
+  ['h','Signals queue → recorded disposition','IDEA, SFI Pulse, threshold and compliance signals in one list, each decision with a reason.','To do: monitor / clarify / assess / act written to the concern (7 legacy types today); a threshold breach raises a signal; ALERT rows.','Signals and recorded disposition',w('W3')+p('Lara')+S.partial+S.sim+d('relabelled')]],
+ [['a','Indicators already in the RAM','SAFr-QiT values in the cells with source and period. No computed inherent risk or roll-up until BSP confirms the scales and aggregation.','To do: show the indicator definition version.','Assessment and RAM',w('W2')+p('Lara')+S.partial+d('relabelled')],
+  ['ai','Bounded agent step','Drafts RAM section rationale and action wording from approved inputs only, every item cited; Lara accepts, edits or rejects.','To do: BLOCKED on missing or conflicting evidence; “AI drafted, not yet reviewed” banner.','Governed AI assistance',w('W2','W6')+p('Lara · Elena')+S.partial+S.pat+S.simp+d('relabelled')],
+  ['h','Judgment, rationale, overlay','Rationale required to save; an overlay or override needs a reason and an approver; evidence linked to the cell; the rating is never the agent’s.','','Assessment and RAM',w('W2')+p('Lara · Teresa')+S.real],
+  ['h','Approve the exact version','Submit freezes evidence and method versions; return creates a successor; approval binds the submitted version; changed evidence is flagged on the version under review.','','Exact-version review',w('W2','W5')+p('Teresa')+S.real]],
+ [['h','Supervisory response choice','After approval the decision authority records monitor, direct action or examine, with a reason. Today the officer simply proposes an action.','','Authorised supervisory action',w('W6')+p('Antonio')+S.nb+d('new')],
+  ['h','Direct action from offsite','Approved finding → exact terms → authorisation → issuance; concern, finding and action stay linked.','To do: Division Chief authorises (Teresa today); named implementation owner.','Authorised supervisory action',w('W6')+p('Lara · Antonio · Teresa')+S.partial+d('relabelled')],
+  ['h','Response and verified closure','Receipt, adequacy and verification recorded separately; extend or escalate; close or reopen with a reason.','To do: return defects; closure authority separate from the verifier.','Response and verified closure',w('W6')+p('Lara · Teresa')+S.partial+d('relabelled')],
+  ['a','Issue and confirm delivery','Issuance is simulated or recorded by reference. The delivery adapter (retry, reconcile before retry) exists but is not wired to W6.','','Response and verified closure',w('W6')+'<span class="st sim">SIM</span>'+d('added')]],
+ [['a','Continuing record at closure','Closure sets the concern’s next review and adds the outcome to the concern and the tickler; reopening is recorded too. The concern’s status stays the officer’s call.','','Permanent institutional history',w('W6','W1')+p('Teresa')+S.real+d('built 8 Dec')],
+  ['h','Management view','Open signals, overdue actions, ratings with rationale, workload by department; drill into the audit trail; escalation. Read-only.','','Portfolio oversight',w('M1')+p('Antonio')+S.real+d('moved from P2')]],
+ [['a','Institution scope and separation','Officer, reviewer and restricted officer see only their institutions; the reviewer is never the author; one fixed review route.','To do: Division Chief identity; verifier is not the closer.','Authority, access and evidence',p('Teresa · Lara')+S.partial+d('relabelled')],
+  ['a','Source, version and date on everything','Every indicator, signal and draft says where it came from and when, but the fields differ by record type.','To do: one provenance envelope (source system, version, retrieved at, hash).','Authority, access and evidence',p('Paolo · Nicolas')+S.partial+d('relabelled')],
+  ['a','Run trace and audit log','Each agent run shows inputs read, output, status, reviewer and outcome; every command is logged with its authority; receipts make a retried command safe.','','Governed AI assistance',p('Elena')+S.real]]
+];
+const P2=[
+ [['a','Supervisory Activity Calendar','Offsite, onsite, thematic and follow-up work with owners, handovers and overdue items; would read AIM once live. Today only a schedule built from queue due dates.','','Supervisory Activity Calendar',p('Janelle · Antonio')+S.nb+d('relabelled')]],
+ [['a','Requests and evidence tracker','Create, issue, receive and assess requests; received and accepted evidence linked to the concern.','To do: authorise step before issue.','Requests and evidence intake',w('W4')+p('Lara · Camille')+S.real+d('relabelled')],
+  ['ai','Weekly AI signal summary','Cited draft across a bank’s week of signals; approve, edit or reject the exact version with a reason; approved text goes to the tickler.','','Governed AI assistance',w('W8')+p('Lara')+S.pat+S.simp+d('relabelled')]],
+ [['h','Specialist view on the same institution','Ramon adds domain evidence and challenge to the shared concern, visible to the portfolio team. No specialist identity yet.','','Examination and working papers',w('W2')+p('Ramon')+S.nb+d('relabelled')]],
+ [['a','Workflow and follow-up management','Link tasks and handovers with AIM, ROAM and eDTS; manage deviations and stalled work; reconcile status with owners.','','Workflow and follow-up management',p('Antonio')+S.nb+d('added')]],
+ [['h','Handback and records custody','The receiving owner accepts the exact assessment and open-action manifest.','To do: records custody beyond a text field; acceptance, retention and disposal.','Handback, archive and custody',p('Lara')+S.partial+d('added')]],
+ [['h','Threshold owned and versioned','Publishing a rule creates an effective-dated successor and keeps old evaluations and the method used at the time.','To do: owner (Paolo), separate approval, scopes beyond one institution.','Methods administration and impact',w('C1')+p('Paolo')+S.partial+d('relabelled')],
+  ['ai','AI service register','Purpose, owner, status, permitted users, sources and review point per service; filled with BSP on Tuesday.','','Governed AI assistance',p('Elena')+S.nb+d('relabelled')]]
+];
+const P3=[
+ '<b>Phase 1 data collection</b> (validation, locking, corrections) · BRAINS examination preparation aligned with DSP planning and assignments',
+ '<b>Live connections</b> to SAFr-QiT, IDEA, SFI Pulse and ALERT · ALERT 2.0 and CREWS · non-bank and conglomerate indicators · document extraction',
+ '<b>Examination working papers</b> (Phase 4, W5) · scoping agent · SAFr prediction and consistency checks · a real AI provider behind the contract',
+ '<b>Product-specific authority matrices</b> incl. Monetary Board routes · multi-level approval chains · dispatch through the institution portal (ORAS) · AIM / eDTS connections',
+ '<b>Records retention and disposal</b> · SReP coexistence and migration with history and permissions · licensing records custody (Phase 6) · archive, transmittal',
+ '<b>Enterprise sign-on</b> · extended data integration (CUBE republication, source-correction notices) · integration monitoring and recovery · availability and performance targets'];
+const card=([t,title,text,todo,bsp,tags])=>`<article class="card ${t==='a'?'':t}"><span class="badge">${t==='ai'?'AI':t==='a'?'A':'H'}</span><div><h3>${title}</h3><p>${text}</p>${todo?`<p class="todo">${todo}</p>`:''}<div class="bsp">BSP map: ${bsp}</div></div><div class="tags">${tags}</div></article>`;
+let h='<div></div>'+COLS.map(([m,t,s],i)=>`<div class="colhead ${i===5?'ctrl':''}"><div class="m">${m}</div><h2>${t}</h2><p>${s}</p></div>`).join('');
+h+=`<div class="rowhead"><h2>P1</h2><b>Core supervision</b><span>Proposed first delivery · the sprint slice tested on Thursday</span></div>`+P1.map(c=>`<div class="cell">${c.map(card).join('')}</div>`).join('');
+h+=`<div class="rowhead p2"><h2>P2</h2><b>Connected workflows</b><span>If the tables ask</span></div>`+P2.map(c=>`<div class="cell p2">${c.map(card).join('')}</div>`).join('');
+h+=`<div class="rowhead p3"><h2>P3</h2><b>Not in the prototype</b><span>Requirements and vendor demo scenarios only</span></div>`+P3.map(t=>`<div class="cell p3"><div>${t}</div><div><span class="st notbuilt">NOT BUILT</span></div></div>`).join('');
+document.getElementById('grid').innerHTML=h;
+</script>
+</body>
+</html>

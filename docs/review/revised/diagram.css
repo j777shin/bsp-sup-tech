@@ -1,0 +1,34 @@
+/* Shared look for the revised DSP diagrams. Matches the 30 Nov originals:
+   navy structure, tinted tiers, amber for existing BSP services, mono tags. */
+:root{
+  --ink:#16212e; --muted:#4f5d6c; --faint:#8592a0; --line:#c9d1da;
+  --navy:#1f4e8c; --navy-dark:#173a69;
+  --pres:#e9f0fa; --pres-line:#2b62b0;
+  --app:#ecebf8; --app-line:#3d3a8c;
+  --data:#e5f3ec; --data-line:#1d7a4e;
+  --ext:#b8770b; --ext-bg:#fbf5ea;
+  --ai:#6b3fa0; --ai-bg:#f4effa;
+  --real:#1d7a4e; --real-bg:#e8f5ee;
+  --sim:#a35f00; --sim-bg:#fdf3e1;
+  --partial:#9a3412; --partial-bg:#fdeee6;
+  --notbuilt:#5b6673; --notbuilt-bg:#f1f3f5;
+  --delta:#c4320a;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:var(--ink);font:14px/1.38 Inter,'Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}
+.mono{font-family:var(--mono)}
+.muted{color:var(--muted)}
+.tag{display:inline-block;font:500 11.5px/1 var(--mono);padding:3px 6px 3px;border:1px solid var(--line);border-radius:3px;color:var(--ink);background:#fff;white-space:nowrap}
+.tag.code{font-weight:600}
+.tag.person{color:var(--pres-line);border-color:#b9c9e6}
+.st{display:inline-block;font:600 11px/1 var(--mono);letter-spacing:.02em;padding:3px 6px;border-radius:3px;border:1px solid;white-space:nowrap}
+.st.real{color:var(--real);background:var(--real-bg);border-color:#a8d5bd}
+.st.sim{color:var(--sim);background:var(--sim-bg);border-color:#ecc98a}
+.st.partial{color:var(--partial);background:var(--partial-bg);border-color:#f0b99c}
+.st.notbuilt{color:var(--notbuilt);background:var(--notbuilt-bg);border-color:#c8cfd6;border-style:dashed}
+.delta{display:inline-flex;align-items:center;gap:3px;font:700 10.5px/1 var(--mono);color:var(--delta);border:1.5px solid var(--delta);border-radius:3px;padding:2px 5px;background:#fff;white-space:nowrap}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;align-items:center}
+.step{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font:700 12.5px/1 Inter,sans-serif}
+.kicker{font:700 13px/1.2 Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase}

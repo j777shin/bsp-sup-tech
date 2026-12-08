@@ -110,7 +110,7 @@ class ReadModelTests(unittest.TestCase):
         active=self.portfolio({'workScope':'pool','workType':'response'},self.reviewer)
         self.assertEqual({r['responseId'] for r in active['work']['rows']},{first_id})
         command('action.verify',action['id'],{'commitmentId':'verify','evidenceVersionIds':['EVDV-INS-0007-1'],'reason':'Independent source verifies completion'},self.reviewer)
-        command('action.close',action['id'],{'reason':'Required receipt accepted and commitment independently verified'},self.reviewer)
+        command('action.close',action['id'],{'reason':'Required receipt accepted and commitment independently verified', 'nextReviewDate': '2027-03-31'},self.reviewer)
         closed=self.portfolio({'workScope':'pool','workType':'response'},self.reviewer)
         self.assertEqual(closed['work']['count'],0)
         self.assertFalse(closed['queues']['responses'])
@@ -156,7 +156,7 @@ class ReadModelTests(unittest.TestCase):
         for original in snapshot:
             self.assertEqual(self.store.get('ResponseAssessment', original['id']), original)
         command('action.verify', action['id'], {'commitmentId': 'verify', 'evidenceVersionIds': ['EVDV-INS-0007-1'], 'reason': 'Both independently assessed source items verify completion'}, self.reviewer)
-        closed = command('action.close', action['id'], {'reason': 'Every required item accepted and commitment verified'}, self.reviewer)
+        closed = command('action.close', action['id'], {'reason': 'Every required item accepted and commitment verified', 'nextReviewDate': '2027-03-31'}, self.reviewer)
         self.assertEqual(closed['status'], 'closed')
 
     def test_workspace_derives_existing_partial_coverage_without_rewriting_cached_domain_state(self):

@@ -103,7 +103,7 @@ class WorkflowTests(unittest.TestCase):
         response_id = self.respond()
         self.assess(response_id)
         self.verify()
-        closed = self.command('action.close', {'reason': 'All commitments verified and required items accepted.'}, rid=action['id'], actor=REVIEWER)
+        closed = self.command('action.close', {'reason': 'All commitments verified and required items accepted.', 'nextReviewDate': '2027-03-31'}, rid=action['id'], actor=REVIEWER)
         self.assertEqual('closed', closed['status'])
         self.assertEqual('investigating', self.store.get('Concern', CID)['status'])
         self.assertEqual(1, len(self.store.list('ClosureDecision', IID)))
@@ -191,11 +191,11 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(2, action['responseCoverage']['received'])
         self.assertEqual(1, action['responseCoverage']['accepted'])
         self.assertEqual(3, action['responseCoverage']['required'])
-        self.assert_error('UNVERIFIED_COMMITMENTS', lambda: self.command('action.close', {'reason': 'Institution says done.'}, rid='ACT-test', actor=REVIEWER))
+        self.assert_error('UNVERIFIED_COMMITMENTS', lambda: self.command('action.close', {'reason': 'Institution says done.', 'nextReviewDate': '2027-03-31'}, rid='ACT-test', actor=REVIEWER))
         self.assert_error('RESPONSE_NOT_ASSESSED', self.verify)
         self.assess(response_id, ('item-0', 'item-1'))
         self.verify()
-        self.assert_error('INCOMPLETE_RESPONSE', lambda: self.command('action.close', {'reason': 'Still missing required items.'}, rid='ACT-test', actor=REVIEWER))
+        self.assert_error('INCOMPLETE_RESPONSE', lambda: self.command('action.close', {'reason': 'Still missing required items.', 'nextReviewDate': '2027-03-31'}, rid='ACT-test', actor=REVIEWER))
         self.assertEqual([], self.store.list('ClosureDecision', IID))
 
     def test_verification_requires_assessed_claim_and_evidence(self):
@@ -237,11 +237,42 @@ class WorkflowTests(unittest.TestCase):
         self.assert_error('IMMUTABLE_RESOURCE', lambda: self.store.save('Response', response_id, {'items': []}))
         self.assess(response_id)
         self.verify()
-        closed = self.command('action.close', {'reason': 'Verified closure.'}, rid='ACT-test', actor=REVIEWER)
+        closed = self.command('action.close', {'reason': 'Verified closure.', 'nextReviewDate': '2027-03-31'}, rid='ACT-test', actor=REVIEWER)
         reopened = self.command('action.reopen', {'reason': 'New concern requires renewed verification.'}, rid='ACT-test', actor=REVIEWER)
         self.assertEqual(closed['closureDecisionIds'], reopened['closureDecisionIds'])
         self.assertEqual('under_verification', reopened['commitments'][0]['status'])
         self.assertEqual(response, self.store.get('Response', response_id))
+
+    def test_closure_updates_the_continuing_record(self):
+        self.issue()
+        self.assess(self.respond())
+        self.verify()
+        before = self.store.get('Concern', CID)
+        tickler_before = len(self.store.list('TicklerEntry', IID))
+        for missing in ({'reason': 'Verified closure.'}, {'reason': 'Verified closure.', 'nextReviewDate': ''}):
+            with self.assertRaises(DomainError) as error:
+                self.command('action.close', missing, rid='ACT-test', actor=REVIEWER)
+            self.assertEqual(('DOMAIN_VALIDATION', 'Set the concern’s next review date to authorize closure.'), (error.exception.code, error.exception.message))
+        self.assert_error('DOMAIN_VALIDATION', lambda: self.command('action.close', {'reason': 'Verified closure.', 'nextReviewDate': '2026-12-13'}, rid='ACT-test', actor=REVIEWER))
+        self.assertEqual(before, self.store.get('Concern', CID))
+        self.command('action.close', {'reason': 'Verified closure.', 'nextReviewDate': '2027-03-31'}, rid='ACT-test', actor=REVIEWER)
+        decision = self.store.list('ClosureDecision', IID)[0]
+        self.assertEqual(('2027-03-31', CID), (decision['nextReviewDate'], decision['concernId']))
+        concern = self.store.get('Concern', CID)
+        self.assertEqual(before['status'], concern['status'])
+        self.assertEqual('2027-03-31', concern['nextReviewDate'])
+        closed_entry = concern['outcomeRecord'][-1]
+        self.assertEqual(('closed', 'ACT-test', decision['id'], before['nextReviewDate']), (closed_entry['outcome'], closed_entry['actionId'], closed_entry['closureDecisionId'], closed_entry['previousNextReviewDate']))
+        tickler = self.store.get('TicklerEntry', closed_entry['ticklerId'])
+        self.assertEqual(('ACT-test', decision['id']), (tickler['sourceRef'], tickler['closureDecisionId']))
+        self.assertIn('2027-03-31', tickler['text'])
+        self.assertEqual(tickler_before + 1, len(self.store.list('TicklerEntry', IID)))
+        self.assertEqual(1, self.store.conn.execute("SELECT COUNT(*) FROM audit WHERE action='concern.outcomeRecorded' AND resource_id=?", (CID,)).fetchone()[0])
+        self.command('action.reopen', {'reason': 'New information requires renewed verification.'}, rid='ACT-test', actor=REVIEWER)
+        concern = self.store.get('Concern', CID)
+        self.assertEqual(['closed', 'reopened'], [e['outcome'] for e in concern['outcomeRecord']])
+        self.assertEqual('2027-03-31', concern['nextReviewDate'])
+        self.assertEqual(tickler_before + 2, len(self.store.list('TicklerEntry', IID)))
 
     def test_precise_citation_range_validated_and_frozen_in_submission(self):
         sections = self.reviewed_sections()

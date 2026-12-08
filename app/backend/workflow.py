@@ -566,6 +566,27 @@ def received_accepted(store, action):
     return {'received': len(received & required), 'accepted': len(accepted & required), 'required': len(required), 'receivedItemIds': sorted(received & required), 'acceptedItemIds': sorted(accepted & required)}
 
 
+def _record_outcome(store, actor, action, outcome, reason, closure_id=None, next_review=None):
+    """Update the continuing record when follow-up ends or restarts.
+
+    The concern keeps its status: whether it is resolved stays the officer's
+    separate judgment. Closure sets the concern's next review date; both closure
+    and reopening append to the concern's record and the institution tickler.
+    """
+    iid = action['institutionId']
+    concern = _get(store, 'Concern', action['concernId'], iid)
+    from .service import business_date
+    today = business_date()
+    entry = {'outcome': outcome, 'actionId': action['id'], 'closureDecisionId': closure_id, 'actorId': actor['id'], 'reason': reason, 'recordedAt': utc_now(),
+             'previousNextReviewDate': concern.get('nextReviewDate'), 'nextReviewDate': next_review or concern.get('nextReviewDate')}
+    text = ('Action closed: ' if outcome == 'closed' else 'Action reopened: ') + action['terms'] + ' — ' + reason + (f' Next concern review {next_review}.' if next_review else '')
+    tickler = store.create('TicklerEntry', uid('TIC'), iid, {'entryDate': today, 'entry_date': today, 'category': 'regulatory_interaction', 'text': text, 'authorId': actor['id'], 'author_user_id': actor['id'], 'sourceRef': action['id'], 'source_ref': action['id'], 'closureDecisionId': closure_id, 'recordedAt': utc_now()}, immutable=True)
+    entry['ticklerId'] = tickler['id']
+    concern = _save(store, 'Concern', concern, {'nextReviewDate': entry['nextReviewDate'], 'outcomeRecord': concern.get('outcomeRecord', []) + [entry]})
+    _event(store, actor, 'concern.outcomeRecorded', 'Concern', concern, reason, {k: entry[k] for k in ('outcome', 'actionId', 'closureDecisionId', 'ticklerId', 'previousNextReviewDate', 'nextReviewDate')})
+    return {'concernId': concern['id'], 'ticklerId': tickler['id']}
+
+
 def _action(store, actor, command, resource_id, iid, payload):
     if command == 'action.propose':
         _role(actor, 'officer')
@@ -708,16 +729,20 @@ def _action(store, actor, command, resource_id, iid, payload):
         details = {'escalationReviewId': review['id'], 'commitmentId': commitment['id']}
     elif command == 'action.close':
         _role(actor, 'reviewer')
-        _fields(payload, {'reason'})
+        _fields(payload, {'reason', 'nextReviewDate'})
         require(action['status'] in ACTION_ACTIVE and action.get('issuance'), 409, 'INVALID_TRANSITION', 'Only an issued action in follow-up can be closed.')
         required = [c for c in action['commitments'] if c['required']]
         require(required and all(c['status'] == 'verified_complete' for c in required), 409, 'UNVERIFIED_COMMITMENTS', 'Every required commitment needs evidence-backed verification.')
         coverage = received_accepted(store, action)
         require(coverage['accepted'] == coverage['required'], 409, 'INCOMPLETE_RESPONSE', 'Every required response item must be explicitly accepted.')
         reason = _text(payload.get('reason'), 'Authorized closure rationale')
-        decision = store.create('ClosureDecision', uid('CLO'), iid, {'actionId': action['id'], 'authorizedBy': actor['id'], 'reason': reason, 'recordedAt': utc_now(), 'termsHash': action['termsHash'], 'commitmentManifest': copy.deepcopy(required), 'responseCoverage': coverage}, immutable=True)
+        from .service import business_date
+        require(payload.get('nextReviewDate') not in (None, ''), 422, 'DOMAIN_VALIDATION', 'Set the concern’s next review date to authorize closure.')
+        next_review = _date(payload.get('nextReviewDate'))
+        require(next_review >= business_date(), 422, 'DOMAIN_VALIDATION', 'Set the concern’s next review on or after today’s business date.')
+        decision = store.create('ClosureDecision', uid('CLO'), iid, {'actionId': action['id'], 'concernId': action['concernId'], 'authorizedBy': actor['id'], 'reason': reason, 'recordedAt': utc_now(), 'termsHash': action['termsHash'], 'commitmentManifest': copy.deepcopy(required), 'responseCoverage': coverage, 'nextReviewDate': next_review}, immutable=True)
         patch = {'status': 'closed', 'closedAt': utc_now(), 'closureDecisionIds': action['closureDecisionIds'] + [decision['id']]}
-        details = {'closureDecisionId': decision['id']}
+        details = {'closureDecisionId': decision['id'], **_record_outcome(store, actor, action, 'closed', reason, decision['id'], next_review)}
     elif command == 'action.reopen':
         _role(actor, 'reviewer')
         _fields(payload, {'reason'})
@@ -728,6 +753,7 @@ def _action(store, actor, command, resource_id, iid, payload):
             if c['required']:
                 c['status'] = 'under_verification'
         patch = {'status': 'under_follow_up', 'commitments': commitments, 'reopenedBy': actor['id'], 'reopenedAt': utc_now(), 'reopenReason': reason}
+        details = _record_outcome(store, actor, action, 'reopened', reason)
     else:
         raise DomainError(422, 'UNKNOWN_COMMAND', 'Unknown action command.')
     patch['responseCoverage'] = received_accepted(store, {**action, **patch})

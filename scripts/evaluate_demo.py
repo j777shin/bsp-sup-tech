@@ -278,7 +278,7 @@ class Evaluation:
                    all(coverage[k] == v for k, v in {'received': 2, 'accepted': 1, 'required': 3}.items()))
         self.checkpoint('03-partial-follow-up')
         self.denied('premature-closure-denied', ['BSP-013', 'BSP-014', 'BSP-036'], 'UNVERIFIED_COMMITMENTS',
-                    lambda: self.command('action.close', action_id, {'reason': 'Receipt and an institution claim cannot authorize closure.'}, 'reviewer'))
+                    lambda: self.command('action.close', action_id, {'reason': 'Receipt and an institution claim cannot authorize closure.', 'nextReviewDate': '2027-03-31'}, 'reviewer'))
         completed = self.command('action.respond', action_id, {
             'items': [{'itemId': item, 'content': 'Complete synthetic record supplied for independent assessment.', 'evidenceVersionIds': [source_id]} for item in ('return', 'approval', 'remediation')],
             'commitmentClaims': ['verify-credit'], 'reason': 'Complete response for a separate adequacy decision.'})
@@ -290,7 +290,7 @@ class Evaluation:
                     lambda: self.command('action.verify', action_id, {'commitmentId': 'verify-credit', 'evidenceVersionIds': [source_id], 'reason': 'Officer cannot independently verify own follow-up.'}))
         self.command('action.verify', action_id, {'commitmentId': 'verify-credit', 'evidenceVersionIds': [source_id],
             'reason': 'Independent review of the synthetic evidence supports completion.'}, 'reviewer')
-        closed = self.command('action.close', action_id, {'reason': 'All required response items accepted and required commitments independently verified.'}, 'reviewer')
+        closed = self.command('action.close', action_id, {'reason': 'All required response items accepted and required commitments independently verified.', 'nextReviewDate': '2027-03-31'}, 'reviewer')
         self.check('verified-action-closure', ['BSP-013', 'BSP-014', 'BSP-036'],
                    'Closed action, separate open concern retained',
                    {'actionStatus': closed['status'], 'concernStatus': self.store.get('Concern', CID)['status']},
