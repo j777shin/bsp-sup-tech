@@ -4,12 +4,42 @@ services:
     restart: unless-stopped
     environment:
       DOMAIN: ${DOMAIN:?Set DOMAIN in .env}
+    depends_on:
+      - backend
     ports:
       - "80:80"
       - "443:443"
     volumes:
       - letsencrypt:/etc/letsencrypt:ro
       - certbot-webroot:/var/www/certbot:ro
+    networks:
+      - default
+      - app-backend
+
+  backend:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.backend
+    command:
+      - "8765"
+      - "--demo"
+      - "--host"
+      - "0.0.0.0"
+      - "--public-origin"
+      - "https://${DOMAIN:?Set DOMAIN in .env}"
+    restart: unless-stopped
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    volumes:
+      - backend-data:/srv/bsp/.local
+    networks:
+      - app-backend
 
   certbot:
     image: certbot/certbot:latest
@@ -29,7 +59,14 @@ services:
     volumes:
       - letsencrypt:/etc/letsencrypt
       - certbot-webroot:/var/www/certbot
+    networks:
+      - default
 
 volumes:
   letsencrypt:
   certbot-webroot:
+  backend-data:
+
+networks:
+  app-backend:
+    internal: true

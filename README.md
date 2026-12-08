@@ -155,4 +155,8 @@ python3 scripts/reset-local.py
 
 For an alternate local database, pass only its file name, e.g. `python3 scripts/reset-local.py colleague.sqlite3`. The script accepts no paths or database URLs and refuses symlinks. Restart with `--demo` to seed again. The legacy generator needs the untracked `refs/dsp_data_model.json`; the committed fixture and backend repeatable seed do not require it.
 
+<<<<<<< Updated upstream
 The existing `Dockerfile`, `compose.yaml` and production scripts remain the **legacy static deployment**, which does not serve this API. The separate **`Dockerfile.demo` / `compose.demo.yaml`** packages the frontend/API/assets, queue worker and persistent demo storage on host loopback. See [the runbook](docs/demo/runbook.md) and [actual verification](docs/demo/verification-2026-12-06.md). This is local/demo work; production runtime, enterprise identity/security, migration and operations need a separate reviewed change. Do not deploy this feature branch using the old guide.
+=======
+The Docker deployment serves the synthetic demo app and API behind Nginx, with SQLite in a persistent Docker volume. It is still **not production-ready**: anyone who can reach the site can switch demo identities and change synthetic records. Do not enter real or confidential data. Enterprise authentication and server-side user/role/institution mapping require a separately approved implementation. See [DEPLOYMENT.md](DEPLOYMENT.md) for the public-demo deployment and its limitations.
+>>>>>>> Stashed changes

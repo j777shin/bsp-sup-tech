@@ -37,8 +37,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.send_header('X-Frame-Options','DENY')
         self.send_header('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
         if cookie:
+<<<<<<< Updated upstream
             cookie_name = getattr(self.server, 'session_cookie_name', 'bsp_session')
             self.send_header('Set-Cookie',f'{cookie_name}={cookie}; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800')
+=======
+            secure = '; Secure' if self.server.secure_cookie else ''
+            self.send_header('Set-Cookie',f'bsp_session={cookie}; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800{secure}')
+>>>>>>> Stashed changes
         if filename:
             self.send_header('Content-Disposition',f'attachment; filename="{filename}"')
         self.end_headers()
@@ -46,10 +51,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
     def origin_check(self):
         host = self.headers.get('Host','')
+<<<<<<< Updated upstream
         port = getattr(self.server, 'public_port', self.server.server_port)
         require(host in (f'127.0.0.1:{port}',f'localhost:{port}'),403,'INVALID_HOST','Only this local application may access the service.')
         origin = self.headers.get('Origin')
         require(not origin or origin in (f'http://127.0.0.1:{port}',f'http://localhost:{port}'),403,'INVALID_ORIGIN','Cross-origin requests are not permitted.')
+=======
+        require(host in self.server.allowed_hosts,403,'INVALID_HOST','This host may not access the service.')
+        origin = self.headers.get('Origin')
+        require(not origin or origin in self.server.allowed_origins,403,'INVALID_ORIGIN','Cross-origin requests are not permitted.')
+>>>>>>> Stashed changes
         require(self.headers.get('Sec-Fetch-Site') not in ('cross-site',),403,'INVALID_ORIGIN','Cross-site requests are not permitted.')
 
     def body(self):
@@ -162,20 +173,51 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Loopback-only synthetic supervision application')
+    parser = argparse.ArgumentParser(description='Synthetic supervision application')
     parser.add_argument('port',nargs='?',type=int,default=8765)
     parser.add_argument('--demo',action='store_true',help='Explicitly enable synthetic local identities and fixture seed')
     parser.add_argument('--database',default=str(service.ROOT/'.local/supervision.sqlite3'))
+<<<<<<< Updated upstream
     parser.add_argument('--session-cookie-name',default='bsp_session',help='Use a distinct cookie name for parallel local previews')
     parser.add_argument('--assistant-mode',choices=('connected','demo'),default='connected',help='Explicit deterministic demonstration or approved connected provider; never automatic fallback')
     parser.add_argument('--workers',choices=('embedded','external'),default='embedded',help='Run generation jobs here or in the separate demo worker')
     parser.add_argument('--container-demo',action='store_true',help='Bind inside a demo container; publish its port on host loopback only')
     parser.add_argument('--public-port',type=int,help='Loopback published port for the container demo (same as internal port by default)')
+=======
+    parser.add_argument('--host',default='127.0.0.1',help='Bind address; public deployment should only use an internal container network')
+    parser.add_argument('--public-origin',help='Exact HTTPS origin allowed through a trusted reverse proxy')
+>>>>>>> Stashed changes
     args = parser.parse_args()
     parser.error('Session cookie name must contain 1–80 letters, numbers, underscores or hyphens.') if not re.fullmatch(r'[A-Za-z0-9_-]{1,80}',args.session_cookie_name) else None
     parser.error('Local demo identities must be explicitly enabled with --demo.') if not args.demo else None
+<<<<<<< Updated upstream
     parser.error('Use ports between 1024 and 65535.') if not 1024 <= args.port <= 65535 or (args.public_port is not None and not 1024 <= args.public_port <= 65535) else None
     parser.error('--public-port requires --container-demo.') if args.public_port is not None and not args.container_demo else None
+=======
+    if args.public_origin:
+        try:
+            origin = urllib.parse.urlsplit(args.public_origin)
+            valid_origin = (
+                origin.scheme == 'https'
+                and origin.hostname
+                and origin.port is None
+                and origin.netloc == origin.hostname
+                and origin.path in ('', '/')
+                and not origin.query
+                and not origin.fragment
+            )
+        except ValueError:
+            valid_origin = False
+        if not valid_origin:
+            parser.error('--public-origin must be an HTTPS origin without credentials or a port')
+        allowed_host = origin.hostname.lower()
+        allowed_origin = 'https://' + allowed_host
+        secure_cookie = True
+    else:
+        allowed_host = None
+        allowed_origin = None
+        secure_cookie = False
+>>>>>>> Stashed changes
     candidate=pathlib.Path(args.database).absolute()
     require(not (service.ROOT/'.local').is_symlink() and not any(p.is_symlink() for p in [candidate,*candidate.parents] if p!=service.ROOT),400,'UNSAFE_DATABASE','Local storage must not use symbolic links.')
     database = candidate.resolve()
@@ -191,12 +233,21 @@ def main():
     if args.workers == 'embedded':
         recover_assistant(store)
     store.close()
+<<<<<<< Updated upstream
     server = http.server.ThreadingHTTPServer(('0.0.0.0' if args.container_demo else '127.0.0.1',args.port),Handler)
     server.database = database
     server.session_cookie_name = args.session_cookie_name
     server.public_port = args.public_port or args.port
     server.worker_mode = args.workers
     print(f'Local synthetic supervision: http://127.0.0.1:{args.port}/app/\nDatabase: {database}\nIdentity: local demo sessions; not enterprise authentication',flush=True)
+=======
+    server = http.server.ThreadingHTTPServer((args.host,args.port),Handler)
+    server.database = database
+    server.allowed_hosts = {allowed_host} if allowed_host else {f'127.0.0.1:{args.port}',f'localhost:{args.port}'}
+    server.allowed_origins = {allowed_origin} if allowed_origin else {f'http://127.0.0.1:{args.port}',f'http://localhost:{args.port}'}
+    server.secure_cookie = secure_cookie
+    print(f'Synthetic supervision listening on {args.host}:{args.port}\nDatabase: {database}\nIdentity: local demo sessions; not enterprise authentication',flush=True)
+>>>>>>> Stashed changes
     stop = threading.Event()
     def background():
         from .generation import process_next

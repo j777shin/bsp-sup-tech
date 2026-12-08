@@ -17,6 +17,9 @@ class HttpTests(unittest.TestCase):
         initialize(path).close()
         self.server=http.server.ThreadingHTTPServer(('127.0.0.1',0),Handler)
         self.server.database=path
+        self.server.allowed_hosts={f'127.0.0.1:{self.server.server_port}',f'localhost:{self.server.server_port}'}
+        self.server.allowed_origins={f'http://127.0.0.1:{self.server.server_port}',f'http://localhost:{self.server.server_port}'}
+        self.server.secure_cookie=False
         self.thread=threading.Thread(target=self.server.serve_forever,daemon=True);self.thread.start()
         self.url='http://127.0.0.1:'+str(self.server.server_port)
         self.client=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
@@ -55,5 +58,15 @@ class HttpTests(unittest.TestCase):
         cmd['payload']['role']='reviewer'
         status,body,_=self.request('/api/command',cmd,{'Idempotency-Key':'test-command-key','If-Match':'"1"'})
         self.assertEqual(status,400);self.assertEqual(json.loads(body)['error']['code'],'SERVER_OWNED_FIELD')
+
+    def test_https_reverse_proxy_origin_and_secure_session_cookie(self):
+        self.server.allowed_hosts={'demo.example'}
+        self.server.allowed_origins={'https://demo.example'}
+        self.server.secure_cookie=True
+        status,_,headers=self.request('/api/session',{'identity':'officer'},{'Host':'demo.example','Origin':'https://demo.example'})
+        self.assertEqual(status,200)
+        self.assertIn('; Secure',headers['Set-Cookie'])
+        self.assertEqual(self.request('/api/session',headers={'Host':'other.example'})[0],403)
+        self.assertEqual(self.request('/api/session',headers={'Host':'demo.example','Origin':'https://other.example'})[0],403)
 
 if __name__=='__main__':unittest.main()
