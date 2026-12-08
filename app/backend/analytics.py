@@ -179,7 +179,7 @@ def read(store, actor, query, fixture):
             'summary':{'available':cur['n'],'missing':len(rows)-cur['n'],'currentMedian':cur['value'],'previousMedian':prev['value'],'previousN':prev['n'],
                        'change':txt(dec(cur['value'])-dec(prev['value'])) if cur['value'] is not None and prev['value'] is not None else None,
                        'deteriorating':sum(any(m['movement']=='adverse' for m in r['metrics']) for r in rows),'concerns':sum(r['openConcerns'] for r in rows)},
-            'rows':rows,'trend':trend,'detail':detail,'nativeAdjustments':any(p.get('working') for r in rows for m in r['metrics'] for p in m['series']),
+            'rows':rows,'trend':trend,'detail':detail,'nativeAdjustments':any(p.get('working') or p.get('quality')=='source_review_required' for r in rows for m in r['metrics'] for p in m['series']),
             'method':'Published fraction ratios ×100. Latest dated observation in each quarter within an exact source/definition series; conflicting series are unavailable. Unweighted medians omit missing values and show n; no pooled ratios or invented denominators. Adjacent-quarter changes are percentage points. Review order is adverse movement count then open concern count, not a risk rating.'}
 
 def _ensure_source(store, actor, iid, point, metric):

@@ -12,6 +12,14 @@ QUESTIONS = {
  'comparison':'Compare the two reported quarters and their source basis. Use only supplied deterministic numbers; distinguish real comparability from gaps. Do not calculate new financial ratios.',
  'contradictions':'Check the selected analytical evidence for supporting and contradictory statements and missing documentation. State when contradictory evidence is not supplied rather than fabricating it.'}
 
+def _current_sources(store,actor,manifest):
+    ram_assistant._authorized_sources(store,actor,manifest)
+    for source in manifest['evidence']:
+        document=store.get('EvidenceDocument',source['documentId'])
+        require(document and document['currentVersionId']==source['documentCurrentVersionId']
+                and document['revision']==source['documentRevision'],409,'SOURCE_CORRECTED',
+                'The captured analytical document changed. Inspect current evidence and request a fresh explanation.')
+
 def request(store,actor,rid,iid,payload):
     require(actor['role']=='officer',403,'FORBIDDEN','An officer requests an analytical explanation.')
     require(set(payload)=={'indicatorCode','period','captureId','question'},400,'UNSUPPORTED_FIELD','Choose an exact analytical package and question.')
@@ -48,9 +56,10 @@ def process_next(path,provider=None):
             if not run:return False
             actor=IDENTITIES.get(run['requestedBy']);manifest=store.get('AnalyticalExplanationManifest',run['manifestId'])
             try:
-                ram_assistant._authorized_sources(store,actor,manifest)
+                _current_sources(store,actor,manifest)
             except DomainError as error:
                 store.save('AnalyticalExplanation',run['id'],{**run,'status':'conflicted' if error.code=='SOURCE_CORRECTED' else 'failed','errorCode':error.code,'error':'The selected source or access changed. Inspect current facts; saved work is preserved.','completedAt':utc_now()})
+                store.audit({'id':'analytics-worker'},'analytics.explanation_failed','AnalyticalExplanation',run['id'],run['institutionId'],details={'errorCode':error.code})
                 return True
             actual=provider or ai_provider.AzureProvider()
             require(actual.configuration_id==run['providerConfigurationId'],409,'PROVIDER_CONFIGURATION_CHANGED','The Azure routing configuration changed; request a fresh explanation.')
@@ -60,7 +69,8 @@ def process_next(path,provider=None):
         with store.transaction():
             current=store.get('AnalyticalExplanation',run['id'])
             if current['status']!='running':return True
-            actor=IDENTITIES.get(run['requestedBy']);validated=ram_assistant.validate_output(store,actor,manifest,output)
+            actor=IDENTITIES.get(run['requestedBy']);_current_sources(store,actor,manifest)
+            validated=ram_assistant.validate_output(store,actor,manifest,output)
             capture=store.get('AnalyticalCapture',run['captureId'])
             from .assistant_tools import quality_issues
             issues=[i for i in quality_issues(manifest,validated) if i['code'] not in {'MISSING_BASELINE_MAPPING','MISSING_ANALYTICAL_INPUT'}]

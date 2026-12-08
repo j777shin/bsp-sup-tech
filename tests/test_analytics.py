@@ -60,8 +60,13 @@ class AnalyticsTests(unittest.TestCase):
         capture=self.capture();source=self.s.get('EvidenceVersion',capture['evidenceVersionId']);ref=source['provenance']['inputs'][-1]
         self.cmd('evidence.correct',ref['documentId'],{'version':'2','content':'Reporting team corrected the synthetic source; numerical reconciliation needed.','reason':'Source correction.'})
         self.assertEqual('source_review_required',self.read()['detail']['selected']['current']['quality'])
+        self.assertTrue(self.read()['nativeAdjustments'])
         with self.assertRaises(DomainError):self.capture()
         self.adjust('7.3');self.assertEqual('7.3',self.read()['detail']['selected']['current']['value']);self.assertTrue(self.capture()['evidenceVersionId'])
+        adjusted=self.read()['detail']['selected']['current']
+        doc=self.s.get('EvidenceVersion',adjusted['evidenceVersionId'])['documentId']
+        self.cmd('evidence.correct',doc,{'version':'5','content':'A later correction requires reconciliation.','reason':'Corrected working source.'})
+        self.assertEqual('source_review_required',self.read()['detail']['selected']['current']['quality']);self.assertTrue(self.read()['nativeAdjustments'])
     def test_equal_date_conflicts_are_not_averaged_or_silently_selected(self):
         old=self.s.get('SourceIndicatorValue','IV-0007-NPL_RATIO-2026Q3')
         with self.s.transaction():self.s.create('SourceIndicatorValue','IV-CONFLICT','INS-0007',{**old,'value':'.09'},immutable=True)
@@ -130,3 +135,22 @@ class AnalyticsTests(unittest.TestCase):
             run=self.cmd('analytics.explain',uid('ANEXP'),{'indicatorCode':'NPL_RATIO','period':'2026Q3','captureId':capture['id'],'question':'comparison'})
         self.assertEqual('not_configured',run['status']);self.assertEqual('unavailable',run['inferenceMode'])
         note=self.cmd('analytics.saveNote',uid('NOTE'),{'indicatorCode':'NPL_RATIO','period':'2026Q3','captureId':capture['id'],'text':'Manual investigation remains available.'});self.s.close();self.s=service.initialize(self.path);self.assertEqual(note,self.s.get('AnalyticalNote',note['id']))
+
+    def test_captured_document_correction_before_or_during_inference_cannot_publish_old_explanation(self):
+        for timing in ('queued','during_generation'):
+            with self.subTest(timing=timing):
+                capture=self.capture();source=self.s.get('EvidenceVersion',capture['evidenceVersionId']);test=self
+                note=self.cmd('analytics.saveNote',uid('NOTE'),{'indicatorCode':'NPL_RATIO','period':'2026Q3','captureId':capture['id'],'text':'Retain this exact saved investigation material.'})
+                def correct():test.cmd('evidence.correct',source['documentId'],{'version':'2','content':'Corrected analytical package; inspect before using.','reason':'Synthetic captured document correction.'})
+                class Fake:
+                    configuration_id='correction-test';model_id='test-only-not-live'
+                    def generate(self,manifest):
+                        if timing=='during_generation':correct()
+                        return {'proposedWording':'Original analytical package, now requiring verification.','citations':[{'versionId':source['id'],'startLine':1,'endLine':3,'quote':'\n'.join(source['content'].splitlines()[:3])}],'evidenceGaps':['Verification required.']}
+                fake=Fake()
+                with patch.object(ai_provider,'configuration_status',return_value={'configured':True,'simulated':False}),patch.object(ai_provider,'AzureProvider',return_value=fake):
+                    run=self.cmd('analytics.explain',uid('ANEXP'),{'indicatorCode':'NPL_RATIO','period':'2026Q3','captureId':capture['id'],'question':'explain'})
+                    if timing=='queued':correct()
+                    analytics_assistant.process_next(self.path,provider=fake)
+                result=self.s.get('AnalyticalExplanation',run['id']);self.assertEqual('conflicted',result['status']);self.assertEqual('SOURCE_CORRECTED',result['errorCode']);self.assertFalse(result.get('versionId'))
+                self.assertEqual(source,self.s.get('EvidenceVersion',source['id']));self.assertEqual(note,self.s.get('AnalyticalNote',note['id']))
