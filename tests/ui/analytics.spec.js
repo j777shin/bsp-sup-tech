@@ -97,9 +97,12 @@ test('changed source drives calculation, exact analytical material reaches revie
 
 test('identity change disposes a full-portfolio report even if the restricted workspace cannot load',async({page})=>{
  await open(page,'analytics');await identity(page,'portfolio-viewer');
+ await page.clock.install();let issues=0;
  await page.evaluate(()=>{window.__analyticsResets=0;window.powerbi={embed(canvas){canvas.innerHTML='<iframe title="Prior full portfolio fixture" src="about:blank"></iframe>';return{on(){},setAccessToken(){}};},reset(canvas){window.__analyticsResets++;canvas.replaceChildren();}};});
- await page.route('**/api/powerbi/embed?*',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({available:true,accessToken:'explicit-test-only-not-a-service-token',tokenType:'Embed',allowEdit:false,reportId:'fixture-report',semanticModelId:'fixture-model',embedUrl:'https://app.powerbi.com/reportEmbed?reportId=fixture',webUrl:'https://app.powerbi.com/groups/fixture/reports/fixture',expiration:new Date(Date.now()+600000).toISOString(),source:{tablesSha256:'fixture'},publishedAt:'fixture'})}));
+ await page.route('**/api/powerbi/embed?*',async route=>{issues++;const now=await page.evaluate(()=>Date.now());await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({available:true,accessToken:'explicit-test-only-not-a-service-token',tokenType:'Embed',allowEdit:false,reportId:'fixture-report',semanticModelId:'fixture-model',embedUrl:'https://app.powerbi.com/reportEmbed?reportId=fixture',webUrl:'https://app.powerbi.com/groups/fixture/reports/fixture',expiration:new Date(now+90000).toISOString(),source:{tablesSha256:'fixture'},publishedAt:'fixture'})});});
  await page.getByRole('link',{name:'Power BI report',exact:true}).click();await expect(page.getByTitle('Prior full portfolio fixture')).toBeVisible();
+ await page.clock.fastForward(1000);expect(issues).toBe(1);
+ await page.clock.fastForward(45000);await expect.poll(()=>issues).toBe(2);
  await page.route('**/api/workspace?*',route=>route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:{message:'Replacement workspace unavailable for this test.'}})}));
  await page.locator('#open-demo-settings').click();await page.locator('#identity').selectOption('officer');
  await expect(page.getByRole('heading',{name:'Workspace unavailable'})).toBeVisible();await expect(page.getByTitle('Prior full portfolio fixture')).toHaveCount(0);expect(await page.evaluate(()=>window.__analyticsResets)).toBe(1);

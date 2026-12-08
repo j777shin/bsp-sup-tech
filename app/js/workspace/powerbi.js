@@ -39,8 +39,11 @@ export function bindPowerBI(root, {filters = {}, nativeAdjustments = false, requ
   });
   const schedule = data => {
     clearTimeout(renewal);
-    const delay = Math.max(1000, Date.parse(data.expiration) - Date.now() - 120000);
-    if (!Number.isFinite(delay)) return;
+    const remaining = Date.parse(data.expiration) - Date.now();
+    if (!Number.isFinite(remaining)) return;
+    // Embed lifetime can be capped by the operator's remaining Entra session.
+    // Short valid tokens must not create a one-second issuance/audit loop.
+    const delay = remaining > 180000 ? remaining - 120000 : Math.max(30000, remaining / 2);
     renewal = setTimeout(async () => {
       try {
         const fresh = await fetchEmbed();
