@@ -73,7 +73,7 @@ def render(artifact):
     html += '<h2>To: '+t(artifact['institutionName'])+'</h2><p>Concern: '+t(artifact['concern']['title'])+'\nReporting period: '+t(artifact['period'])+'\nResponse due: '+t(action['deadline'])+'</p>'
     html += '<h2>Requested action</h2><p>'+t(action['terms'])+'</p>'
     html += table(['Requested information / evidence','Request item'], [[i['label'], i['id']] for i in action['requiredItems']])
-    html += table(['Commitment','Original due','Effective approved due','Verification'], [[c['label'], c.get('originalDeadline', c['deadline']), c.get('effectiveDeadline', c['deadline']), c.get('status', 'unverified')] for c in action['commitments']])
+    html += table(['Commitment','Original due','Effective due','Verification'], [[c['label'], c.get('originalDeadline', c['deadline']), c.get('effectiveDeadline', c['deadline']), c.get('status', 'unverified').replace('_',' ').capitalize()] for c in action['commitments']])
     c = artifact['coverage']
     html += '<h2>Response coverage and proposed follow-up</h2><p>'+t(c['fit'])+'\n'+t(c['received'])+'/'+t(c['required'])+' items received; '+t(c['accepted'])+' accepted by a human reviewer.</p>'
     for title, items in [('Request the missing information', c['missingItems']), ('Await human adequacy review', c['awaitingAdequacy']), ('Await independent verification', c['unverifiedCommitments'])]:
@@ -82,6 +82,6 @@ def render(artifact):
     html += table(['Saved response / human assessment','Exact record fingerprint'], [[r['id'], digest(r)] for r in artifact.get('responses', []) + artifact.get('responseAssessments', [])])
     html += '<h2>Exact saved basis</h2>'+table(['Record','Version / identity'], [['Artifact', artifact['id']], ['Artifact hash', artifact['contentHash']], ['Action revision', str(action['revision'])], ['Action terms hash', action['termsHash']], ['Action state at preparation', action['status']], ['Approved finding', finding['id']+' / '+finding['contentHash']], ['Assessment context', version['id']+' / '+version['contentHash']], ['Relationship to action', artifact['assessmentRelationship']], ['Prepared by / time', artifact['preparedBy']+' / '+artifact['preparedAt']]])
     html += '<h3>Approved finding wording</h3><p>'+t(finding['wording'])+'</p><h3>Assessment context</h3>'
-    html += table(['Section','Saved rationale','State'], [[s.get('label', s['id']), s['rationale'], s['state']] for s in version['sections']])
+    html += table(['Section','Saved rationale','State'], [[s.get('label', s['id']), s['rationale'], s['state'].replace('_',' ').capitalize()] for s in version['sections']])
     html += '<p>Issuer identity is BSP in this synthetic prototype. WBG support does not imply co-issuance. Saved snapshot remains unchanged after later action or assessment edits.</p></html>'
     return html
