@@ -248,10 +248,11 @@ def workspace(store, actor, query):
         from .workflow import carry_forward_preview
         carry_preview = carry_forward_preview(store, assessment) if assessment else None
         from .readmodels import portfolio
-        portfolio_data = {} if query.get('analytics')=='1' else portfolio(store, actor, query, document, clock)
+        lean=query.get('analytics')=='1' or query.get('hub')=='1'
+        portfolio_data = {} if lean else portfolio(store, actor, query, document, clock)
         from . import prototype, prototype_views, overlays, ram_assistant, action_assistant
-        prototype_data = {} if query.get('analytics')=='1' else prototype.read(store, actor, query, document, clock)
-        original_views = {} if query.get('analytics')=='1' else prototype_views.read(store, actor, query, document, clock)
+        prototype_data = {} if lean else prototype.read(store, actor, query, document, clock)
+        original_views = {} if lean else prototype_views.read(store, actor, query, document, clock)
         overlay_data = overlays.read(store, actor, query, document, clock)
         assistant_data = ram_assistant.read(store, actor, assessment, period_id)
         action_assistant_data = ram_assistant.read(store, actor, assessment, period_id, use_case='action_draft')
@@ -263,6 +264,9 @@ def workspace(store, actor, query):
         analytics_data = analytics.read(store, actor, query, document) if query.get('analytics') == '1' else None
         from . import powerbi
         powerbi_data = powerbi.status(actor,native_adjustments=analytics_data['nativeAdjustments']) if analytics_data else None
+        from . import institution_workspace,supervisory_tasks
+        hub_data=institution_workspace.read(store,actor,{**query,'institution':inst,'period':period_id},document) if query.get('hub')=='1' else None
+        task_data=supervisory_tasks.read(store,actor,inst,period_id,document,query.get('question','')) if query.get('hub')=='1' else None
         for version in resources.get('EvidenceVersion', []):
             if version.get('provenance', {}).get('inputs'):
                 try:
@@ -297,6 +301,7 @@ def workspace(store, actor, query):
         'capabilityPortfolio': capability_data,
         'analytics': analytics_data,
         'powerbi': powerbi_data,
+        'institutionHub':hub_data,'supervisoryTasks':task_data,
         'audit': events, 'clock': clock,
         'directory': [{'id': p['id'], 'name': p['name'], 'role': p['role']} for p in IDENTITIES.values() if set(p['institutions']) & set(actor['institutions'])],
         'capabilities': {'workflow': 'Working', 'evidence': 'Working', 'manualImport': 'Working', 'indicators': 'Working', 'identity': 'Local demo identity',
@@ -309,7 +314,7 @@ FORBIDDEN_FIELDS = {'actor','actorId','actor_id','role','approvedBy','approved_b
 
 
 def command(store, actor, body, expected_revision, key):
-    from . import workflow, evidence, indicators, generation, prototype, prototype_views, overlays, ram_assistant, action_assistant, capabilities, communications, analytics
+    from . import workflow, evidence, indicators, generation, prototype, prototype_views, overlays, ram_assistant, action_assistant, capabilities, communications, analytics, supervisory_tasks
     require(isinstance(body,dict),422,'VALIDATION_ERROR','Command body must be an object.')
     require(not (FORBIDDEN_FIELDS & body.keys()),400,'SERVER_OWNED_FIELD','Actor and authority fields are server-owned.')
     cmd, rid, inst, payload = (body.get(k) for k in ('command','resourceId','institutionId','payload'))
@@ -319,8 +324,8 @@ def command(store, actor, body, expected_revision, key):
     require(actor['role'] in {'officer','reviewer'},403,'FORBIDDEN','This portfolio identity has read-only access.')
     require(isinstance(key,str) and 8<=len(key)<=200,400,'IDEMPOTENCY_REQUIRED','An Idempotency-Key is required.')
     require(isinstance(expected_revision,int) and expected_revision>=0,428,'PRECONDITION_REQUIRED','If-Match must contain the resource revision.')
-    reviewer_commands={'assessment.review','assessment.applyRAM','finding.approve','action.authorize','action.assessResponse','action.verify','action.extend','action.close','action.reopen','action.escalate','rule.publish','request.assess','overlay.review'}
-    officer_prefixes=('assessment.','finding.','action.','concern.','evidence.','indicators.','generation.','handback.propose','signal.','request.','signalSummary.generate','tickler.','overlay.propose','ramAssistant.','actionAssistant.','capability.','communication.','analytics.')
+    reviewer_commands={'assessment.review','assessment.applyRAM','finding.approve','action.authorize','action.assessResponse','action.verify','action.extend','action.close','action.reopen','action.escalate','rule.publish','request.assess','overlay.review','replyReview.review'}
+    officer_prefixes=('assessment.','finding.','action.','concern.','evidence.','indicators.','generation.','handback.propose','signal.','request.','signalSummary.generate','tickler.','overlay.propose','ramAssistant.','actionAssistant.','capability.','communication.','analytics.','task.','replyReview.')
     if cmd == 'signalSummary.review':
         require(actor['role'] in {'officer', 'reviewer'},403,'FORBIDDEN','This local demonstration role cannot review a signal summary.')
     elif cmd in reviewer_commands:
@@ -341,7 +346,7 @@ def command(store, actor, body, expected_revision, key):
             return json.loads(receipt['result'])
         require((resource['revision'] if resource else 0)==expected_revision,412,'STALE_RESOURCE','This resource changed. Keep your text and reload or compare before saving.')
         result = evaluate_overdue_in_transaction(store,[inst]) if cmd=='overdue.evaluate' else None
-        for module in (() if result is not None else (workflow,evidence,indicators,generation,prototype,prototype_views,overlays,ram_assistant,action_assistant,capabilities,communications,analytics)):
+        for module in (() if result is not None else (workflow,evidence,indicators,generation,prototype,prototype_views,overlays,ram_assistant,action_assistant,capabilities,communications,analytics,supervisory_tasks)):
             result = module.handle(store,actor,cmd,rid,inst,payload)
             if result is not None:
                 break

@@ -33,7 +33,7 @@ async function shot(page,name){await page.screenshot({path:`${directory}/${name}
 
 test('portfolio filters share computed context, export real rows and drill through historical values to evidence',async({page})=>{
  test.setTimeout(90000);
- await page.goto('/app/');await expect(page.getByRole('heading',{name:'Where does the portfolio need attention?'})).toBeVisible();
+ await page.goto('/app/#/analytics');await expect(page.getByRole('heading',{name:'Where does the portfolio need attention?'})).toBeVisible();
  await identity(page,'portfolio-viewer');await expect(page.locator('.analytics-scope')).toContainText('20 of 20');
  const filters=()=>page.locator('#analytics-filters');
  await filters().locator('[name=period]').selectOption('2026Q2');await apply(page);

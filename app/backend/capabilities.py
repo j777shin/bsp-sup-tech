@@ -31,7 +31,8 @@ def _percent(value):
 def read(store, actor, iid, period, fixture):
     result = inventory()
     for item in result['capabilities']:
-        item['eligible'] = item['id'] in RUNNABLE and eligible(fixture, iid, item['id'])
+        item['legacyPeriodSupported']=period in {'2026Q2','2026Q3'}
+        item['eligible'] = item['id'] in RUNNABLE and item['legacyPeriodSupported'] and eligible(fixture, iid, item['id'])
         if item['id'] == 'fss-draft':
             from .ai_provider import configuration_status
             item['inference'] = configuration_status().get('executionMode', 'test fixture or unavailable') + ' (actual saved run determines execution evidence)'

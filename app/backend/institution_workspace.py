@@ -1,0 +1,42 @@
+"""Authorized master coverage and task navigation; never an official BSP register."""
+from collections import Counter
+from . import analytics
+from .core import digest,require
+
+ROSTER_GAP = 'Authoritative BSP institution IDs, licensing/status history, complete bank/NBFI coverage, official DSIB designations and a dated roster feed were not supplied.'
+
+def read(store,actor,query,document):
+    iid=query['institution'];period=query['period']
+    master=document['tables']['Institution'];permitted=[b for b in master if b['institution_id'] in actor['institutions']]
+    financial=analytics.read(store,actor,{'institution':iid,'period':period},document)
+    metrics={r['id']:r for r in financial['rows']};rows=[]
+    for bank in permitted:
+        bid=bank['institution_id'];metric=metrics.get(bid,{})
+        points=[m['current'] for m in metric.get('metrics',[])]
+        available=sum(p.get('value') is not None for p in points)
+        state='source_review_required' if any(p.get('quality') in {'ambiguous','source_review_required'} for p in points) else 'complete' if available==4 else 'partial' if available else 'unavailable'
+        assessments=[a for a in store.list('Assessment',bid) if a['period']==period]
+        evidence=[e for e in store.list('EvidenceVersion',bid) if e.get('period')==period]
+        current_ids={d['currentVersionId'] for d in store.list('EvidenceDocument',bid)}
+        actions=[a for a in store.list('Action',bid) if a.get('status')!='closed']
+        concerns=[c for c in store.list('Concern',bid) if c.get('status') not in {'closed','dismissed'}]
+        rows.append({**bank,'financialStatus':state,'availableMetrics':available,'metricCount':4,
+                     'evidenceCount':sum(e['id'] in current_ids for e in evidence),'assessmentCount':len(assessments),
+                     'openConcerns':len(concerns),'openActions':len(actions),
+                     'nextReview':min((c['nextReviewDate'] for c in concerns if c.get('nextReviewDate')),default=None)})
+    selected=next(b for b in rows if b['institution_id']==iid)
+    search=query.get('instSearch','');require(isinstance(search,str) and len(search)<=200,422,'INVALID_FILTER','Use a name or reference of up to200 characters.')
+    matches=[b for b in rows if (not search or search.casefold() in (b['name']+' '+b['short_name']+' '+b['institution_id']).casefold())
+             and (not query.get('instClass') or b['institution_type']==query['instClass'])
+             and (not query.get('instGroup') or b.get('group_id')==query['instGroup'])
+             and (not query.get('instData') or b['financialStatus']==query['instData'])]
+    users={r['user_id']:r['display_name'] for r in document['tables']['User']}
+    departments={r['department_id']:r for r in document['tables']['Department']}
+    return {'coverage':{'source':'synthetic/output/dsp_synthetic_data.json · Institution',
+            'generatedBy':document['meta']['generated_by'],'asOf':document['meta']['as_of'],
+            'dataMode':'Synthetic fictional institutions','masterCount':len(master),'authorizedCount':len(rows),
+            'types':dict(Counter(b['institution_type'] for b in permitted)),
+            'authoritative':False,'rosterGap':ROSTER_GAP,'masterHash':digest(master)},
+            'rows':rows,'matches':matches,'profile':{**selected,'accountOfficer':users.get(selected['account_officer_user_id'],'Unassigned'),
+            'department':departments.get(selected['department_id'],{}),'syntheticDSIB':iid=='INS-0001'},
+            'period':period,'financial':financial['detail']}
