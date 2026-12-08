@@ -26,3 +26,9 @@ The lead owns this file. Task-specific evidence belongs in handoffs; acceptance 
 ## Main-relative publication
 
 PUBLISH_01 reconciles the increment on verified main827adcb; code24a9823 passes233 Python/53 browser/34 mechanical checks and27 independent focused checks. New draft PR route is `feat/solution2-connected-workflow`→main; PR #2 is merged, original73eaea3 branch preserved. See publication handoff/current GitHub state. Formal Copilot, live Azure, Power BI, hosted validation and domain acceptance remain pending; EVAL_01 is the next independent ready task.
+
+## Analytical product increment — current status, 8 December
+
+Supersedes the historical blanket AI/Power BI blockers above. Native analytics and source-to-review/RAM/action/communication are implemented; the real synthetic Power BI report renders in the actual application with four synchronized filters and view-token renewal. Earlier real Azure application calls succeeded, but final inference authorization now returns401 PermissionDenied; the existing resource owner must verify the principal's data-plane inference access onhanw-oai. Manual investigation and native computation remain ready. See handoffANALYTICS_01 for exact results and independent reviews.
+
+Next ready task: product/domain walkthrough of the actual screens and analytical baseline/missing-data conventions, followed by the existing EVAL_01 challenge-set reconciliation. External owner action: restore approved Azure operation access, then repeat fresh supported-input inference and expert claim review. Hosted authentication/storage and private second-device verification remain separate pending work; no deployment or merge authorized.

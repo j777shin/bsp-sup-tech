@@ -1,0 +1,19 @@
+# COPILOT_ANALYTICS — fixed analytical product candidate
+
+Base: `827adcbb8f8d72cc18d2e8387e3e1eb1dfec2ee5` (current main). Candidate: `30d9e096f6b86196847ef4c38df4d1a1f97cf134`. Core analytical product code is identical to independently reviewed `0a467984`; later changes wait for the selected capability run in a browser test and repair two communication presentation labels. Existing draft PR #3 remains the review stream; no merge authorized. Earlier fixed review folders remain historical.
+
+Review folder: `/Users/omakhlouk/bsp-sup-tech-analytics-review-20261208`. Report: `/Users/omakhlouk/bsp-sup-tech-analytics-review-20261208/docs/delivery-2026-12-15/reviews/COPILOT_ANALYTICS.md`. Only that report and ignored isolated check artifacts may be written. Do not edit product files, move the checkout, push, merge, deploy, change external permissions or call live services. Use free isolated ports8864–8867 and disposable databases. Browser suites overwrite tracked screenshots; execute them in your own disposable archive, not this fixed checkout.
+
+Complete launch prompt:
+
+```text
+Review /Users/omakhlouk/bsp-sup-tech-analytics-review-20261208. Read AGENTS.md, CONTRIBUTING.md and .local/COPILOT_ANALYTICS.md. Confirm clean detached HEAD 30d9e096f6b86196847ef4c38df4d1a1f97cf134. Review git diff 827adcbb8f8d72cc18d2e8387e3e1eb1dfec2ee5..30d9e096f6b86196847ef4c38df4d1a1f97cf134. Do not move this checkout or edit product code. PR #2 was merged; PR #3 is the current draft. Preserve all existing review decisions and Jeongmin's closure/deployment/HTTP changes.
+
+Inspect computed filter consistency, percentage/percentage-point units, missing/ambiguous data, same-definition/source adjacent-quarter comparisons, authorized peer cohorts and statistical training history. Verify historical drilldowns and preserved filter state, source corrections before request/while queued/during inference, immutable notes and source packages, exact citation/number checks, and no automatic approval/RAM update. Verify read-only scope rejection before idempotency replay and separate exact-version assessment review, RAM application, action authorization and immutable communication/download context.
+
+Review the Power BI full20 institution access gate, server-only operator credentials, report/model-scoped view-only Embed tokens, metadata/URL/snapshot validation, no-store responses, token exclusion from workspace/audit/storage, identity teardown when replacement loading fails, bounded renewal, SDK/filter/CSP integration and clearly labeled fixed-snapshot/native-correction mismatch. Filters are presentation, not row-level security. The real synthetic report rendered in the app; statistical baselines and fixture transport are not trained BSP models or live AI.
+
+The current Azure principal returns upstream401 PermissionDenied despite earlier saved successful application runs. Do not retry inference or change identities/roles. Hosted/container Power BI auth remains unavailable until an approved server identity is supplied; local CLI access is not deployment proof. See /Users/omakhlouk/bsp-sup-tech-publish-20261208/docs/delivery-2026-12-15/handoffs/ANALYTICS_01.md and independent ANALYTICS_NATIVE/ANALYTICS_BROWSER reports for exact checks and limits. Mechanical tests and independent engineering review do not establish human product/domain acceptance.
+
+Save only /Users/omakhlouk/bsp-sup-tech-analytics-review-20261208/docs/delivery-2026-12-15/reviews/COPILOT_ANALYTICS.md. Include exact base/candidate, severity, file/line, concrete reproduction/expected result, checks actually run/not run and remaining questions. If no findings, state the bounded review limits. Product edits, commits, merge, push, deployment, credential or remote-service operations are outside this assignment. The lead will verify each finding and retest repairs; do not depend on private chat for the handoff.
+```

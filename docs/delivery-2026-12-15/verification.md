@@ -1,3 +1,27 @@
+# Analytical product verification — 8 December 2026
+
+This entry supersedes historical blanket Azure/Power BI blockers below. Delivery target remains Tuesday15December. Final product candidate30d9e096f6b86196847ef4c38df4d1a1f97cf134 is on the same draft PR3 feature branch, based on current main827adcbb8f8d72cc18d2e8387e3e1eb1dfec2ee5. No merge/deployment.
+
+| Exact candidate / check | Actual result |
+| --- | --- |
+| dd4f960308bf12d65f98a471913a1edc719141fe — full Python suite |265 passed,162.205s |
+| dd4f960 — full Chrome/Playwright suite, isolated8855–58 |56 passed,4.1minutes, no retries |
+| dd4f960 — deterministic evaluation |34 passed,0 failed |
+| dd4f960 — JavaScript / requirement metadata |Pass / all50 source requirement records retain metadata |
+|30d9e096f6b86196847ef4c38df4d1a1f97cf134 — final two communication label repairs |13 capability/communication Python tests passed12.304s; four complete analytical/legacy-DSIB browser tests passed50.7s, including actual downloaded/opened HTML |
+|0a467984 — independent code review |38 focused tests passed18.539s; all reproduced material findings resolved; same analytical code as final candidate |
+|79a5cd2 — independent normal browser journey |Filters/CSV, chart/source/back,6.8→7.4/+1.3pp, captured evidence/note persistence, editable assessment/exact review/separateRAM and actual opened communication verified; later correction repairs covered separately |
+| dd4f960 — actual application8851 / Power BI |Real report rendered for all20/Q3/NPL and INS7/thrift/Q2/CAR; actual SDK four-filter acknowledgement, visible correct bank, no visual errors, view-token replacement,683px no document overflow |
+| Current preview / supported startup |8851 and8830 restarted on current backend with existing databases; separate documented8860 startup/health/app/actual logos/SDK200. Docker daemon unavailable locally; no new container/hosted success claimed |
+
+First combined browser run79a5cd2 was55/56: source editing raced the selected capability-run render. Test now waits for that actual run identity; final complete suite56/56 above. Tests do not establish live AI access. Earlier real Azure application runs succeeded (bounded RAM4609ms; standalone analytical output also returned), but final v3 request and independent minimal strict-TLS diagnostic returned401 PermissionDenied, request78015b7c-56ad-4143-a9ab-ef4a7eb30be6, “Principal does not have access to API/Operation.” Valid token audience/tenant/expiry excludes a simple expired/wrong-audience diagnosis. Resource owner must verify the approved principal's inference-operation/data-plane access onhanw-oai before final live claim acceptance. Saved outputs/notes remain; connected failure has no simulated fallback. Final prompt v3 still needs a successful live expert check after access is restored.
+
+Power BI is an actual synthetic service integration on existing capacity, not a fixture/native-chart substitute: model e21f135e-6eb4-4067-b21b-d939679305c4/report2a594490-f323-45c5-8b6a-812c6dc7ca6f, metadata URL binding and876native↔published values independently matched. Full20 scope required before server credentials; report/model-scoped view-only tokens; no operator token in browser/audit/workspace; no-store; bounded renewal/failed-identity teardown tests. Source corrections remain labeled as different from the pinned report. Local CLI access is not a hosted identity. No Publish to web/new capacity/permission edits/unrelated model changes.
+
+Independent reports: reviews/ANALYTICS_NATIVE.md and reviews/ANALYTICS_BROWSER.md. Browser's two minor communication labels were repaired in30d9e09 and verified by the focused follow-up. Actual screenshots and fresh startup/walkthrough are linked from handoffs/ANALYTICS_01.md. Ignored logs are lead `.local/analytics-20261208/`; full-browser generated23tracked images were archived in final-verification `.local/analytics-20261208/generated-screenshots/` and restored, leaving that checkout clean atdd4f960. Original24preserved local files still match their starting hashes. No email/credentials/local database staged.
+
+Ready: product/domain walkthrough and EVAL_01 challenge-set reconciliation. External dependencies: Azure operation authorization; approved hosted identity/host/storage and second-device verification. Formal Copilot and human acceptance remain pending. Fixed final Copilot candidate30d9e09/folder/prompt/report are in tasks/COPILOT_ANALYTICS.md; previous review folders remain fixed historical records.
+
 # Delivery verification — updated 8 December 2026
 
 Current frozen product candidate: `ac2a050dabfed1351973b2e64da869a19e138dce`. The earlier sections retain checkpoint history; current overnight evidence appears at the end and in `handoffs/OVERNIGHT_01.md`.

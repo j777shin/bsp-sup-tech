@@ -2,7 +2,21 @@
 
 A persistent **local, synthetic demonstration** of continuous supervision. An officer investigates a concern, inspects versioned evidence, prepares the existing RAM, submits an exact snapshot, obtains independent review, and follows an authorized action through receipt, adequacy, verification and closure. Offsite work has no examination prerequisite.
 
-## Current draft: bounded evidence-to-RAM workflow
+## Current draft: analytical investigation to reviewed action
+
+8 December 2026: [draft PR #3](https://github.com/WBG-ITS-Innovation/bsp-sup-tech/pull/3), `feat/solution2-connected-workflow`, continues from current main `827adcb`. PR #2 is merged. The default screen now provides calculated portfolio trends, a movement heatmap, consistent quarter/type/institution/metric filters and a real filtered CSV. Open a bank to inspect sources, authorized peers and statistical baselines, save analytical evidence and editable investigation material, then continue into the existing exact-version assessment/review/RAM/action/communication workflow. Existing routes and Jeongmin's closure, HTTP and deployment fixes remain.
+
+From this checkout, a separate offline demonstration needs no credentials:
+
+```sh
+python3 app/serve.py 8860 --demo --assistant-mode demo --database .local/analytics-demo.sqlite3 --session-cookie-name bsp_analytics_demo
+```
+
+Open **http://127.0.0.1:8860/app/**. Choose **Portfolio analyst · read only** in Demo settings for all 20 fictional institutions; choose the case officer for working evidence/notes. This explicit mode uses deterministic assessment assistance and honestly marks analytical Azure generation unavailable. Saved work persists in that database. Native analysis works independently of external services.
+
+The real synthetic Power BI report is embedded with report/model-scoped, view-only tokens; it requires the full-portfolio identity and an approved existing Power BI CLI session on the server. Report filters are presentation, not security; native working corrections are labeled as different from its published snapshot. Real Azure application requests succeeded during this increment, but the latest recheck returned upstream `401 PermissionDenied` for the approved principal on `hanw-oai`; that resource's owner must restore inference-operation access before a new live acceptance run. Do not infer live access from demo tests. See the [current handoff, screenshots, checks and exact dependencies](docs/delivery-2026-12-15/handoffs/ANALYTICS_01.md) and [Power BI source/model/authoring record](scripts/powerbi/README.md). Local CLI credentials are not a hosted identity; hosted/enterprise access and human product/domain acceptance remain pending.
+
+## Historical bounded evidence-to-RAM checkpoint
 
 Verified 6 December 2026: default branch `main`; PR #1 merged; existing [draft PR #2](https://github.com/WBG-ITS-Innovation/bsp-sup-tech/pull/2) continues on `feat/evidence-ram-assistant`. The original analytical tabs and workflow controls remain. My work now provides contextual continuation and a schedule from the same queue; assessment preparation shows evidence, baseline, gaps, bounded steps and the next human decision.
 
