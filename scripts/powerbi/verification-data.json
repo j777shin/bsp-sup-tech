@@ -1,0 +1,13 @@
+{
+  "verifiedModelId": "e21f135e-6eb4-4067-b21b-d939679305c4",
+  "query": "EVALUATE ROW(\"FactRows\",COUNTROWS(Facts),\"MixedMetricMedian\",[Median percentage],\"NPL2026Q3Median\",CALCULATE([Median percentage],Periods[period]=\"2026Q3\",Metrics[code]=\"NPL_RATIO\"),\"NPL2026Q3Count\",CALCULATE([Observation count],Periods[period]=\"2026Q3\",Metrics[code]=\"NPL_RATIO\"))",
+  "rows": [
+    {
+      "[FactRows]": 876,
+      "[MixedMetricMedian]": null,
+      "[NPL2026Q3Median]": 4.05,
+      "[NPL2026Q3Count]": 20
+    }
+  ],
+  "sourceTablesSha256": "3e101fc7f2779d9c97b4be14e85678ac0372051f667a19ae5d9c21b288d124c6"
+}

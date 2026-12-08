@@ -1,0 +1,170 @@
+{
+  "actualRemoteReport": true,
+  "certificateVerification": true,
+  "views": [
+    {
+      "metric": "NPL_RATIO",
+      "framePresent": true,
+      "syntheticBankVisible": true,
+      "returnedFilters": [
+        {
+          "target": {
+            "table": "Periods",
+            "column": "period"
+          },
+          "values": [
+            "2026Q3"
+          ]
+        },
+        {
+          "target": {
+            "table": "Metrics",
+            "column": "code"
+          },
+          "values": [
+            "NPL_RATIO"
+          ]
+        }
+      ],
+      "renderedState": "Power BI rendered. The report uses the native filter values shown above; visual selections are separate from assistant context.",
+      "visualError": false
+    },
+    {
+      "metric": "CAR",
+      "framePresent": true,
+      "syntheticBankVisible": true,
+      "returnedFilters": [
+        {
+          "target": {
+            "table": "Periods",
+            "column": "period"
+          },
+          "values": [
+            "2026Q3"
+          ]
+        },
+        {
+          "target": {
+            "table": "Metrics",
+            "column": "code"
+          },
+          "values": [
+            "CAR"
+          ]
+        }
+      ],
+      "renderedState": "Power BI rendered. The report uses the native filter values shown above; visual selections are separate from assistant context.",
+      "visualError": false
+    },
+    {
+      "metric": "LCR",
+      "framePresent": true,
+      "syntheticBankVisible": true,
+      "returnedFilters": [
+        {
+          "target": {
+            "table": "Periods",
+            "column": "period"
+          },
+          "values": [
+            "2026Q3"
+          ]
+        },
+        {
+          "target": {
+            "table": "Metrics",
+            "column": "code"
+          },
+          "values": [
+            "LCR"
+          ]
+        }
+      ],
+      "renderedState": "Power BI rendered. The report uses the native filter values shown above; visual selections are separate from assistant context.",
+      "visualError": false
+    },
+    {
+      "metric": "ROA",
+      "framePresent": true,
+      "syntheticBankVisible": true,
+      "returnedFilters": [
+        {
+          "target": {
+            "table": "Periods",
+            "column": "period"
+          },
+          "values": [
+            "2026Q3"
+          ]
+        },
+        {
+          "target": {
+            "table": "Metrics",
+            "column": "code"
+          },
+          "values": [
+            "ROA"
+          ]
+        }
+      ],
+      "renderedState": "Power BI rendered. The report uses the native filter values shown above; visual selections are separate from assistant context.",
+      "visualError": false
+    }
+  ],
+  "anonymousHTTP": 401,
+  "focusedScope": {
+    "onlySelectedBank": true,
+    "returnedFilters": [
+      {
+        "target": {
+          "table": "Periods",
+          "column": "period"
+        },
+        "values": [
+          "2026Q2"
+        ]
+      },
+      {
+        "target": {
+          "table": "Institutions",
+          "column": "institution_type"
+        },
+        "values": [
+          "universal_commercial_bank"
+        ]
+      },
+      {
+        "target": {
+          "table": "Institutions",
+          "column": "institution_id"
+        },
+        "values": [
+          "INS-0001"
+        ]
+      },
+      {
+        "target": {
+          "table": "Metrics",
+          "column": "code"
+        },
+        "values": [
+          "ROA"
+        ]
+      }
+    ]
+  },
+  "embedHTTP": 200,
+  "cacheControl": "no-store",
+  "tokenType": "Embed",
+  "allowEdit": false,
+  "tokenScope": {
+    "reports": [
+      "2a594490-f323-45c5-8b6a-812c6dc7ca6f"
+    ],
+    "datasets": [
+      "e21f135e-6eb4-4067-b21b-d939679305c4"
+    ]
+  },
+  "scopedTokenRenewal": true,
+  "networkFailures": []
+}
