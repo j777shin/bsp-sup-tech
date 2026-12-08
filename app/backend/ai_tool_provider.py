@@ -52,6 +52,11 @@ class BoundedAzureProvider(AzureProvider):
             payload.update({'tools': TOOLS, 'parallel_tool_calls': False, 'tool_choice': 'auto'})
             seen = set()
             for model_call in range(limits['maxModelCalls']):
+                # Reserve the final bounded request for synthesis instead of
+                # advertising another tool that cannot execute within the budget.
+                if model_call == limits['maxModelCalls'] - 1:
+                    payload['tool_choice'] = 'none'
+                    payload['messages'].append({'role':'system','content':'The bounded retrieval budget is complete. Return the required structured proposal now, using only sources already read. State evidence gaps; do not request more tools or invent facts.'})
                 remaining = limits['maxProviderSeconds'] - (monotonic() - started)
                 require(remaining > 0, 504, 'AI_TIMEOUT', 'The bounded provider time budget was exhausted.')
                 payload['max_completion_tokens'] = min(limits['maxCompletionTokensPerCall'], limits['maxCompletionTokens'] - total_tokens)
