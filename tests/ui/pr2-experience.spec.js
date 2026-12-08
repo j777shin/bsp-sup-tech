@@ -7,12 +7,12 @@ async function open(page,screen,query=''){
 }
 
 test('tracked same-origin logo loads on a deep-link reload without a blocked image',async({page})=>{
-  const blocked=[];page.on('requestfailed',request=>{if(request.url().includes('bsp-logo'))blocked.push(request.failure()?.errorText);});
+  const blocked=[];page.on('requestfailed',request=>{if(request.url().includes('/assets/brand/'))blocked.push(request.failure()?.errorText);});
   await open(page,'w7');await page.reload();await expect(page.locator('#screen[data-screen="w7"]')).toBeVisible();
   const logo=page.locator('.brand img'),url=await logo.getAttribute('src');
   expect(new URL(url).origin).toBe(new URL(page.url()).origin);
   const response=await page.request.get(url);expect(response.status()).toBe(200);expect(response.headers()['content-type']).toContain('image/png');
-  await expect.poll(()=>logo.evaluate(img=>img.complete&&img.naturalWidth===118&&img.naturalHeight===118)).toBeTruthy();
+  await expect.poll(()=>logo.evaluate(img=>img.complete&&img.naturalWidth===855&&img.naturalHeight===855)).toBeTruthy();
   expect(blocked).toEqual([]);
 });
 

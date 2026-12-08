@@ -38,7 +38,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.send_header('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
         if cookie:
             cookie_name = getattr(self.server, 'session_cookie_name', 'bsp_session')
-            secure = '; Secure' if self.server.secure_cookie else ''
+            secure = '; Secure' if getattr(self.server, 'secure_cookie', False) else ''
             self.send_header('Set-Cookie',f'{cookie_name}={cookie}; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800{secure}')
         if filename:
             self.send_header('Content-Disposition',f'attachment; filename="{filename}"')
@@ -134,6 +134,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 revision = int(match[1]) if match else None
                 result = service.command(store,actor,body,revision,self.headers.get('Idempotency-Key'))
                 self.send(200,result)
+            elif method=='GET' and re.fullmatch(r'/api/communications/[A-Za-z0-9_-]+/download', path):
+                from .communications import render
+                artifact = store.get('CommunicationArtifact', path.split('/')[3])
+                require(artifact, 404, 'NOT_FOUND', 'Saved communication not found.')
+                service.authorize(actor, artifact['institutionId'])
+                self.send(200, render(artifact), 'text/html; charset=utf-8', filename='synthetic-supervisory-communication.html')
             elif method=='GET' and path=='/api/export':
                 query = {k:v[-1] for k,v in urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).items()}
                 data = service.workspace(store,actor,query)
@@ -165,7 +171,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         require(decoded.startswith('/app/') and not any(p.startswith('.') for p in pathlib.PurePosixPath(decoded).parts),404,'NOT_FOUND','Asset not found.')
         target = (service.ROOT/decoded.lstrip('/')).resolve()
         base = (service.ROOT/'app').resolve()
-        require(base in target.parents and target.is_file() and target.suffix in ('.js','.css','.html','.svg','.png','.ico','.woff2') and 'backend' not in target.parts,404,'NOT_FOUND','Asset not found.')
+        require(base in target.parents and target.is_file() and target.suffix in ('.js','.css','.html','.svg','.png','.jpeg','.jpg','.ico','.woff2') and 'backend' not in target.parts,404,'NOT_FOUND','Asset not found.')
         self.send(200,target.read_bytes(),mimetypes.guess_type(str(target))[0] or 'application/octet-stream')
 
 

@@ -142,7 +142,7 @@ test('corrected sources conflict while explicit rejection preserves the working 
 
 test('an exact evidence version opens the assistant without silently choosing a RAM section',async({page})=>{
   const initial=await open(page,{base:productionBase,assistant:false});
-  await page.goto(productionBase+'/app/?versionLink='+randomUUID()+'#/evidence?'+new URLSearchParams({institution:IID,period:'2026Q3',document:initial.d.resources.EvidenceVersion.find(v=>v.id==='EVDV-'+IID+'-1').documentId}));
+  await page.goto(productionBase+'/app/?versionLink='+randomUUID()+'#/evidence?'+new URLSearchParams({institution:IID,period:'2026Q3',assessment:initial.a.id,document:initial.d.resources.EvidenceVersion.find(v=>v.id==='EVDV-'+IID+'-1').documentId}));
   await expect(page.locator('#screen[data-screen=evidence]')).toBeVisible();
   await page.locator('[data-library-search]').fill('Quarterly');await expect(page).toHaveURL(/#\/evidence\?/);
   await page.reload();await expect(page.locator('#screen[data-screen=evidence]')).toBeVisible();await expect(page.locator('[data-library-search]')).toHaveValue('Quarterly');

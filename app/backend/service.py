@@ -15,6 +15,8 @@ IDENTITIES = {
  'officer': {'id':'officer','name':'Lara Santos (demo)','role':'officer','institutions':['INS-0007','INS-0011']},
  'reviewer': {'id':'reviewer','name':'Teresa Villanueva (demo)','role':'reviewer','institutions':['INS-0007','INS-0011']},
  'restricted': {'id':'restricted','name':'Restricted officer (demo)','role':'officer','institutions':['INS-0001']},
+ 'dsib-officer': {'id':'dsib-officer','name':'DSIB case officer (demo)','role':'officer','institutions':['INS-0001']},
+ 'dsib-reviewer': {'id':'dsib-reviewer','name':'DSIB case reviewer (demo)','role':'reviewer','institutions':['INS-0001']},
 }
 
 
@@ -224,7 +226,7 @@ def workspace(store, actor, query):
         resources['Assessment'] = [assessment] if assessment else selectable_assessments
         if assessment:
             aid = assessment['id']
-            for kind in ('AssessmentDraft', 'AssessmentVersion', 'Review'):
+            for kind in ('AssessmentDraft', 'AssessmentVersion', 'Review', 'RAMApplication', 'CommunicationArtifact'):
                 resources[kind] = [r for r in resources.get(kind, []) if r.get('assessmentId') == aid]
             manifests = [r for r in resources.get('GenerationManifest', []) if r.get('assessmentId') == aid]
             manifest_ids = {r['id'] for r in manifests}
@@ -243,6 +245,20 @@ def workspace(store, actor, query):
         overlay_data = overlays.read(store, actor, query, document, clock)
         assistant_data = ram_assistant.read(store, actor, assessment, period_id)
         action_assistant_data = ram_assistant.read(store, actor, assessment, period_id, use_case='action_draft')
+        from .ram_application import read as read_ram_application
+        ram_application_data = read_ram_application(store, assessment)
+        from . import capabilities
+        capability_data = capabilities.read(store, actor, inst, period_id, document)
+        for version in resources.get('EvidenceVersion', []):
+            if version.get('provenance', {}).get('inputs'):
+                try:
+                    from .evidence import assert_current_inputs
+                    assert_current_inputs(store, version)
+                    version['derivedInputStatus'] = 'current'
+                except DomainError:
+                    version['derivedInputStatus'] = 'stale'
+        for artifact in resources.get('CommunicationArtifact', []):
+            artifact.pop('issuerLogo', None)
         # Proposal provenance is scoped to the selected assessment and period,
         # including when this institution has several same-period assessments.
         for kind in ram_assistant.KINDS:
@@ -262,6 +278,8 @@ def workspace(store, actor, query):
         'prototype': prototype_data, 'prototypeViews': original_views, 'overlays': overlay_data,
         'ramAssistant': assistant_data,
         'actionAssistant': action_assistant_data,
+        'ramApplication': ram_application_data,
+        'capabilityPortfolio': capability_data,
         'audit': events, 'clock': clock,
         'directory': [{'id': p['id'], 'name': p['name'], 'role': p['role']} for p in IDENTITIES.values() if set(p['institutions']) & set(actor['institutions'])],
         'capabilities': {'workflow': 'Working', 'evidence': 'Working', 'manualImport': 'Working', 'indicators': 'Working', 'identity': 'Local demo identity',
@@ -274,7 +292,7 @@ FORBIDDEN_FIELDS = {'actor','actorId','actor_id','role','approvedBy','approved_b
 
 
 def command(store, actor, body, expected_revision, key):
-    from . import workflow, evidence, indicators, generation, prototype, prototype_views, overlays, ram_assistant, action_assistant
+    from . import workflow, evidence, indicators, generation, prototype, prototype_views, overlays, ram_assistant, action_assistant, capabilities, communications
     require(isinstance(body,dict),422,'VALIDATION_ERROR','Command body must be an object.')
     require(not (FORBIDDEN_FIELDS & body.keys()),400,'SERVER_OWNED_FIELD','Actor and authority fields are server-owned.')
     cmd, rid, inst, payload = (body.get(k) for k in ('command','resourceId','institutionId','payload'))
@@ -283,8 +301,8 @@ def command(store, actor, body, expected_revision, key):
     authorize(actor, inst)
     require(isinstance(key,str) and 8<=len(key)<=200,400,'IDEMPOTENCY_REQUIRED','An Idempotency-Key is required.')
     require(isinstance(expected_revision,int) and expected_revision>=0,428,'PRECONDITION_REQUIRED','If-Match must contain the resource revision.')
-    reviewer_commands={'assessment.review','finding.approve','action.authorize','action.assessResponse','action.verify','action.extend','action.close','action.reopen','action.escalate','rule.publish','request.assess','overlay.review'}
-    officer_prefixes=('assessment.','finding.','action.','concern.','evidence.','indicators.','generation.','handback.propose','signal.','request.','signalSummary.generate','tickler.','overlay.propose','ramAssistant.','actionAssistant.')
+    reviewer_commands={'assessment.review','assessment.applyRAM','finding.approve','action.authorize','action.assessResponse','action.verify','action.extend','action.close','action.reopen','action.escalate','rule.publish','request.assess','overlay.review'}
+    officer_prefixes=('assessment.','finding.','action.','concern.','evidence.','indicators.','generation.','handback.propose','signal.','request.','signalSummary.generate','tickler.','overlay.propose','ramAssistant.','actionAssistant.','capability.','communication.')
     if cmd == 'signalSummary.review':
         require(actor['role'] in {'officer', 'reviewer'},403,'FORBIDDEN','This local demonstration role cannot review a signal summary.')
     elif cmd in reviewer_commands:
@@ -305,7 +323,7 @@ def command(store, actor, body, expected_revision, key):
             return json.loads(receipt['result'])
         require((resource['revision'] if resource else 0)==expected_revision,412,'STALE_RESOURCE','This resource changed. Keep your text and reload or compare before saving.')
         result = evaluate_overdue_in_transaction(store,[inst]) if cmd=='overdue.evaluate' else None
-        for module in (() if result is not None else (workflow,evidence,indicators,generation,prototype,prototype_views,overlays,ram_assistant,action_assistant)):
+        for module in (() if result is not None else (workflow,evidence,indicators,generation,prototype,prototype_views,overlays,ram_assistant,action_assistant,capabilities,communications)):
             result = module.handle(store,actor,cmd,rid,inst,payload)
             if result is not None:
                 break

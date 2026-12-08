@@ -1,0 +1,24 @@
+# Prioritized delivery tasks
+
+The lead owns this file. Task-specific evidence belongs in handoffs; acceptance by the product owner is separate from integration.
+
+| Priority / task | Owner / status | Acceptance / dependency |
+|---|---|---|
+| P0 CODEX_01 — controlled RAM application | Codex / implemented and verified locally; human acceptance pending | Approval leaves RAM unchanged; explicit authorized exact-version/hash apply; immutable old/new sections/evidence/actor/reason receipt; deny stale/wrong/source-corrected/unauthorized operations; retry once; UI/export and restart preserve distinction. See handoff and verification. |
+| P1 CLAUDE_01 — action evidence selection | Claude / implemented (`f78d5ed`), integrated as `7385780`, combined gates passed; review and human acceptance pending | Exact institution/period sources, preview/search/count, 1–12 guard, preserve selected IDs/manual edits, existing request/adoption contract, keyboard/narrow-layout evidence. See packet. |
+| P0 DEP_AI — approved generation access | Product owner / IT, blocked | Approved Azure text target/API/auth/network, successful real application-boundary request and saved run; final release needs new supported input and expert claim check. Never send credentials in chat. |
+| P0 DEP_HOST — private preview | Product owner / hosting owner, blocked | Approved environment/audience/route; full Python API/worker/storage on fixed candidate, second-session access and restart persistence. No production deploy authorized. |
+| P0 REVIEW_01 — supplied integration transcript | Lead / verified; no formal Copilot report received | Transcript confirms integration 7385780 and prior216 Python/52 browser/34 evaluation results. Its focus clipping observation is reproduced and fixed in129be24. Separate lead RAM-state finding is also reproduced and fixed. See reviews/LEAD_FOLLOWUP_01.md. |
+| P0 REVIEW_02 — fixed repaired candidate | Copilot / ready packet, review not launched | Base16d268f, candidate 129be24; original7385780 checkout retained. New clean review/verification checkout and complete prompt in tasks/COPILOT_02.md. Product code is read-only during review. |
+| P1 EVAL_01 — release evidence | Lead + domain reviewer / next ready engineering task after overnight checkpoint | Inventory34 deterministic checks against the planned 24-case corpus; specify16 development cases and reserve 8 independently authored challenge cases. Prepare expected outcomes with exact fixture/evidence versions. Live generation and expert factual scoring remain blocked separately; see task packet. |
+| P1 REHEARSE_01 — release rehearsal | Lead + product owner / queued | Two complete clean synthetic journeys, one source correction/outage; colleague tasks, actual export, fixed release SHA and limitations. Live AI/hosted gates remain separate. |
+
+## Overnight implementation — 8 December
+
+| Priority / task | Status | Acceptance / next step |
+| --- | --- | --- |
+| P0 OVERNIGHT_01 | Implemented and verified; final ac2a050:231 Python/53 browser/34 mechanical checks, native reviews closed; see handoff | Branded entry;10+7 source-backed inventory; DSIB analytical evidence→editable assessment→exact review→separate RAM; corrected-input history; authorized saved communication and request coverage. |
+| P0 Native independent review | Source/code/browser reports saved; findings repaired and final rechecks recorded separately | Source completeness, generic evidence-correction recovery, honest queued-input conflict; do not treat this as formal Copilot or domain approval. |
+| P1 COPILOT_OVERNIGHT | Concrete fixed packet prepared; external review pending | Review16d268f→ac2a050 in separate stable folder; report only, no product edits. Older review packets/checkouts remain historical. |
+| P1 EVAL_01 | Ready independent work | Inventory existing34 mechanical checks against planned24-case design;16 development and8 independent challenge slots. Missing EVAL_CASES.csv not reconciled; expert/live scoring blocked. |
+| P0 Live / hosting / domain gates | Still blocked or pending | Approved Azure configuration and actual fresh inference; approved private full-stack target and second-session/device walk; human supervisory policy/semantics acceptance. No new infrastructure/publication authorized. |

@@ -413,7 +413,12 @@ def _assessment(store, actor, command, resource_id, iid, payload):
         require(draft['sections'] and all(s['state'] not in {'not_assessed', 'carried_forward_pending'} and s.get('reviewedBy') for s in draft['sections']), 422, 'SECTIONS_NOT_REVIEWED', 'Explicitly review every section before submission.')
         require(all(s.get('rating') in tuple(section_rating_choices(s)) or (s.get('rating') is None and s['state'] in {'evidence_missing', 'not_applicable'}) for s in draft['sections'] if s['type'] in {'support', 'overlay'}), 422, 'DOMAIN_VALIDATION', 'Review support and overlay ratings on their own scales before submission.')
         refs = sorted({ref for s in draft['sections'] for ref in s.get('evidenceVersionIds', [])})
-        content = {'assessmentId': assessment['id'], 'concernId': assessment['concernId'], 'period': assessment['period'], 'sections': copy.deepcopy(draft['sections']), 'baselineVersionId': draft['baselineVersionId'], 'evidenceManifest': _evidence(store, refs, iid, citations=[citation for section in draft['sections'] for citation in section.get('evidenceCitations', _flatten_citations(_evidence(store, section.get('evidenceVersionIds', []), iid)))])}
+        # Large working papers can cite the same passage in many cells. Bound
+        # unique passages, not repeated occurrences, while retaining every
+        # section's own exact citation list in the frozen sections.
+        citations = [citation for section in draft['sections'] for citation in section.get('evidenceCitations', _flatten_citations(_evidence(store, section.get('evidenceVersionIds', []), iid)))]
+        citations = list({digest(citation): citation for citation in citations}.values())
+        content = {'assessmentId': assessment['id'], 'concernId': assessment['concernId'], 'period': assessment['period'], 'sections': copy.deepcopy(draft['sections']), 'baselineVersionId': draft['baselineVersionId'], 'evidenceManifest': _evidence(store, refs, iid, citations=citations)}
         content.update(_submission_contract(store, assessment, draft))
         version = store.create('AssessmentVersion', uid('ASV'), iid, {**content, 'contentHash': digest(content), 'submittedBy': actor['id'], 'submittedAt': utc_now()}, immutable=True)
         review = store.create('Review', uid('REV'), iid, {'assessmentId': assessment['id'], 'versionId': version['id'], 'contentHash': version['contentHash'], 'baselineVersionId': draft['baselineVersionId'], 'status': 'open', 'submittedBy': actor['id'], 'submittedAt': utc_now(), 'reason': None,
@@ -443,6 +448,11 @@ def _assessment(store, actor, command, resource_id, iid, payload):
         _save(store, 'Review', review, {'status': decision, 'decidedBy': actor['id'], 'decidedAt': utc_now(), 'reason': reason, **reviewed_contract})
         patch = {'activeReviewId': None}
         if decision == 'approved':
+            # Pin the pre-existing RAM before changing the approved assessment.
+            # Old databases have no separate RAM pointer; preserve their actual
+            # baseline without inventing retrospective application decisions.
+            from .ram_application import applied_version_id
+            patch['appliedRAMVersionId'] = applied_version_id(assessment)
             patch['approvedVersionId'] = version['id']
             patch['approvedBy'] = actor['id']
             patch['approvedAt'] = utc_now()
@@ -451,6 +461,17 @@ def _assessment(store, actor, command, resource_id, iid, payload):
             patch['currentDraftId'] = successor['id']
         assessment = _save(store, 'Assessment', assessment, patch)
         return _event(store, actor, command, 'Assessment', assessment, reason, {'decision': decision, 'versionId': version['id'], 'reviewId': review['id'], 'contentHash': version['contentHash'], **reviewed_contract})
+    if command == 'assessment.applyRAM':
+        _role(actor, 'reviewer')
+        _fields(payload, {'versionId', 'contentHash', 'reason'})
+        reason = _text(payload.get('reason'), 'RAM application reason')
+        from .ram_application import apply
+        receipt = apply(store, actor, assessment, {**payload, 'reason': reason})
+        assessment = _save(store, 'Assessment', assessment, {
+            'appliedRAMVersionId': receipt['newVersionId'], 'lastRAMApplicationId': receipt['id']})
+        return _event(store, actor, command, 'Assessment', assessment, reason, {
+            'applicationId': receipt['id'], 'oldVersionId': receipt['oldVersionId'],
+            'newVersionId': receipt['newVersionId'], 'contentHash': receipt['newContentHash']})
     if command == 'assessment.start':
         _role(actor, 'officer')
         _fields(payload, set())
