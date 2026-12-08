@@ -18,6 +18,6 @@ See the root [README](../README.md) for verified macOS setup, identities, repeat
 - `js/screens/{home,flow,coverage,scenarios}.js`: retained read-only historical explanatory content under About.
 - `js/data.js` and `js/m365.js`: compatibility reads for About; operational writes use the service. Old individual screen modules remain in the tree for historical reference but are not operational route handlers.
 
-The previous app had memory-only writes and a static server. Serving only these files with `python3 -m http.server` no longer supports operational workflows. The existing production nginx Docker setup is the legacy static deployment and cannot host the backend; it must not be used to deploy this branch.
+The previous app had memory-only writes and a static server. Serving only these files with `python3 -m http.server` no longer supports operational workflows. The root `compose.yaml` deployment runs the API behind Nginx; see the root [deployment guide](../DEPLOYMENT.md). It is a synthetic demo, not a production supervisory system.
 
 Live providers, source-system connectors, enterprise authentication and actual dispatch are unconfigured. The adapter/identity/issuance labels distinguish working local persistence from simulation. Policy examples await BSP validation.

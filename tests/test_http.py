@@ -63,8 +63,10 @@ class HttpTests(unittest.TestCase):
         self.server.allowed_hosts={'demo.example'}
         self.server.allowed_origins={'https://demo.example'}
         self.server.secure_cookie=True
+        self.server.session_cookie_name='bsp_proxy_session'
         status,_,headers=self.request('/api/session',{'identity':'officer'},{'Host':'demo.example','Origin':'https://demo.example'})
         self.assertEqual(status,200)
+        self.assertTrue(headers['Set-Cookie'].startswith('bsp_proxy_session='))
         self.assertIn('; Secure',headers['Set-Cookie'])
         self.assertEqual(self.request('/api/session',headers={'Host':'other.example'})[0],403)
         self.assertEqual(self.request('/api/session',headers={'Host':'demo.example','Origin':'https://other.example'})[0],403)

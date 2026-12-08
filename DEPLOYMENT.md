@@ -1,17 +1,13 @@
 # Docker and HTTPS deployment
 
-<<<<<<< Updated upstream
-> This guide describes the legacy static prototype. This nginx setup does not serve the Python/SQLite API. Use the separate [local full-stack demo runbook](docs/demo/runbook.md) and `compose.demo.yaml` for synthetic review. These legacy scripts are not the demo configuration and were not run. Production hosting remains a separately reviewed dependency.
-=======
 This deploys the synthetic demo app and its Python/SQLite API behind Nginx and
 Let's Encrypt. It is **not a production supervisory system**: there is no
 enterprise authentication, and anyone who can reach the site can choose any
 demo identity and change synthetic records. Never use real or confidential
 data. Production use requires approved authentication and server-side user,
 role and institution mapping.
->>>>>>> Stashed changes
 
-This serves the static app at `https://<server-ip>.nip.io` with Nginx and
+The deployment serves the app at `https://<server-ip>.nip.io` with Nginx and
 Let's Encrypt. The server needs Docker Compose, a public IPv4 address, and
 inbound TCP ports 80 and 443 allowed by its firewall and hosting provider.
 The nip.io hostname resolves to the IP embedded in its name; no DNS record is
