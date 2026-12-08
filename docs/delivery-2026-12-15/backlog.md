@@ -2,6 +2,19 @@
 
 The lead owns this file. Task-specific evidence belongs in handoffs; acceptance by the product owner is separate from integration.
 
+## Current engineering-review handoff — 8 December
+
+| Task | Current result / next action |
+| --- | --- |
+| ENGINEERING_READY_01 | Visible roles/scopes;21-record composed directory; NBFI source→analysis/location candidates→saved wording→exact review; bank/PBI boundaries preserved; desktop/narrow usability repairs. See current handoff/verification. |
+| Independent engineering findings | Both P2 source/comparison findings repaired and independently rechecked. Normal21-institution/browser journey review clear; final CI is checked on the exact pushed head. User authorizes ready-for-engineering-review separately from external demo gates. |
+| Jeongmin / product review + EVAL_01 | Next ready work: review this PR and saved journeys; reconcile mechanical cases and independently authored challenge slots. Engineering review is not domain or semantic acceptance. |
+| Azure owner | Exact request surfaced verbatim and remains unsent. Fresh through-app request still fails deployment access. Confirm existing approved Chat Completions data action, actual ARM target/subscription and route; then repeat in-app source/claim verification. |
+| Hosting owner | No target/hostname/operator established from local configuration. Identify approved host, audience/auth/runtime identity/egress/config and persistent storage/backup arrangements; private second-device validation pending. No deployment authorized. |
+| Official data/services | Authoritative BSP bank/NBFI/DSIB roster, NBFI metric/PSGC references and actual service/model/corpus contracts remain missing. Local prototypes do not satisfy these official integrations. |
+
+Earlier entries below retain their fixed historical scopes.
+
 ## Current institution workflow increment — 8 December
 
 | Priority / task | Status | Acceptance / next step |

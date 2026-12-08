@@ -1,0 +1,86 @@
+{
+  "candidate": "b845875179bd24f2568c64c769ef420445e80e7f",
+  "base": "1ed44b4e1d1d1766528e46fa68802a77b2d94bc7",
+  "visitedInstitutions": [
+    "Sample Orient Bank",
+    "Sample Commercial Bank",
+    "Sample Harbor Bank",
+    "Sample Highland Cooperative Bank",
+    "Sample Harbor Digital Bank",
+    "Sample Orient Digital Bank",
+    "Sample Thrift Bank 07",
+    "Sample Thrift Bank",
+    "Sample Savings Bank",
+    "Sample Orient Savings Bank",
+    "Sample Pacific Thrift Bank",
+    "Sample Valley Rural Bank",
+    "Sample Coastal Rural Bank",
+    "Sample Pacific Rural Bank",
+    "Sample Cooperative Bank",
+    "Sample Mountain Rural Bank",
+    "Sample Lakeside Rural Bank",
+    "Sample Riverside Rural Bank",
+    "Sample Barrio Rural Bank",
+    "Sample Farmers Cooperative Bank",
+    "Sample Bayan Pawnshop"
+  ],
+  "nbfiDraft1": {
+    "id": "NBFI-59436298-f9e1-433b-9e12-a6f833dc0494",
+    "contentHash": "5b83d329ad3844c0505ce84f9a1485ce1022a1d68e05d6bfc5ec717ca79a2b89",
+    "sources": [
+      {
+        "contentHash": "b5f5361c01c47b3bb100cf77b1e43b2e427d2cbe6f85271bbf2ef9772d33ada6",
+        "documentId": "EVDOC-NBFI-2026Q3",
+        "versionId": "EVDV-dd8d7df706022daa057cd8ff"
+      },
+      {
+        "contentHash": "67625ab5fa43cbbf888adc11df1f617de1814d57f4930064fef87d27147399b7",
+        "documentId": "EVDOC-NBFI-2026Q2",
+        "versionId": "EVDV-7fe38d341b378e8bf9e5d21c"
+      }
+    ],
+    "dispatchMode": "not_sent"
+  },
+  "nbfiDraft2": {
+    "id": "NBFI-1196d046-2cbd-48a3-835f-275e0a48e769",
+    "contentHash": "500b59f300f990b0d2ef47a3c4242ec4129f3d5f651b538b5a5e1e85478ba5af",
+    "sources": [
+      {
+        "contentHash": "b5f5361c01c47b3bb100cf77b1e43b2e427d2cbe6f85271bbf2ef9772d33ada6",
+        "documentId": "EVDOC-NBFI-2026Q3",
+        "versionId": "EVDV-dd8d7df706022daa057cd8ff"
+      },
+      {
+        "contentHash": "67625ab5fa43cbbf888adc11df1f617de1814d57f4930064fef87d27147399b7",
+        "documentId": "EVDOC-NBFI-2026Q2",
+        "versionId": "EVDV-7fe38d341b378e8bf9e5d21c"
+      }
+    ],
+    "dispatchMode": "not_sent"
+  },
+  "decision": {
+    "id": "NBFI-ec1c008f-bc10-4502-8699-4fc689637af9",
+    "contentHash": "500b59f300f990b0d2ef47a3c4242ec4129f3d5f651b538b5a5e1e85478ba5af",
+    "noAuthorityTransition": true
+  },
+  "bankAuthorityCounts": {
+    "Action": 0,
+    "Assessment": 0,
+    "RAMApplication": 0,
+    "Observation": 0
+  },
+  "captureIds": [
+    "EVDV-31bb65b13b44b2831b78813e",
+    "EVDV-a4c9bdff7635b7dfa3ed2478"
+  ],
+  "captureLabels": [
+    "Local supervisory analytics over synthetic reports \u00b7 Q3 2026 \u00b7 Version 1 \u00b7 Current \u00b7 Derived analytical evidence \u00b7 b2831b78813e \u00b7 saved 8 Dec 2026, 19:43 UTC",
+    "Local supervisory analytics over synthetic reports \u00b7 Q3 2026 \u00b7 Version 1 \u00b7 Current \u00b7 Derived analytical evidence \u00b7 b7dfa3ed2478 \u00b7 saved 8 Dec 2026, 19:43 UTC"
+  ],
+  "taskNote": {
+    "id": "TASKNOTE-2cf33209-898e-45a2-9e61-aabf3d9e3504",
+    "inferenceMode": "human_authored"
+  },
+  "pageErrors": [],
+  "powerbiEmbedRequests": 0
+}
