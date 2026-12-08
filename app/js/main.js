@@ -42,6 +42,7 @@ function route(hash=location.hash){
   const q=Object.fromEntries(new URLSearchParams(qs||''));
   const institution=params.find(p=>/^INS-\d+$/.test(p));
   const query={institution:institution||q.institution||state.route?.query.institution||state.session?.actor.institutions[0]||'INS-0007',period:q.period||state.route?.query.period||'2026Q3',...q};
+  if(screen==='institutions'&&(institution||query.view==='detail'||query.institutionView==='detail')){screen='w1';query.view='detail';}
   if(screen==='w1'&&institution)query.view='detail';
   if(screen==='w7'&&params[1]&&!query.area)query.area=params[1];
   // Keep earlier upgraded deep links working while restoring the original named views.

@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 const fixture='INS-0007',otherFixture='INS-0011';
 async function open(page,screen='home',institution=fixture,extra={}){
   await page.goto(`/app/?testNavigation=${crypto.randomUUID()}#/${screen}?${new URLSearchParams({institution,period:'2026Q3',...extra})}`);
-  await expect(page.locator('.contextbar')).toBeVisible();
+  await expect(page.locator(screen==='institutions'?'#directory-filter [name=period]':'.contextbar')).toBeVisible();
   await expect(page.locator('#screen h1').first()).toBeVisible();
 }
 async function workspace(page,institution=fixture,extra={}){const r=await page.request.get('/api/workspace?'+new URLSearchParams({institution,period:'2026Q3',...extra}));expect(r.ok()).toBeTruthy();return r.json();}
@@ -74,7 +74,7 @@ test('context, keyboard evidence, field conflicts, zoom and legacy links',async(
   // Keep individual assertion waits unchanged; allow the complete CI journey to finish.
   test.setTimeout(60000);
   for(const screen of ['home','institutions','w1','w2','w3','concerns','w4','evidence','w5','w6','w7','w8','drafting','c1','m1','overview','flow','coverage','scenarios']){await open(page,screen,otherFixture);await expect(page.locator('#screen')).not.toContainText('Screen error');expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth)).toBeTruthy();}
-  await open(page,'institutions',otherFixture);await page.getByRole('link',{name:'Open institution',exact:true}).filter({hasText:'Open institution'}).last().click();await expect(page.getByRole('heading',{name:'Current assessments'})).toBeVisible();await page.locator('#screen').getByRole('link',{name:'Risk-area dashboard',exact:true}).click();await expect(page.locator('.indicator-trend').first()).toBeVisible();await page.getByRole('link',{name:'Liquidity',exact:true}).click();await expect(page).toHaveURL(/risk=liquidity/);
+  await open(page,'institutions',otherFixture);await page.getByRole('link',{name:'Open workspace',exact:true}).last().click();await page.getByRole('link',{name:'Original one-bank view',exact:true}).click();await expect(page.getByRole('heading',{name:'Current assessments'})).toBeVisible();await page.locator('#screen').getByRole('link',{name:'Risk-area dashboard',exact:true}).click();await expect(page.locator('.indicator-trend').first()).toBeVisible();await page.getByRole('link',{name:'Liquidity',exact:true}).click();await expect(page).toHaveURL(/risk=liquidity/);
   await open(page,'c1/thresholds',otherFixture,{code:'CAR'});await expect(page.locator('#library-filter [name=libraryCode]')).toHaveValue('CAR');await expect(page.locator('#screen')).toContainText('Capital adequacy');
   await open(page,'scenarios/S8',otherFixture);await expect(page.locator('select[name=scen]')).toHaveValue('S8');const scenarioLink=page.locator('#screen a[href*="/w2"]').first();if(await scenarioLink.count()){await scenarioLink.click();await expect(page).toHaveURL(/\/w2/);await expect(page.locator('#screen')).not.toContainText('Screen error');}
   await open(page,'evidence',otherFixture);const trigger=page.locator('table tbody tr').filter({hasText:'Quarterly credit quality review'}).getByRole('button',{name:'Open current version',exact:true});await trigger.focus();await page.keyboard.press('Enter');await expect(page.locator('#close-evidence')).toBeFocused();await page.keyboard.press('Escape');await expect(trigger).toBeFocused();
