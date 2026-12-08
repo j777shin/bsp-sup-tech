@@ -248,10 +248,10 @@ def workspace(store, actor, query):
         from .workflow import carry_forward_preview
         carry_preview = carry_forward_preview(store, assessment) if assessment else None
         from .readmodels import portfolio
-        portfolio_data = portfolio(store, actor, query, document, clock)
+        portfolio_data = {} if query.get('analytics')=='1' else portfolio(store, actor, query, document, clock)
         from . import prototype, prototype_views, overlays, ram_assistant, action_assistant
-        prototype_data = prototype.read(store, actor, query, document, clock)
-        original_views = prototype_views.read(store, actor, query, document, clock)
+        prototype_data = {} if query.get('analytics')=='1' else prototype.read(store, actor, query, document, clock)
+        original_views = {} if query.get('analytics')=='1' else prototype_views.read(store, actor, query, document, clock)
         overlay_data = overlays.read(store, actor, query, document, clock)
         assistant_data = ram_assistant.read(store, actor, assessment, period_id)
         action_assistant_data = ram_assistant.read(store, actor, assessment, period_id, use_case='action_draft')
@@ -261,6 +261,8 @@ def workspace(store, actor, query):
         capability_data = capabilities.read(store, actor, inst, period_id, document)
         from . import analytics
         analytics_data = analytics.read(store, actor, query, document) if query.get('analytics') == '1' else None
+        from . import powerbi
+        powerbi_data = powerbi.status(actor,native_adjustments=analytics_data['nativeAdjustments']) if analytics_data else None
         for version in resources.get('EvidenceVersion', []):
             if version.get('provenance', {}).get('inputs'):
                 try:
@@ -281,6 +283,7 @@ def workspace(store, actor, query):
         'groups': groups, 'group': group,
         'groupCoverage': {'authorizedMembers': len(permitted_institutions) if group else None, 'description': 'Only authorized member institutions are shown; judgments remain institution-specific.'},
         'institution': next(i for i in permitted_institutions if i['institution_id'] == inst), 'period': PERIODS[period_id],
+        'periods':[PERIODS[k] for k in sorted(PERIODS,reverse=True)],
         'selectedAssessmentId': assessment['id'] if assessment else None, 'selectedConcernId': concern['id'] if concern else None,
         'selectedReviewId': review['id'] if review else None,
         'selection': {'assessment': assessment_selection, 'concern': concern_selection},
@@ -293,6 +296,7 @@ def workspace(store, actor, query):
         'ramApplication': ram_application_data,
         'capabilityPortfolio': capability_data,
         'analytics': analytics_data,
+        'powerbi': powerbi_data,
         'audit': events, 'clock': clock,
         'directory': [{'id': p['id'], 'name': p['name'], 'role': p['role']} for p in IDENTITIES.values() if set(p['institutions']) & set(actor['institutions'])],
         'capabilities': {'workflow': 'Working', 'evidence': 'Working', 'manualImport': 'Working', 'indicators': 'Working', 'identity': 'Local demo identity',

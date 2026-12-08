@@ -111,7 +111,7 @@ def _write_version(store, actor, institution_id, item, version_id=None, correcti
             derived = {v['id'] for v in versions if any(_references(v.get('provenance', {}), ref) for ref in refs)}
             if derived <= refs: break
             refs.update(derived)
-        for kind in ("EvidenceVersion", "CapabilityRun", "CommunicationArtifact", "AssessmentVersion", "AssessmentDraft", "FindingVersion", "Response", "ClosureDecision", "Commitment", "HandbackVersion", "AssistantManifest", "AssistantProposalVersion", "Action"):
+        for kind in ("EvidenceVersion", "CapabilityRun", "AnalyticalCapture", "AnalyticalExplanation", "AnalyticalExplanationManifest", "AnalyticalExplanationVersion", "AnalyticalNote", "CommunicationArtifact", "AssessmentVersion", "AssessmentDraft", "FindingVersion", "Response", "ClosureDecision", "Commitment", "HandbackVersion", "AssistantManifest", "AssistantProposalVersion", "Action"):
             for resource in store.list(kind, institution_id):
                 if kind == 'EvidenceVersion' and resource['id'] == previous:
                     continue  # The corrected source is the notice basis, not affected work.

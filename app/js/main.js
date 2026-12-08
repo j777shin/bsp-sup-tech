@@ -253,7 +253,7 @@ function navHref(screen){return href(screen,{concern:'',assessment:'',review:'',
 function contextHTML(data){
   if(ABOUT[state.route.screen])return `<div class="portfolio-context">${icon('book')}<span>Historical reference</span><span class="scope-note">Authorized synthetic snapshot</span></div>`;
   if(isPortfolio())return `<div class="portfolio-context">${icon('building')}<span>Permitted portfolio</span><span class="scope-note">All originating periods</span></div>`;
-  return `<label>Group<select id="group"><option value="">All permitted groups</option>${(data.groups||[]).map(g=>`<option value="${esc(g.group_id)}" ${state.route.query.group===g.group_id?'selected':''}>${text(g.name)}</option>`).join('')}</select></label><label class="institution-control">Institution<select id="institution">${data.institutions.map(i=>`<option value="${esc(i.institution_id)}" ${i.institution_id===state.route.query.institution?'selected':''}>${text(i.name)} · ${text(i.institution_id.replace('INS-',''))}</option>`).join('')}</select></label><label>Reporting period<select id="period">${['2026Q3','2026Q2'].map(period=>`<option value="${period}" ${period===state.route.query.period?'selected':''}>${periodLabel(period)}</option>`).join('')}</select></label>`;
+  return `<label>Group<select id="group"><option value="">All permitted groups</option>${(data.groups||[]).map(g=>`<option value="${esc(g.group_id)}" ${state.route.query.group===g.group_id?'selected':''}>${text(g.name)}</option>`).join('')}</select></label><label class="institution-control">Institution<select id="institution">${data.institutions.map(i=>`<option value="${esc(i.institution_id)}" ${i.institution_id===state.route.query.institution?'selected':''}>${text(i.name)} · ${text(i.institution_id.replace('INS-',''))}</option>`).join('')}</select></label><label>Reporting period<select id="period">${(data.periods?.map(p=>p.id)||['2026Q3','2026Q2']).map(period=>`<option value="${period}" ${period===state.route.query.period?'selected':''}>${periodLabel(period)}</option>`).join('')}</select></label>`;
 }
 function ensureShell(data){
   if(!document.getElementById('screen')){
@@ -288,6 +288,9 @@ function openDemoSettings(){
     if(!(await resolveDirty('switch identity')))return;
     setBusy(true);
     try{state.session=await request('/api/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identity:target})});state.evidence=null;state.pending=null;
+      // Remove the previous identity's data and report token immediately, even
+      // when loading the newly authorized workspace subsequently fails.
+      state.workspaceCleanup?.();state.workspaceCleanup=null;state.data=null;app.replaceChildren();
       if(!state.session.actor.institutions.includes(state.route.query.institution))state.route.query={institution:state.session.actor.institutions[0],period:state.route.query.period};
       delete state.route.query.analyticsType;delete state.route.query.analyticsInstitution;delete state.route.query.analyticsReturn;delete state.route.query.analyticsTab;
       history.replaceState(null,'',href(state.route.screen,state.route.query));await refreshPage(false,{forceShell:true});
@@ -298,6 +301,7 @@ function openDemoSettings(){
 export function discardForm(form){state.localEdits.delete(form.dataset.editKey);persistEdits();form.reset();markDirty();}
 const api=()=>({state,command,request,href,announce,refreshPage,navigate,discardForm,confirm:confirmDialog,selectedAssessment,selectedConcern});
 async function renderData(data,options={}){
+  state.workspaceCleanup?.();state.workspaceCleanup=null;
   state.data=data;ensureShell(data);
   const renderSequence=state.sequence;
   const screen=document.getElementById('screen');screen.className=ABOUT[state.route.screen]?'about-content':'operational-content';
@@ -313,7 +317,7 @@ async function renderData(data,options={}){
     });
     if(state.route.screen==='scenarios'){const select=screen.querySelector('select[name=scen]');if(select)select.onchange=event=>{const seed=DB.model.scenario_seeds.find(s=>s.id===event.target.value);navigate(href('scenarios/'+event.target.value,{institution:seed?.institution_id||state.route.query.institution}));};}
   }else{
-    screen.innerHTML=renderWorkspace(data,state.route,href);if(/^#\/(analytics|institution-analytics)\?/.test(state.route.query.analyticsReturn||'')){const back=document.createElement('a');back.href=state.route.query.analyticsReturn;back.textContent='← Return to analytical investigation';back.className='analytics-return';screen.prepend(back);}bindWorkspace(screen,api());bindSortable(screen);installEditTracking(screen);bindEvidence(screen,api());screen.querySelectorAll('.table-scroll').forEach(region=>{region.tabIndex=0;region.setAttribute('role','region');if(!region.hasAttribute('aria-label'))region.setAttribute('aria-label',region.closest('section')?.querySelector('h2')?.textContent||'Data table');});
+    screen.innerHTML=renderWorkspace(data,state.route,href);if(/^#\/(analytics|institution-analytics)\?/.test(state.route.query.analyticsReturn||'')){const back=document.createElement('a');back.href=state.route.query.analyticsReturn;back.textContent='← Return to analytical investigation';back.className='analytics-return';screen.prepend(back);}state.workspaceCleanup=bindWorkspace(screen,api());bindSortable(screen);installEditTracking(screen);bindEvidence(screen,api());screen.querySelectorAll('.table-scroll').forEach(region=>{region.tabIndex=0;region.setAttribute('role','region');if(!region.hasAttribute('aria-label'))region.setAttribute('aria-label',region.closest('section')?.querySelector('h2')?.textContent||'Data table');});
   }
   document.getElementById('latest-comparison').innerHTML='';
   showEarlierDraftEdits(data);screen.dataset.screen=state.route.screen;screen.dataset.institution=state.route.query.institution;screen.dataset.assessment=selectedAssessment(data,state.route)?.id||'';

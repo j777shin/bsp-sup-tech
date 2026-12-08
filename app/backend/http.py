@@ -35,7 +35,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.send_header('X-Content-Type-Options','nosniff')
         self.send_header('Referrer-Policy','no-referrer')
         self.send_header('X-Frame-Options','DENY')
-        self.send_header('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+        self.send_header('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://*.analysis.windows.net https://*.powerbi.com; frame-src https://app.powerbi.com https://*.analysis.windows.net; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
         if cookie:
             cookie_name = getattr(self.server, 'session_cookie_name', 'bsp_session')
             secure = '; Secure' if getattr(self.server, 'secure_cookie', False) else ''
@@ -140,6 +140,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 require(artifact, 404, 'NOT_FOUND', 'Saved communication not found.')
                 service.authorize(actor, artifact['institutionId'])
                 self.send(200, render(artifact), 'text/html; charset=utf-8', filename='synthetic-supervisory-communication.html')
+            elif method=='GET' and path=='/api/powerbi/embed':
+                from . import analytics, powerbi
+                query = {k:v[-1] for k,v in urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).items()}
+                data=analytics.read(store,actor,query,service.fixture())
+                embedded=powerbi.embed(actor,native_adjustments=data['nativeAdjustments'])
+                with store.transaction():
+                    store.audit(actor,'powerbi.view_token_issued','PowerBIReport',embedded['reportId'],None,details={'reportId':embedded['reportId'],'semanticModelId':embedded['semanticModelId'],'filters':data['filters'],'snapshot':embedded['source']['tablesSha256'],'expiration':embedded['expiration'],'scope':'all 20 fictional institutions; visual selections not captured'})
+                self.send(200,embedded)
             elif method=='GET' and path=='/api/analytics/export':
                 from .analytics import read, export_csv
                 query = {k:v[-1] for k,v in urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).items()}

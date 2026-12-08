@@ -1,4 +1,5 @@
 import csv
+import json
 import io
 import tempfile
 import pathlib
@@ -30,6 +31,11 @@ class AnalyticsTests(unittest.TestCase):
         export=list(csv.DictReader(io.StringIO(analytics.export_csv(bank))));self.assertEqual(1,len(export));self.assertEqual('6.8',export[0]['NPL_RATIO (%)']);self.assertEqual('0.7',export[0]['Change (pp)'])
         historic=self.read('portfolio-viewer',period='2024Q2');self.assertTrue(historic['rows']);self.assertIsNone(historic['detail']['assessment'])
         self.assertEqual('2024Q2',service.workspace(self.s,service.IDENTITIES['officer'],{'institution':'INS-0007','period':'2024Q2'})['period']['id'])
+    def test_analytics_workspace_keeps_large_legacy_history_out_of_interactive_payload(self):
+        d=service.workspace(self.s,service.IDENTITIES['portfolio-viewer'],{'institution':'INS-0007','period':'2026Q3','analytics':'1'})
+        self.assertEqual(20,len(d['analytics']['rows']));self.assertLess(len(json.dumps(d).encode()),2_000_000)
+        self.assertTrue(d['ramApplication']);self.assertTrue(d['resources']['EvidenceVersion'])
+
     def test_monthly_closing_policy_missing_denominators_and_peer_scope(self):
         d=self.read(metric='LCR');m=d['detail']['selected'];self.assertEqual('2026-09-30',m['current']['referenceDate']);self.assertEqual('131',m['current']['value'])
         self.assertEqual(2,m['peer']['authorizedMembers']);self.assertIn('no pooled ratios',d['method'])

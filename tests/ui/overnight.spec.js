@@ -32,7 +32,7 @@ async function shot(page,name,target){if(target)await target.scrollIntoViewIfNee
 
 test('branded DSIB analytical evidence reaches reviewed RAM and a saved communication with human follow-up',async({page,browser})=>{
  test.setTimeout(180000);
- await page.goto('/app/');await expect(page.getByRole('heading',{name:'From evidence to a reviewed decision'})).toBeVisible();
+ await page.goto('/app/#/start');await expect(page.getByRole('heading',{name:'From evidence to a reviewed decision'})).toBeVisible();
  expect(await page.locator('.launch-hero img').evaluate(i=>i.complete&&i.naturalWidth===855)).toBeTruthy();await shot(page,'01-entry');
  await page.getByRole('button',{name:'Choose DSIB case officer'}).click();await page.locator('#identity').selectOption('dsib-officer');await expect(page.locator('.demo-settings-dialog')).toHaveCount(0);
  await page.getByRole('link',{name:'Open DSIB example',exact:true}).click();await expect(page.getByRole('heading',{name:'IDeA · analytical example'})).toBeVisible();
