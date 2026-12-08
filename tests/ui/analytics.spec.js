@@ -34,15 +34,15 @@ async function shot(page,name){await page.screenshot({path:`${directory}/${name}
 test('portfolio filters share computed context, export real rows and drill through historical values to evidence',async({page})=>{
  test.setTimeout(90000);
  await page.goto('/app/#/analytics');await expect(page.getByRole('heading',{name:'Where does the portfolio need attention?'})).toBeVisible();
- await identity(page,'portfolio-viewer');await expect(page.locator('.analytics-scope')).toContainText('20 of 20');
+ await identity(page,'portfolio-viewer');await expect(page.locator('.analytics-scope')).toContainText('20 matching banks · 20 authorized banks');
  const filters=()=>page.locator('#analytics-filters');
  await filters().locator('[name=period]').selectOption('2026Q2');await apply(page);
  await expect(filters().locator('[name=period]')).toHaveValue('2026Q2');
  const before=await page.locator('.analytics-kpis').innerText();
  await filters().locator('[name=analyticsType]').selectOption('thrift_bank');await apply(page);
- await expect(page.locator('#analytics-priority-table tbody tr')).toHaveCount(5);expect(await page.locator('.analytics-kpis').innerText()).not.toBe(before);
+ await expect(page.locator('#analytics-priority-table tbody tr')).toHaveCount(5);await expect(page.locator('.analytics-scope')).toContainText('5 matching banks · 20 authorized banks');expect(await page.locator('.analytics-kpis').innerText()).not.toBe(before);
  await filters().locator('[name=analyticsInstitution]').selectOption('INS-0007');await apply(page);
- await expect(page.locator('#analytics-priority-table tbody tr')).toHaveCount(1);await expect(page.locator('.analytics-kpis')).toContainText('6.1%');
+ await expect(page.locator('#analytics-priority-table tbody tr')).toHaveCount(1);await expect(page.locator('.analytics-scope')).toContainText('1 matching banks · 20 authorized banks');await expect(page.locator('.analytics-kpis')).toContainText('6.1%');
  await filters().locator('[name=metric]').selectOption('CAR');await apply(page);
  await expect(page.getByRole('heading',{name:'Capital adequacy ratio · portfolio trend'})).toBeVisible();
  const dl=page.waitForEvent('download');await page.getByRole('link',{name:'Export filtered table',exact:true}).click();const file=await dl;await file.saveAs(resolve(directory,'filtered.csv'));
