@@ -41,6 +41,10 @@ async function propose(page,institution,terms){
 async function command(page,cmd,rid,payload,institution=otherFixture){const data=await workspace(page,institution),r=Object.values(data.resources).flat().find(r=>r.id===rid);const result=await page.request.post('/api/command',{headers:{'If-Match':`"${r?.revision||0}"`,'Idempotency-Key':crypto.randomUUID()},data:{command:cmd,resourceId:rid,institutionId:institution,payload}});expect(result.ok(),await result.text()).toBeTruthy();return result.json();}
 
 test('officer and reviewer complete the persistent supervisory journey',async({page,context})=>{
+  // This serial journey includes two submissions/reviews, RAM application, issuance,
+  // adequacy, verification, closure and two fresh-page checks. The hosted runner
+  // exceeded the old30s overall budget after closure; assertion waits stay unchanged.
+  test.setTimeout(90000);
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await open(page,'evidence');const source=page.locator('table tbody tr').filter({hasText:'Quarterly credit quality review'});await source.getByRole('button',{name:'Open current version',exact:true}).click();await expect(page.getByRole('region',{name:'Document content'})).toContainText('NPL ratio: 6.8%');await page.getByRole('button',{name:'Close evidence viewer'}).click();
   await open(page,'w2');await carryEligible(page);await editFirst(page,fixture,'Current evidence reviewed; an explicit supervisory judgment is recorded for exact-version review.');
