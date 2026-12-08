@@ -22,3 +22,7 @@ The lead owns this file. Task-specific evidence belongs in handoffs; acceptance 
 | P1 COPILOT_OVERNIGHT | Concrete fixed packet prepared; external review pending | Review16d268f→ac2a050 in separate stable folder; report only, no product edits. Older review packets/checkouts remain historical. |
 | P1 EVAL_01 | Ready independent work | Inventory existing34 mechanical checks against planned24-case design;16 development and8 independent challenge slots. Missing EVAL_CASES.csv not reconciled; expert/live scoring blocked. |
 | P0 Live / hosting / domain gates | Still blocked or pending | Approved Azure configuration and actual fresh inference; approved private full-stack target and second-session/device walk; human supervisory policy/semantics acceptance. No new infrastructure/publication authorized. |
+
+## Main-relative publication
+
+PUBLISH_01 reconciles the increment on verified main827adcb; code24a9823 passes233 Python/53 browser/34 mechanical checks and27 independent focused checks. New draft PR route is `feat/solution2-connected-workflow`→main; PR #2 is merged, original73eaea3 branch preserved. See publication handoff/current GitHub state. Formal Copilot, live Azure, Power BI, hosted validation and domain acceptance remain pending; EVAL_01 is the next independent ready task.
