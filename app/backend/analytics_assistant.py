@@ -16,7 +16,7 @@ def _current_sources(store,actor,manifest):
     ram_assistant._authorized_sources(store,actor,manifest)
     for source in manifest['evidence']:
         document=store.get('EvidenceDocument',source['documentId'])
-        require(document and document['currentVersionId']==source['documentCurrentVersionId']
+        require(document and document['currentVersionId']==source['id']==source['documentCurrentVersionId']
                 and document['revision']==source['documentRevision'],409,'SOURCE_CORRECTED',
                 'The captured analytical document changed. Inspect current evidence and request a fresh explanation.')
 
@@ -29,6 +29,8 @@ def request(store,actor,rid,iid,payload):
     require(capture and capture['institutionId']==iid and capture['period']==payload['period'] and capture['indicatorCode']==payload['indicatorCode'],422,'CONTEXT_MISMATCH','Choose an analytical capture in this institution and period.')
     source=store.get('EvidenceVersion',capture['evidenceVersionId']);evidence.assert_current_inputs(store,source)
     document=store.get('EvidenceDocument',source['documentId'])
+    require(document and document['currentVersionId']==source['id'],409,'SOURCE_CORRECTED',
+            'This analytical package was corrected. Save fresh analytical evidence before requesting an explanation.')
     source={**source,'documentCurrentVersionId':document['currentVersionId'],'documentRevision':document['revision']}
     status=ai_provider.configuration_status()
     configured=status.get('configured') and not status.get('simulated')

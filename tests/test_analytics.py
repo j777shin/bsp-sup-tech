@@ -137,7 +137,7 @@ class AnalyticsTests(unittest.TestCase):
         note=self.cmd('analytics.saveNote',uid('NOTE'),{'indicatorCode':'NPL_RATIO','period':'2026Q3','captureId':capture['id'],'text':'Manual investigation remains available.'});self.s.close();self.s=service.initialize(self.path);self.assertEqual(note,self.s.get('AnalyticalNote',note['id']))
 
     def test_captured_document_correction_before_or_during_inference_cannot_publish_old_explanation(self):
-        for timing in ('queued','during_generation'):
+        for timing in ('before_request','queued','during_generation'):
             with self.subTest(timing=timing):
                 capture=self.capture();source=self.s.get('EvidenceVersion',capture['evidenceVersionId']);test=self
                 note=self.cmd('analytics.saveNote',uid('NOTE'),{'indicatorCode':'NPL_RATIO','period':'2026Q3','captureId':capture['id'],'text':'Retain this exact saved investigation material.'})
@@ -149,6 +149,10 @@ class AnalyticsTests(unittest.TestCase):
                         return {'proposedWording':'Original analytical package, now requiring verification.','citations':[{'versionId':source['id'],'startLine':1,'endLine':3,'quote':'\n'.join(source['content'].splitlines()[:3])}],'evidenceGaps':['Verification required.']}
                 fake=Fake()
                 with patch.object(ai_provider,'configuration_status',return_value={'configured':True,'simulated':False}),patch.object(ai_provider,'AzureProvider',return_value=fake):
+                    if timing=='before_request':
+                        correct()
+                        with self.assertRaises(DomainError) as error:self.cmd('analytics.explain',uid('ANEXP'),{'indicatorCode':'NPL_RATIO','period':'2026Q3','captureId':capture['id'],'question':'explain'})
+                        self.assertEqual('SOURCE_CORRECTED',error.exception.code);continue
                     run=self.cmd('analytics.explain',uid('ANEXP'),{'indicatorCode':'NPL_RATIO','period':'2026Q3','captureId':capture['id'],'question':'explain'})
                     if timing=='queued':correct()
                     analytics_assistant.process_next(self.path,provider=fake)
