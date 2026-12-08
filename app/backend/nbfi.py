@@ -34,6 +34,14 @@ def seed(store):
             'qualityStatus': 'unverified'}, ID, 0)
         evidence._write_version(store, {'id': 'synthetic-nbfi-import'}, ID, item)
 
+def _unique_fields(pairs):
+    result={}
+    for key,value in pairs:
+        if key in result:
+            raise ValueError('Duplicate documentary field')
+        result[key]=value
+    return result
+
 def _report(store, period):
     doc = store.get('EvidenceDocument', 'EVDOC-NBFI-' + period)
     if not doc:
@@ -41,7 +49,7 @@ def _report(store, period):
     source = store.get('EvidenceVersion', doc['currentVersionId'])
     evidence.assert_current_inputs(store, source)
     try:
-        report = json.loads(source['content'])
+        report = json.loads(source['content'],object_pairs_hook=_unique_fields)
         require(report['institutionId'] == ID and report['period'] == period, 422, 'NBFI_SOURCE_REVIEW', 'The source institution or reporting period changed.')
         day = dt.date.fromisoformat(report['referenceDate'])
         require(f'{day.year}Q{(day.month-1)//3+1}' == period, 422, 'NBFI_SOURCE_REVIEW', 'Source date is outside the selected period.')

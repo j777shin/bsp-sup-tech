@@ -111,3 +111,11 @@ class NBFITests(unittest.TestCase):
         self.assertEqual('12.00',metric['current']);self.assertIsNone(metric['previous']);self.assertIsNone(metric['change'])
         self.assertIn('definitions differ',metric['comparisonIssue']);self.assertEqual(report['pastDueDefinition'],metric['previousDefinition']);self.assertIn('30days',metric['currentDefinition'].replace(' ',''))
         self.assertEqual('30.00',data['metrics'][0]['change']);self.assertEqual('-0.80',data['metrics'][2]['change'])
+
+    def test_duplicate_documentary_fields_are_ambiguous_instead_of_last_value_wins(self):
+        source=self.s.get('EvidenceVersion',self.s.get('EvidenceDocument','EVDOC-NBFI-2026Q3')['currentVersionId'])
+        contradictory=source['content'].replace('"assets": "150"','"assets": "150", "assets": "999"')
+        self.assertNotEqual(source['content'],contradictory);self.correct(contradictory)
+        data=self.read()['nbfi'];self.assertFalse(data['available']);self.assertTrue(data['sourceReviewRequired']);self.assertEqual([],data['metrics'])
+        with self.assertRaises(DomainError):self.draft()
+        self.assertEqual(source,self.s.get('EvidenceVersion',source['id']))
