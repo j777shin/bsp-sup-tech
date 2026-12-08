@@ -12,6 +12,8 @@ RUNNABLE = {'idea', 'pulse', 'alert'}
 
 def eligible(fixture, iid, capability):
     bank = next((b for b in fixture['tables']['Institution'] if b['institution_id'] == iid), {})
+    from .nbfi import BANK_TYPES
+    if bank.get('institution_type') not in BANK_TYPES:return False
     return capability == 'pulse' or (capability == 'idea' and iid in DSIB_EXAMPLES) or (capability == 'alert' and bank.get('institution_type') in {'rural_bank', 'thrift_bank'})
 
 

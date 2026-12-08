@@ -26,7 +26,7 @@ class InstitutionWorkspaceTests(unittest.TestCase):
     def draft(self,review):return self.cmd('replyReview.save',uid('DRAFT'),{'period':'2026Q3','reviewId':review['id'],'text':review['proposedText']+' Request the outstanding board evidence.'})
 
     def test_master_coverage_scoped_search_filters_and_profile(self):
-        d=self.read('portfolio-viewer');h=d['institutionHub'];self.assertEqual(20,len(h['rows']));self.assertEqual(5,len(h['coverage']['types']));self.assertFalse(h['coverage']['authoritative']);self.assertIn('NBFI',h['coverage']['rosterGap'])
+        d=self.read('portfolio-viewer');h=d['institutionHub'];self.assertEqual(21,len(h['rows']));self.assertEqual(6,len(h['coverage']['types']));self.assertFalse(h['coverage']['authoritative']);self.assertIn('NBFI',h['coverage']['rosterGap'])
         self.assertEqual({'INS-0007','INS-0011'},{b['institution_id'] for b in self.read()['institutionHub']['rows']})
         self.assertEqual('Sample Thrift Bank 07',self.read('portfolio-viewer',instSearch='INS-0007')['institutionHub']['matches'][0]['name'])
         self.assertEqual(7,len(self.read('portfolio-viewer',instClass='rural_bank')['institutionHub']['matches']))
@@ -34,7 +34,9 @@ class InstitutionWorkspaceTests(unittest.TestCase):
         for bank in h['rows']:
             selected=self.read('portfolio-viewer',institution=bank['institution_id'])
             self.assertEqual(bank['institution_id'],selected['institutionHub']['profile']['institution_id'])
-            self.assertEqual(bank['institution_id'],selected['institutionHub']['financial']['id'])
+            if bank['institution_id']=='NBFI-0001':
+                self.assertIsNone(selected['institutionHub']['financial']);self.assertTrue(selected['nbfi']['available'])
+            else:self.assertEqual(bank['institution_id'],selected['institutionHub']['financial']['id'])
         with self.assertRaises(DomainError):self.read(institution='INS-0001')
     def test_institution_without_financial_results_remains_in_authorized_directory(self):
         document=service.fixture();document['tables']['IndicatorValue']=[r for r in document['tables']['IndicatorValue'] if r['institution_id']!='INS-0020']
@@ -43,7 +45,7 @@ class InstitutionWorkspaceTests(unittest.TestCase):
             s=service.initialize(path)
             try:d=service.workspace(s,service.IDENTITIES['portfolio-viewer'],{'institution':'INS-0020','period':'2026Q3','hub':'1','instData':'unavailable'})
             finally:s.close()
-        self.assertEqual(20,d['institutionHub']['coverage']['authorizedCount']);self.assertEqual(['INS-0020'],[b['institution_id'] for b in d['institutionHub']['matches']]);self.assertEqual(0,d['institutionHub']['profile']['availableMetrics'])
+        self.assertEqual(21,d['institutionHub']['coverage']['authorizedCount']);self.assertEqual(['INS-0020'],[b['institution_id'] for b in d['institutionHub']['matches']]);self.assertEqual(0,d['institutionHub']['profile']['availableMetrics'])
     def test_historical_context_has_no_current_assessment_or_saved_output(self):
         self.note();d=self.read(period='2024Q2');self.assertEqual('2024Q2',d['institutionHub']['period']);self.assertEqual(0,d['institutionHub']['profile']['assessmentCount']);self.assertEqual([],d['supervisoryTasks']['notes'])
         c=capabilities.read(self.s,service.IDENTITIES['dsib-officer'],'INS-0001','2024Q2',service.fixture())

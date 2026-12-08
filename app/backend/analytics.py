@@ -113,7 +113,11 @@ def read(store, actor, query, fixture):
     period = query.get('period','2026Q3'); require(period in QUARTERS,422,'INVALID_PERIOD','Choose a supported working quarter.')
     kind = query.get('analyticsType',''); selected = query.get('analyticsInstitution',''); code = query.get('metric','NPL_RATIO')
     require(code in CODES,422,'INVALID_METRIC','Choose one of the four defined reporting indicators.')
-    banks = [b for b in fixture['tables']['Institution'] if b['institution_id'] in actor['institutions']]
+    from .nbfi import BANK_TYPES,ID as NBFI_ID
+    banks = [b for b in fixture['tables']['Institution'] if b['institution_id'] in actor['institutions'] and b['institution_type'] in BANK_TYPES]
+    if query.get('institution')==NBFI_ID or query.get('analyticsInstitution')==NBFI_ID:
+        require(NBFI_ID in actor['institutions'],403,'FORBIDDEN','This institution is outside your permitted portfolio.')
+        require(False,422,'NOT_APPLICABLE','Use the NBFI workspace. Bank ratios and the published20-bank Power BI snapshot do not cover this NBFI.')
     types = sorted({b['institution_type'] for b in banks})
     require(not kind or kind in types,422,'INVALID_FILTER','Choose an authorized institution type.')
     require(not selected or selected in {b['institution_id'] for b in banks},403,'FORBIDDEN','This institution is outside your permitted portfolio.')

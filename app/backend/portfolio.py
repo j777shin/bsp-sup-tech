@@ -83,5 +83,18 @@ def inventory():
         ('Project CODEX', 3, 'In development · subscription approved', 'MORB/NBFI manual regulatory-content boundary; source description specifies MORB updating; distinct from OpenAI Codex'),
         ('ORAS', 3, 'In discussion with TDIO', 'Future licensing application/confirmation portal'),
     ]
-    return {'source': SOURCE, 'capabilities': capabilities,
-            'supportingSystems': [{'name': n, 'sourcePage': p, 'bspStatus': s, 'role': r, 'externalConnection': 'unavailable', 'category': 'Supporting system, not AI agent'} for n, p, s, r in systems]}
+    modes={'virtual-assistant':'deterministic_retrieval','flora':'deterministic_procedure_search','erra':'deterministic_coverage',
+           'fss-draft':'provider_or_explicit_demo; actual saved execution is evidence',
+           'brains':'deterministic_readiness + human_material','safr':'deterministic_readiness; no rating predicted',
+           'crews':'known_relationships + human_material; no risk prediction','idea':'illustrative_MAD_baseline',
+           'alert':'illustrative_OLS_baseline','pulse':'illustrative_term_count'}
+    for item in capabilities:
+        item['inference']=modes[item['id']]
+        item['implementationClass']='Illustrative statistical/term-count example' if item['id'] in {'idea','alert','pulse'} else 'Working prototype preparation; no BSP service connection'
+    supporting=[{'name': n, 'sourcePage': p, 'bspStatus': s, 'role': r, 'externalConnection': 'unavailable', 'category': 'Supporting system, not AI agent'} for n, p, s, r in systems]
+    for system in supporting:
+        if system['name'] in {'TANAW','SENTRIX'}:
+            system.update(prototypeBehavior='Working local NBFI financial/source review' if system['name']=='TANAW' else 'Working local raw-to-candidate location normalization; official PSGC unverified',
+                          prototypeRoute='institution',prototypeInstitution='NBFI-0001',
+                          dependency='Official NBFI roster/return definitions and TANAW dataset/API' if system['name']=='TANAW' else 'Approved official PSGC lookup/version, authoritative branch addresses and SENTRIX service')
+    return {'source': SOURCE, 'capabilities': capabilities,'supportingSystems':supporting}

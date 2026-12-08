@@ -7,6 +7,7 @@ import threading
 import unittest
 import urllib.error
 import urllib.request
+from unittest.mock import patch
 from app.backend import service
 from app.backend.http import Handler
 from app.backend.core import uid
@@ -28,7 +29,7 @@ class InstitutionHTTPTests(unittest.TestCase):
         code,d,headers=self.request(url);self.assertEqual(200,code);self.assertEqual(2,len(d['institutionHub']['rows']));self.assertEqual('no-store',headers['Cache-Control'])
         self.assertEqual(403,self.request('/api/workspace?institution=INS-0001&period=2026Q3&hub=1')[0])
         self.request('/api/session',{'identity':'portfolio-viewer'});code,d,_=self.request(url+'&instSearch=INS-0012')
-        self.assertEqual(20,d['institutionHub']['coverage']['authorizedCount']);self.assertEqual(['INS-0012'],[r['institution_id'] for r in d['institutionHub']['matches']])
+        self.assertEqual(21,d['institutionHub']['coverage']['authorizedCount']);self.assertEqual(['INS-0012'],[r['institution_id'] for r in d['institutionHub']['matches']])
         code,d,_=self.request('/api/workspace?institution=INS-0012&period=2024Q2&hub=1');self.assertEqual('2024Q2',d['institutionHub']['period']);self.assertEqual(0,d['institutionHub']['profile']['assessmentCount'])
     def test_saved_material_replay_cannot_bypass_a_changed_readonly_session(self):
         self.request('/api/session');rid=uid('NOTE');key=uid('key')
@@ -39,3 +40,14 @@ class InstitutionHTTPTests(unittest.TestCase):
         self.request('/api/session',{'identity':'portfolio-viewer'});self.assertEqual(403,self.request('/api/command',body,headers)[0])
         self.request('/api/session',{'identity':'officer'});code,d,_=self.request('/api/workspace?institution=INS-0007&period=2026Q2&hub=1');self.assertEqual([],d['supervisoryTasks']['notes'])
         s=service.initialize(self.path);self.assertEqual(1,len(s.list('SupervisoryTaskNote','INS-0007')));self.assertEqual([],s.list('RAMApplication','INS-0007'));s.close()
+
+    def test_nbfi_http_scope_and_published_bank_report_rejection_precede_token_issuance(self):
+        url='/api/workspace?institution=NBFI-0001&period=2026Q3&hub=1'
+        self.request('/api/session');self.assertEqual(403,self.request(url)[0])
+        self.request('/api/session',{'identity':'nbfi-officer'});status,data,_=self.request(url)
+        self.assertEqual(200,status);self.assertTrue(data['nbfi']['available']);self.assertEqual([],data['selectionOptions']['assessments'])
+        self.assertEqual(403,self.request('/api/evidence/EVDV-INS-0007-1/content')[0])
+        self.request('/api/session',{'identity':'portfolio-viewer'})
+        with patch('app.backend.powerbi.embed') as embed:
+            status,data,_=self.request('/api/powerbi/embed?institution=NBFI-0001&period=2026Q3')
+            self.assertEqual(422,status);self.assertEqual('NOT_APPLICABLE',data['error']['code']);embed.assert_not_called()

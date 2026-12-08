@@ -8,6 +8,7 @@ WORKDIR /srv/bsp
 COPY app/ ./app/
 COPY scripts/powerbi/published.json scripts/powerbi/source-snapshot.json ./scripts/powerbi/
 COPY synthetic/output/dsp_synthetic_data.json ./synthetic/output/dsp_synthetic_data.json
+COPY synthetic/nbfi_demo.json ./synthetic/nbfi_demo.json
 
 RUN useradd --system --uid 10001 --create-home bsp \
     && mkdir -p .local \

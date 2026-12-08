@@ -15,6 +15,8 @@ import * as capabilities from './workspace/capabilities.js';
 import * as analytics from './workspace/analytics.js';
 import * as institutionHub from './workspace/institution-hub.js';
 import * as replyReview from './workspace/reply-review.js';
+import * as nbfi from './workspace/nbfi.js';
 const routes={analytics,'institution-analytics':analytics,institutions:institutionHub,institution:institutionHub,insights:institutionHub,operations:institutionHub,'reply-review':replyReview,start:capabilities,capabilities,home:work,w1:institutions,w7:institutions,c1:library,w3:signals,concerns,w2:assessments,w5:findings,w8:signalSummary,drafting:assessments,w4:requests,evidence,w6:actions,m1:management};
-export function renderWorkspace(data,route,href){return (routes[route.screen]||work).render(data,route,href);}
-export function bindWorkspace(root,api){return (routes[api.state.route.screen]||work).bind(root,api);}
+function moduleFor(data,route){return data.nbfi&&(!['institutions','operations','evidence','insights','start','capabilities','analytics'].includes(route.screen)||route.screen==='analytics'&&!data.analytics)?nbfi:(routes[route.screen]||work);}
+export function renderWorkspace(data,route,href){return moduleFor(data,route).render(data,route,href);}
+export function bindWorkspace(root,api){return moduleFor(api.state.data,api.state.route).bind(root,api);}

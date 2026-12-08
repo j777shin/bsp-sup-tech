@@ -13,10 +13,10 @@ export function reportFilters(filters = {}) {
 export function renderPowerBI(model = {}) {
   const state = model.powerbi || model;
   const source = state.source || {};
-  return `<section data-powerbi aria-label="Power BI synthetic analytics"><div class="panel-header"><div><h2>Power BI analysis</h2><p>Real report · fictional institutions · reported ratios</p></div><button type="button" data-powerbi-load>Load report</button></div>
-    <p data-powerbi-state role="status">${escapeHTML(state.message || 'Load the pinned synthetic report with the current native filters.')}</p>
+  return `<section data-powerbi aria-label="Power BI synthetic analytics"><div class="panel-header"><div><h2>Power BI analysis</h2><p>Real report · fixed synthetic 20-bank snapshot · NBFI excluded</p></div><button type="button" data-powerbi-load>Load report</button></div>
+    <p class="powerbi-period"><strong>Selected reporting period: ${escapeHTML(state.selectedPeriod||"shown in native filters")}</strong> · snapshot includes reports through Q3 2026.</p><p data-powerbi-state role="status">${escapeHTML(state.message || 'Load the pinned synthetic report with the current native filters.')}</p>
     <p data-powerbi-mismatch class="notice notice-warning" ${state.nativeAdjustments ? '' : 'hidden'}>Working corrections differ from this fixed Power BI snapshot. Use native analytics for corrected values.</p>
-    <p class="muted">Native structured facts provide assistant context. Report selections do not change that context. Filters are presentation; the full report requires access to all 20 institutions.</p>
+    <p class="muted">Only the application’s period, bank type, bank and metric filters are sent to this report. Application edits do not refresh its data. Native structured facts provide assistant context. Report selections do not change that context. Filters are presentation; the full report requires access to all 20 institutions.</p>
     <p data-powerbi-source class="muted">${source.tablesSha256 ? `Snapshot ${escapeHTML(source.tablesSha256.slice(0,12))} · published ${escapeHTML(state.publishedAt)}` : 'Pinned snapshot metadata appears when the report loads.'}</p>
     <div data-powerbi-canvas style="height:760px;min-height:520px;width:100%;border:1px solid var(--border, #ccd4df);border-radius:8px;overflow:hidden" aria-label="Embedded Power BI analytical report"></div>
     <p data-powerbi-open hidden><a target="_blank" rel="noopener noreferrer">Open the authenticated report in Power BI</a></p></section>`;
@@ -78,7 +78,7 @@ export function bindPowerBI(root, {filters = {}, nativeAdjustments = false, requ
         accessToken:data.accessToken, tokenType:models.TokenType.Embed, permissions:models.Permissions.Read,
         filters:reportFilters(filters), settings:{panes:{filters:{visible:false},pageNavigation:{visible:true}},background:models.BackgroundType.Transparent}});
       let selectionApplied = false, visuallyRendered = false;
-      const ready = () => { if (selectionApplied && visuallyRendered) say('Power BI rendered. The report uses the native filter values shown above; visual selections are separate from assistant context.'); };
+      const ready = () => { if (selectionApplied && visuallyRendered) say(`Power BI rendered for ${filters.period || "the selected period"}. Fixed 20-bank snapshot; application edits do not refresh it. Visual selections do not change application or assistant context.`); };
       // The token is held only by the supported SDK; never stored in URLs/storage/logs.
       report.on('loaded', async () => {
         try { await report.setFilters(reportFilters(filters)); selectionApplied = true; ready(); }
