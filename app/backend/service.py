@@ -11,7 +11,17 @@ EVALUATION_INSTANT = '2026-12-14T01:00:00Z'
 BUSINESS_TIMEZONE = 'Asia/Manila'
 PERIODS = {'2026Q3': {'id':'2026Q3','start':'2026-07-01','end':'2026-10-01'},
            '2026Q2': {'id':'2026Q2','start':'2026-04-01','end':'2026-07-01'}}
+# Historical reporting quarters are readable; assessment continuation still
+# requires an actual matching saved assessment, never a fabricated baseline.
+for _year in range(2023,2027):
+    for _q in range(1,5):
+        _period=f'{_year}Q{_q}'
+        if '2023Q4' <= _period <= '2026Q3' and _period not in PERIODS:
+            _start=dt.date(_year,(_q-1)*3+1,1)
+            _end=dt.date(_year+1,1,1) if _q==4 else dt.date(_year,_q*3+1,1)
+            PERIODS[_period]={'id':_period,'start':_start.isoformat(),'end':_end.isoformat()}
 IDENTITIES = {
+ 'portfolio-viewer': {'id':'portfolio-viewer','name':'Portfolio analyst · read only (demo)','role':'analyst','institutions':[f'INS-{n:04}' for n in range(1,21)]},
  'officer': {'id':'officer','name':'Lara Santos (demo)','role':'officer','institutions':['INS-0007','INS-0011']},
  'reviewer': {'id':'reviewer','name':'Teresa Villanueva (demo)','role':'reviewer','institutions':['INS-0007','INS-0011']},
  'restricted': {'id':'restricted','name':'Restricted officer (demo)','role':'officer','institutions':['INS-0001']},
@@ -249,6 +259,8 @@ def workspace(store, actor, query):
         ram_application_data = read_ram_application(store, assessment)
         from . import capabilities
         capability_data = capabilities.read(store, actor, inst, period_id, document)
+        from . import analytics
+        analytics_data = analytics.read(store, actor, query, document) if query.get('analytics') == '1' else None
         for version in resources.get('EvidenceVersion', []):
             if version.get('provenance', {}).get('inputs'):
                 try:
@@ -280,6 +292,7 @@ def workspace(store, actor, query):
         'actionAssistant': action_assistant_data,
         'ramApplication': ram_application_data,
         'capabilityPortfolio': capability_data,
+        'analytics': analytics_data,
         'audit': events, 'clock': clock,
         'directory': [{'id': p['id'], 'name': p['name'], 'role': p['role']} for p in IDENTITIES.values() if set(p['institutions']) & set(actor['institutions'])],
         'capabilities': {'workflow': 'Working', 'evidence': 'Working', 'manualImport': 'Working', 'indicators': 'Working', 'identity': 'Local demo identity',
@@ -292,17 +305,18 @@ FORBIDDEN_FIELDS = {'actor','actorId','actor_id','role','approvedBy','approved_b
 
 
 def command(store, actor, body, expected_revision, key):
-    from . import workflow, evidence, indicators, generation, prototype, prototype_views, overlays, ram_assistant, action_assistant, capabilities, communications
+    from . import workflow, evidence, indicators, generation, prototype, prototype_views, overlays, ram_assistant, action_assistant, capabilities, communications, analytics
     require(isinstance(body,dict),422,'VALIDATION_ERROR','Command body must be an object.')
     require(not (FORBIDDEN_FIELDS & body.keys()),400,'SERVER_OWNED_FIELD','Actor and authority fields are server-owned.')
     cmd, rid, inst, payload = (body.get(k) for k in ('command','resourceId','institutionId','payload'))
     require(isinstance(cmd,str) and isinstance(rid,str) and 0<len(rid)<=160 and isinstance(payload,dict),422,'VALIDATION_ERROR','Provide command, resourceId, institutionId and payload.')
     require(not (FORBIDDEN_FIELDS & payload.keys()),400,'SERVER_OWNED_FIELD','Actor and authority fields are server-owned.')
     authorize(actor, inst)
+    require(actor['role'] in {'officer','reviewer'},403,'FORBIDDEN','This portfolio identity has read-only access.')
     require(isinstance(key,str) and 8<=len(key)<=200,400,'IDEMPOTENCY_REQUIRED','An Idempotency-Key is required.')
     require(isinstance(expected_revision,int) and expected_revision>=0,428,'PRECONDITION_REQUIRED','If-Match must contain the resource revision.')
     reviewer_commands={'assessment.review','assessment.applyRAM','finding.approve','action.authorize','action.assessResponse','action.verify','action.extend','action.close','action.reopen','action.escalate','rule.publish','request.assess','overlay.review'}
-    officer_prefixes=('assessment.','finding.','action.','concern.','evidence.','indicators.','generation.','handback.propose','signal.','request.','signalSummary.generate','tickler.','overlay.propose','ramAssistant.','actionAssistant.','capability.','communication.')
+    officer_prefixes=('assessment.','finding.','action.','concern.','evidence.','indicators.','generation.','handback.propose','signal.','request.','signalSummary.generate','tickler.','overlay.propose','ramAssistant.','actionAssistant.','capability.','communication.','analytics.')
     if cmd == 'signalSummary.review':
         require(actor['role'] in {'officer', 'reviewer'},403,'FORBIDDEN','This local demonstration role cannot review a signal summary.')
     elif cmd in reviewer_commands:
@@ -323,7 +337,7 @@ def command(store, actor, body, expected_revision, key):
             return json.loads(receipt['result'])
         require((resource['revision'] if resource else 0)==expected_revision,412,'STALE_RESOURCE','This resource changed. Keep your text and reload or compare before saving.')
         result = evaluate_overdue_in_transaction(store,[inst]) if cmd=='overdue.evaluate' else None
-        for module in (() if result is not None else (workflow,evidence,indicators,generation,prototype,prototype_views,overlays,ram_assistant,action_assistant,capabilities,communications)):
+        for module in (() if result is not None else (workflow,evidence,indicators,generation,prototype,prototype_views,overlays,ram_assistant,action_assistant,capabilities,communications,analytics)):
             result = module.handle(store,actor,cmd,rid,inst,payload)
             if result is not None:
                 break

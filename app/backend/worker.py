@@ -13,6 +13,8 @@ def cycle(database):
     from .ram_assistant import process_next as assistant_next
     generated = generation_next(database)
     assisted = assistant_next(database)
+    from .analytics_assistant import process_next as analytics_next
+    analytics_next(database)
     store = initialize(database)
     try:
         overdue = evaluate_overdue(store)

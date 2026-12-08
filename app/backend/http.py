@@ -140,6 +140,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 require(artifact, 404, 'NOT_FOUND', 'Saved communication not found.')
                 service.authorize(actor, artifact['institutionId'])
                 self.send(200, render(artifact), 'text/html; charset=utf-8', filename='synthetic-supervisory-communication.html')
+            elif method=='GET' and path=='/api/analytics/export':
+                from .analytics import read, export_csv
+                query = {k:v[-1] for k,v in urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).items()}
+                self.send(200, export_csv(read(store,actor,query,service.fixture())), 'text/csv; charset=utf-8', filename='filtered-supervisory-analytics.csv')
             elif method=='GET' and path=='/api/export':
                 query = {k:v[-1] for k,v in urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).items()}
                 data = service.workspace(store,actor,query)
@@ -229,6 +233,8 @@ def main():
     from .ram_assistant import recover_interrupted as recover_assistant
     if args.workers == 'embedded':
         recover_assistant(store)
+        from .analytics_assistant import recover_interrupted as recover_analytics
+        recover_analytics(store)
     store.close()
     bind_host = '0.0.0.0' if args.container_demo else args.host
     server = http.server.ThreadingHTTPServer((bind_host,args.port),Handler)
@@ -259,6 +265,8 @@ def main():
         while not stop.wait(1):
             try:
                 process_next(database)
+                from .analytics_assistant import process_next as explain_next
+                explain_next(database)
             except Exception:
                 # Provider details and source text never go to request logs.
                 # Claimed runs remain recoverable after a process interruption.
