@@ -12,3 +12,5 @@ main:has(#screen[data-screen="analytics"])>.contextbar{display:none}
 .heat-cell:focus-visible{outline:2px solid #073149;outline-offset:1px}
 
 .chart-scroll-hint{display:none}@media(max-width:800px){.analytics-chart{overflow-x:auto}.analytics-chart svg{min-width:620px}.chart-scroll-hint{display:block;font-size:12px;color:var(--muted)}.powerbi-period{line-height:1.6}}
+
+.powerbi-scroll{width:100%;max-width:100%;overflow:auto}.powerbi-scroll-cue{display:none}.nbfi-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:800px){.powerbi-scroll-cue{display:block;font-size:12px;color:var(--muted)}.powerbi-scroll [data-powerbi-canvas]{min-width:1024px}.nbfi-metrics{grid-template-columns:1fr}}

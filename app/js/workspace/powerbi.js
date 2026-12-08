@@ -18,7 +18,7 @@ export function renderPowerBI(model = {}) {
     <p data-powerbi-mismatch class="notice notice-warning" ${state.nativeAdjustments ? '' : 'hidden'}>Working corrections differ from this fixed Power BI snapshot. Use native analytics for corrected values.</p>
     <p class="muted">Only the application’s period, bank type, bank and metric filters are sent to this report. Application edits do not refresh its data. Native structured facts provide assistant context. Report selections do not change that context. Filters are presentation; the full report requires access to all 20 institutions.</p>
     <p data-powerbi-source class="muted">${source.tablesSha256 ? `Snapshot ${escapeHTML(source.tablesSha256.slice(0,12))} · published ${escapeHTML(state.publishedAt)}` : 'Pinned snapshot metadata appears when the report loads.'}</p>
-    <div data-powerbi-canvas style="height:760px;min-height:520px;width:100%;border:1px solid var(--border, #ccd4df);border-radius:8px;overflow:hidden" aria-label="Embedded Power BI analytical report"></div>
+    <p class="powerbi-scroll-cue">Scroll the report horizontally for readable chart labels. The native filtered table and authenticated Power BI link are also available.</p><div class="powerbi-scroll" role="region" tabindex="0" aria-label="Scrollable Power BI report"><div data-powerbi-canvas style="height:760px;min-height:520px;width:100%;border:1px solid var(--border, #ccd4df);border-radius:8px;overflow:hidden" aria-label="Embedded Power BI analytical report"></div></div>
     <p data-powerbi-open hidden><a target="_blank" rel="noopener noreferrer">Open the authenticated report in Power BI</a></p></section>`;
 }
 
