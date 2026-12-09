@@ -1,5 +1,7 @@
 # Engineering review handoff — 8 December 2026
 
+Current-main follow-up: Jeongmin's `7b74e912291dfa8bb7f977d659e5ad271a4e1367` diagram replacements are integrated into this same feature branch, preserving published history. Only documentation changes relative to the completed `54e6c5c` increment; all product/test/fixture/deployment bytes are unchanged. Broken historical diagram links now target the replacement PNG/PowerPoint files. Final reconciled head and fresh CI are reported on PR3; [verification](../verification.md) separates this follow-up from the original checks. Azure access and hosted-demo gates remain unchanged.
+
 Same [PR #3](https://github.com/WBG-ITS-Innovation/bsp-sup-tech/pull/3), `feat/solution2-connected-workflow`, starting verified head `1ed44b4e1d1d1766528e46fa68802a77b2d94bc7` with both checks green. Planning target remains **Tuesday 15 December 2026**. Current product candidate **92ae4e2f955a32df39796e20efc0eedaf4ddfc66**. Final pushed head, CI run links and engineering-ready flag are reported on the PR; this record freezes the tested product, separately from external-demo acceptance. No merge, deployment, role assignment or external message.
 
 ## Role, scope, filters and preview

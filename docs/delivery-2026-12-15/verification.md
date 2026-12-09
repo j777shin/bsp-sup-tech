@@ -1,3 +1,9 @@
+# Current-main reconciliation — 8 December 2026
+
+Fresh fetch after the completed engineering handoff found Jeongmin's `7b74e912291dfa8bb7f977d659e5ad271a4e1367` (modify diagrams) on main. It replaces only `docs/review/revised/` diagrams and editable slide files. Integrated it into the existing PR3 feature branch without rewriting published history; the review index now links to the replacement PNG/PowerPoint files instead of removed HTML/PNG files. All incoming diagram bytes/deletions are retained. Application, tests, synthetic fixtures, report snapshot and deployment configuration are byte-identical to the verified `54e6c5c56e705d38bbc40b7b11ddb3f7c7fc86be` increment. No PR merge or deployment.
+
+Before integration, both exact-54e6c5c CI runs passed **288 Python / 65 browser checks**, JS, requirement metadata, packaged app/worker startup and API/logo checks. The final reconciled head and its fresh CI runs are recorded on [PR3](https://github.com/WBG-ITS-Innovation/bsp-sup-tech/pull/3), rather than assigning earlier results to a new SHA. Current preview health/served JS/CSS match the checkout; all **24** originally preserved local files still match their recorded hashes. Independent review, 21-institution coverage and live-AI/hosting gates below remain applicable; no duplicate institution or saved version was created for the repeated request.
+
 # Engineering-review verification — 8 December 2026
 
 Current product **92ae4e2f955a32df39796e20efc0eedaf4ddfc66**, same PR3/feat/solution2-connected-workflow. This entry supersedes prior current-status summaries; planning target remains Tuesday15December. Original main827adcb, earlier worktrees and24 preserved local files remain. No merge/deployment/messages/role changes.
