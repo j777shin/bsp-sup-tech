@@ -70,3 +70,34 @@ Commit identity: one commit on the branch contains the implementation, the tests
   - an admin screen for editing the methodology;
   - Azure hosting.
 - **Lead-owned files changed:** `workflow.py`, `service.py`, `assessment.js`, `assessment.css`, `Dockerfile.demo`. The API payload gains `ramCalculation` and the section schema gains `judgmentReason`; both are additive.
+
+## Diagram update (10 December 2026)
+
+New decks `docs/review/revised/pptx/{workflow,capability-map,architecture}-1210.pptx` bring the 1209 decks in line with this slice. The 1209 files are unchanged. Only `ppt/slides/slide1.xml` differs in each.
+
+- **Workflow:**
+  - The Assessment and RAM step now reads "Calculated ratings, judgement with a reason if it differs, evidence and cited draft." It replaces "No computed rating".
+  - The approval decision now reads "Exact version → RAM".
+- **Capability map:**
+  - The "Indicators already in the RAM" card is now "Calculated RAM ratings", still PARTIAL. Its to-do is BSP validation of the method and the indicator definition version.
+  - The judgment card requires a reason when net risk differs from the calculation.
+  - The approval card says submit freezes the RAM calculation and the reviewer applies the approved version.
+  - The one-task narrative mentions the calculated rating.
+- **Architecture:**
+  - Module 03 lists "Calculated RAM" and `ram_*.py`.
+  - Shared controls list RAM method versions.
+  - The users card adds the DSIB, NBFI and portfolio-analyst demo identities.
+  - The fixture reads "20 fictional banks and 1 NBFI".
+
+Checks:
+- Each zip passes its integrity test.
+- Every XML part parses.
+- Each deck has the same part list as its 1209 original.
+- Shape ids are unique.
+- Text heights match the originals in an approximate HTML render.
+
+Not done:
+- The skill's `validate.py` was not run because `defusedxml` and `lxml` are missing.
+- PowerPoint/LibreOffice rendering was not checked because neither is installed.
+- The 1208 PNG exports were not regenerated.
+- Other drift was not audited, such as the workspace count and the Power BI embed.
