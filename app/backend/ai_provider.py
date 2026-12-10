@@ -76,6 +76,15 @@ no model-directed tools or external retrieval are available."""
 
 
 def _system_instructions(manifest):
+    if manifest.get('useCase') == 'analytical_explanation':
+        return SYSTEM_INSTRUCTIONS.replace('Draft a proposed rationale for the one selected RAM section.',
+            'Write an editable analytical investigation note. Use the headings Observed facts, Hypotheses (unverified), Evidence gaps, and Next verification. '
+            'Repeat only supplied deterministic numbers. Do not invent significance, causes, trend consistency, thresholds or outlier findings. '
+            'Every number or percentage in proposedWording must appear with its matching unit in the exact passages you cite. Cite historical lines if discussing historical values. '
+            'Use plain text headings and paragraphs, without Markdown markers or numbered lists. Keep the note concise and specific to this question. '
+            'A future-quarter forecast is not a current-period prediction or confidence interval: never compare current observations with future forecasts as evidence of an outlier. '
+            'Only describe an outlier if the evidence explicitly establishes it. If contradictory material is not supplied, say it is not supplied; do not invent contradictory facts. '
+            'Separate source facts from hypotheses. Do not claim a statistical significance test or a trained BSP model. This is not an approved assessment.')
     if manifest.get('useCase') == 'action_draft':
         return SYSTEM_INSTRUCTIONS.replace('Draft a proposed rationale for the one selected RAM section.',
             'Prepare proposed supervisory action wording from the selected approved assessment section, separately approved finding and exact evidence. '
@@ -212,6 +221,7 @@ class DeterministicDemoProvider:
             require(populated, 422, 'AI_INVALID_OUTPUT', 'The selected source contains no readable evidence.')
             # Fixed paragraph selection is a demo policy, not extraction AI.
             start = next((index for index in populated if re.search(r'credit|ecl|documentation|sample|review found|files', lines[index], re.I)), populated[0])
+            if lines[0]=='SYNTHETIC ANALYTICAL REVIEW':start=3
             end = min(start + 3, len(lines))
             citations.append({'versionId': source['id'], 'startLine': start + 1, 'endLine': end,
                               'quote': '\n'.join(lines[start:end])})

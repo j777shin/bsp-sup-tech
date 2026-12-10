@@ -79,6 +79,10 @@ class ProcessRestartTests(unittest.TestCase):
                 version = store.get('AssessmentVersion', approved['approvedVersionId'])
                 self.assertIsNone(approved['activeReviewId'])
                 self.assertEqual(review['versionId'], version['id'])
+                self.assertNotEqual(version['id'], approved['appliedRAMVersionId'])
+                applied = command('assessment.applyRAM', {'versionId': version['id'], 'contentHash': version['contentHash'],
+                    'reason': 'Explicitly apply the approved version before exercising process restart.'}, identity='reviewer')
+                application = store.get('RAMApplication', applied['lastRAMApplicationId'])
 
                 finding = store.get('Finding', 'FNG-' + IID)
                 action = command('action.propose', {'concernId': 'CON-' + IID, 'findingVersionId': finding['approvedVersionId'], 'terms': 'Supply the synthetic portfolio return and correct monitoring.', 'deadline': '2026-12-10', 'requiredItems': [{'id': 'portfolio', 'label': 'Verified portfolio return'}], 'commitments': [{'id': 'monitoring', 'label': 'Correct and verify monitoring', 'required': True, 'deadline': '2026-12-10'}]}, resource_id='ACT-process-restart')
@@ -93,7 +97,7 @@ class ProcessRestartTests(unittest.TestCase):
                 self.assertEqual(closed['status'], 'closed')
                 response = store.get('Response', response_id)
                 closure = store.get('ClosureDecision', closed['closureDecisionIds'][-1])
-                expected = {'Assessment': approved, 'AssessmentVersion': version, 'Action': closed, 'Response': response, 'ClosureDecision': closure}
+                expected = {'Assessment': applied, 'AssessmentVersion': version, 'RAMApplication': application, 'Action': closed, 'Response': response, 'ClosureDecision': closure}
                 store.close()
                 store = None
 

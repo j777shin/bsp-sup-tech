@@ -1,0 +1,21 @@
+{
+  "schema": "bsp-powerbi-published/v1",
+  "workspaceId": "9c640a15-1952-4921-a6d8-a307a175881d",
+  "semanticModelId": "e21f135e-6eb4-4067-b21b-d939679305c4",
+  "modelName": "BSP Solution 2 Synthetic Analytics Model",
+  "source": {
+    "schema": "bsp-powerbi-synthetic/v1",
+    "dataMode": "Synthetic fictional institutions; no BSP service connected",
+    "fixtureSha256": "4e3542b6c56d3f874787adff89821f8eb2b5f26d2a4554f5da4a5cb375b35688",
+    "tablesSha256": "3e101fc7f2779d9c97b4be14e85678ac0372051f667a19ae5d9c21b288d124c6",
+    "aggregation": "Unweighted median of available reported percentages; no pooled denominator",
+    "quarterRule": "Latest dated observation per exact institution/metric/source/definition series in each quarter"
+  },
+  "publishedAt": "2026-12-08T12:28:17.117937Z",
+  "reportId": "2a594490-f323-45c5-8b6a-812c6dc7ca6f",
+  "reportName": "BSP Solution 2 Synthetic Analytics",
+  "embedUrl": "https://app.powerbi.com/reportEmbed?reportId=2a594490-f323-45c5-8b6a-812c6dc7ca6f&groupId=9c640a15-1952-4921-a6d8-a307a175881d&w=2&config=eyJjbHVzdGVyVXJsIjoiaHR0cHM6Ly9XQUJJLVVTLUVBU1QyLXJlZGlyZWN0LmFuYWx5c2lzLndpbmRvd3MubmV0IiwiZW1iZWRGZWF0dXJlcyI6eyJ1c2FnZU1ldHJpY3NWTmV4dCI6dHJ1ZX19",
+  "webUrl": "https://app.powerbi.com/groups/9c640a15-1952-4921-a6d8-a307a175881d/reports/2a594490-f323-45c5-8b6a-812c6dc7ca6f",
+  "verifiedAt": "2026-12-08T12:36:12.698075Z",
+  "aggregationGuard": "Median is blank unless one metric is in context; different ratios are never pooled."
+}

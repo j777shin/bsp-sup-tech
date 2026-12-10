@@ -50,6 +50,8 @@ def _request(store, actor, resource_id, iid, payload):
     sources = []
     for ref in refs:
         version = ram._get(store, 'EvidenceVersion', ref, iid)
+        from .evidence import assert_current_inputs
+        assert_current_inputs(store, version)
         require(version.get('period') == assessment['period'], 422, 'CONTEXT_MISMATCH', 'Selected evidence must match this reporting period.')
         document = ram._get(store, 'EvidenceDocument', version['documentId'], iid)
         require(digest(version['content']) == version.get('contentHash', version.get('hash')), 409,

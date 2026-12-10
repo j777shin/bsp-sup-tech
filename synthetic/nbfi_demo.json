@@ -1,0 +1,32 @@
+{
+  "provenance": "ENGINEERING_READY_01 explicitly fictional NBFI extension; not a BSP register, return schema or validated financial methodology",
+  "institution": {
+    "institution_id": "NBFI-0001",
+    "name": "Sample Bayan Pawnshop",
+    "short_name": "SBP-DEMO",
+    "institution_type": "pawnshop_nbfi",
+    "institution_family": "nbfi",
+    "group_id": null,
+    "peer_group_id": "NBFI-DEMO-NO-BENCHMARK",
+    "account_officer_user_id": "nbfi-officer",
+    "department_id": "NBFI-DEMO",
+    "total_assets_php_bn": "0.15",
+    "reporting_channel": "synthetic_document",
+    "next_exam_quarter": null,
+    "licensed_activity": "Fictional pawnshop operations; no actual licence or official registration asserted"
+  },
+  "reports": [
+    {
+      "institutionId": "NBFI-0001", "period": "2026Q2", "referenceDate": "2026-06-30",
+      "figuresPHPmn": {"assets": "120", "liabilities": "80", "equity": "40", "pledgedAdvances": "90", "pastDueAdvances": "7", "cash": "18", "shortTermPayables": "10"},
+      "pastDueDefinition": "More than 30 days past the contractual redemption date, fictional management definition; not a bank NPL definition",
+      "locations": [{"branchId": "BR-DEMO-01", "address": "12 Example Street", "city": " q.c. ", "region": " ncr "}]
+    },
+    {
+      "institutionId": "NBFI-0001", "period": "2026Q3", "referenceDate": "2026-09-30",
+      "figuresPHPmn": {"assets": "150", "liabilities": "105", "equity": "45", "pledgedAdvances": "125", "pastDueAdvances": "15", "cash": "12", "shortTermPayables": "12"},
+      "pastDueDefinition": "More than 30 days past the contractual redemption date, fictional management definition; not a bank NPL definition",
+      "locations": [{"branchId": "BR-DEMO-01", "address": "12 Example Street", "city": "QUEZON CITY", "region": "NCR"}, {"branchId": "BR-DEMO-02", "address": "45 Fictional Road", "city": "q.c.", "region": " ncr "}]
+    }
+  ]
+}

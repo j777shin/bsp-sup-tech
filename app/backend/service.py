@@ -11,10 +11,24 @@ EVALUATION_INSTANT = '2026-12-14T01:00:00Z'
 BUSINESS_TIMEZONE = 'Asia/Manila'
 PERIODS = {'2026Q3': {'id':'2026Q3','start':'2026-07-01','end':'2026-10-01'},
            '2026Q2': {'id':'2026Q2','start':'2026-04-01','end':'2026-07-01'}}
+# Historical reporting quarters are readable; assessment continuation still
+# requires an actual matching saved assessment, never a fabricated baseline.
+for _year in range(2023,2027):
+    for _q in range(1,5):
+        _period=f'{_year}Q{_q}'
+        if '2023Q4' <= _period <= '2026Q3' and _period not in PERIODS:
+            _start=dt.date(_year,(_q-1)*3+1,1)
+            _end=dt.date(_year+1,1,1) if _q==4 else dt.date(_year,_q*3+1,1)
+            PERIODS[_period]={'id':_period,'start':_start.isoformat(),'end':_end.isoformat()}
 IDENTITIES = {
+ 'portfolio-viewer': {'id':'portfolio-viewer','name':'Portfolio analyst · read only (demo)','role':'analyst','institutions':[f'INS-{n:04}' for n in range(1,21)]+['NBFI-0001']},
+ 'nbfi-officer': {'id':'nbfi-officer','name':'NBFI case officer (demo)','role':'officer','institutions':['NBFI-0001']},
+ 'nbfi-reviewer': {'id':'nbfi-reviewer','name':'NBFI case reviewer (demo)','role':'reviewer','institutions':['NBFI-0001']},
  'officer': {'id':'officer','name':'Lara Santos (demo)','role':'officer','institutions':['INS-0007','INS-0011']},
  'reviewer': {'id':'reviewer','name':'Teresa Villanueva (demo)','role':'reviewer','institutions':['INS-0007','INS-0011']},
  'restricted': {'id':'restricted','name':'Restricted officer (demo)','role':'officer','institutions':['INS-0001']},
+ 'dsib-officer': {'id':'dsib-officer','name':'DSIB case officer (demo)','role':'officer','institutions':['INS-0001']},
+ 'dsib-reviewer': {'id':'dsib-reviewer','name':'DSIB case reviewer (demo)','role':'reviewer','institutions':['INS-0001']},
 }
 
 
@@ -23,7 +37,7 @@ def fixture():
 
 
 def initialize(path):
-    from . import evidence, indicators, workflow, prototype, prototype_views, overlays
+    from . import evidence, indicators, workflow, prototype, prototype_views, overlays, nbfi
     store = Store(path)
     with store.transaction():
         doc = fixture()
@@ -37,6 +51,8 @@ def initialize(path):
         prototype_views.seed(store, doc)
         prototype.seed(store, doc)
         overlays.seed(store, doc)
+        # Keep NBFI out of every historical bank-rule/assessment seed loop.
+        nbfi.seed(store)
     return store
 
 
@@ -68,7 +84,8 @@ def session_info(actor):
 
 
 def filtered_fixture(actor):
-    doc = fixture()
+    from .nbfi import catalogue
+    doc = catalogue(fixture())
     tables = doc['tables']
     scopes = set(actor['institutions'])
     # References without institution_id are included only when their parent survives.
@@ -152,7 +169,8 @@ def workspace(store, actor, query):
             inst = linked['institutionId']
             query = {**query, 'institution': inst}
     authorize(actor, inst)
-    document = fixture()
+    from . import nbfi
+    document = nbfi.catalogue(fixture())
     all_permitted = [i for i in document['tables']['Institution'] if i['institution_id'] in actor['institutions']]
     permitted_institutions = list(all_permitted)
     permitted_group_ids = {i.get('group_id') for i in permitted_institutions}
@@ -224,7 +242,7 @@ def workspace(store, actor, query):
         resources['Assessment'] = [assessment] if assessment else selectable_assessments
         if assessment:
             aid = assessment['id']
-            for kind in ('AssessmentDraft', 'AssessmentVersion', 'Review'):
+            for kind in ('AssessmentDraft', 'AssessmentVersion', 'Review', 'RAMApplication', 'CommunicationArtifact'):
                 resources[kind] = [r for r in resources.get(kind, []) if r.get('assessmentId') == aid]
             manifests = [r for r in resources.get('GenerationManifest', []) if r.get('assessmentId') == aid]
             manifest_ids = {r['id'] for r in manifests}
@@ -236,13 +254,39 @@ def workspace(store, actor, query):
         from .workflow import carry_forward_preview
         carry_preview = carry_forward_preview(store, assessment) if assessment else None
         from .readmodels import portfolio
-        portfolio_data = portfolio(store, actor, query, document, clock)
+        lean=query.get('analytics')=='1' or query.get('hub')=='1' or inst==nbfi.ID
+        portfolio_data = {} if lean else portfolio(store, actor, query, document, clock)
         from . import prototype, prototype_views, overlays, ram_assistant, action_assistant
-        prototype_data = prototype.read(store, actor, query, document, clock)
-        original_views = prototype_views.read(store, actor, query, document, clock)
+        prototype_data = {} if lean else prototype.read(store, actor, query, document, clock)
+        original_views = {} if lean else prototype_views.read(store, actor, query, document, clock)
         overlay_data = overlays.read(store, actor, query, document, clock)
         assistant_data = ram_assistant.read(store, actor, assessment, period_id)
         action_assistant_data = ram_assistant.read(store, actor, assessment, period_id, use_case='action_draft')
+        from .ram_application import read as read_ram_application
+        ram_application_data = read_ram_application(store, assessment)
+        from . import capabilities
+        capability_data = capabilities.read(store, actor, inst, period_id, document)
+        from . import analytics
+        bank_ids=[b['institution_id'] for b in all_permitted if b['institution_type'] in nbfi.BANK_TYPES]
+        bank_actor={**actor,'institutions':bank_ids}
+        bank_query={**query,'institution':inst if inst in bank_ids else (bank_ids[0] if bank_ids else inst)}
+        analytics_data = analytics.read(store, bank_actor, bank_query, fixture()) if query.get('analytics') == '1' and bank_ids else None
+        from . import powerbi
+        powerbi_data = powerbi.status(actor,native_adjustments=analytics_data['nativeAdjustments']) if analytics_data else None
+        from . import institution_workspace,supervisory_tasks
+        hub_data=institution_workspace.read(store,actor,{**query,'institution':inst,'period':period_id},document) if query.get('hub')=='1' or inst==nbfi.ID else None
+        task_data=supervisory_tasks.read(store,actor,inst,period_id,document,query.get('question','')) if query.get('hub')=='1' or inst==nbfi.ID else None
+        nbfi_data=nbfi.read(store,period_id) if inst==nbfi.ID else None
+        for version in resources.get('EvidenceVersion', []):
+            if version.get('provenance', {}).get('inputs'):
+                try:
+                    from .evidence import assert_current_inputs
+                    assert_current_inputs(store, version)
+                    version['derivedInputStatus'] = 'current'
+                except DomainError:
+                    version['derivedInputStatus'] = 'stale'
+        for artifact in resources.get('CommunicationArtifact', []):
+            artifact.pop('issuerLogo', None)
         # Proposal provenance is scoped to the selected assessment and period,
         # including when this institution has several same-period assessments.
         for kind in ram_assistant.KINDS:
@@ -253,6 +297,7 @@ def workspace(store, actor, query):
         'groups': groups, 'group': group,
         'groupCoverage': {'authorizedMembers': len(permitted_institutions) if group else None, 'description': 'Only authorized member institutions are shown; judgments remain institution-specific.'},
         'institution': next(i for i in permitted_institutions if i['institution_id'] == inst), 'period': PERIODS[period_id],
+        'periods':[PERIODS[k] for k in sorted(PERIODS,reverse=True)],
         'selectedAssessmentId': assessment['id'] if assessment else None, 'selectedConcernId': concern['id'] if concern else None,
         'selectedReviewId': review['id'] if review else None,
         'selection': {'assessment': assessment_selection, 'concern': concern_selection},
@@ -262,6 +307,11 @@ def workspace(store, actor, query):
         'prototype': prototype_data, 'prototypeViews': original_views, 'overlays': overlay_data,
         'ramAssistant': assistant_data,
         'actionAssistant': action_assistant_data,
+        'ramApplication': ram_application_data,
+        'capabilityPortfolio': capability_data,
+        'analytics': analytics_data,
+        'powerbi': powerbi_data,
+        'institutionHub':hub_data,'supervisoryTasks':task_data,'nbfi':nbfi_data,
         'audit': events, 'clock': clock,
         'directory': [{'id': p['id'], 'name': p['name'], 'role': p['role']} for p in IDENTITIES.values() if set(p['institutions']) & set(actor['institutions'])],
         'capabilities': {'workflow': 'Working', 'evidence': 'Working', 'manualImport': 'Working', 'indicators': 'Working', 'identity': 'Local demo identity',
@@ -274,17 +324,20 @@ FORBIDDEN_FIELDS = {'actor','actorId','actor_id','role','approvedBy','approved_b
 
 
 def command(store, actor, body, expected_revision, key):
-    from . import workflow, evidence, indicators, generation, prototype, prototype_views, overlays, ram_assistant, action_assistant
+    from . import workflow, evidence, indicators, generation, prototype, prototype_views, overlays, ram_assistant, action_assistant, capabilities, communications, analytics, supervisory_tasks, nbfi
     require(isinstance(body,dict),422,'VALIDATION_ERROR','Command body must be an object.')
     require(not (FORBIDDEN_FIELDS & body.keys()),400,'SERVER_OWNED_FIELD','Actor and authority fields are server-owned.')
     cmd, rid, inst, payload = (body.get(k) for k in ('command','resourceId','institutionId','payload'))
     require(isinstance(cmd,str) and isinstance(rid,str) and 0<len(rid)<=160 and isinstance(payload,dict),422,'VALIDATION_ERROR','Provide command, resourceId, institutionId and payload.')
     require(not (FORBIDDEN_FIELDS & payload.keys()),400,'SERVER_OWNED_FIELD','Actor and authority fields are server-owned.')
     authorize(actor, inst)
+    require(actor['role'] in {'officer','reviewer'},403,'FORBIDDEN','This portfolio identity has read-only access.')
+    if inst==nbfi.ID:
+        require(cmd.startswith(('nbfi.','evidence.')) or cmd=='task.saveNote' and payload.get('tool')=='virtual-assistant',422,'NOT_APPLICABLE','Bank rules, models, assessment/RAM and action authorities are not applicable to this NBFI example. Use exact-source NBFI preparation and independent wording review.')
     require(isinstance(key,str) and 8<=len(key)<=200,400,'IDEMPOTENCY_REQUIRED','An Idempotency-Key is required.')
     require(isinstance(expected_revision,int) and expected_revision>=0,428,'PRECONDITION_REQUIRED','If-Match must contain the resource revision.')
-    reviewer_commands={'assessment.review','finding.approve','action.authorize','action.assessResponse','action.verify','action.extend','action.close','action.reopen','action.escalate','rule.publish','request.assess','overlay.review'}
-    officer_prefixes=('assessment.','finding.','action.','concern.','evidence.','indicators.','generation.','handback.propose','signal.','request.','signalSummary.generate','tickler.','overlay.propose','ramAssistant.','actionAssistant.')
+    reviewer_commands={'assessment.review','assessment.applyRAM','finding.approve','action.authorize','action.assessResponse','action.verify','action.extend','action.close','action.reopen','action.escalate','rule.publish','request.assess','overlay.review','replyReview.review','nbfi.reviewFollowup'}
+    officer_prefixes=('assessment.','finding.','action.','concern.','evidence.','indicators.','generation.','handback.propose','signal.','request.','signalSummary.generate','tickler.','overlay.propose','ramAssistant.','actionAssistant.','capability.','communication.','analytics.','task.','replyReview.','nbfi.')
     if cmd == 'signalSummary.review':
         require(actor['role'] in {'officer', 'reviewer'},403,'FORBIDDEN','This local demonstration role cannot review a signal summary.')
     elif cmd in reviewer_commands:
@@ -305,7 +358,7 @@ def command(store, actor, body, expected_revision, key):
             return json.loads(receipt['result'])
         require((resource['revision'] if resource else 0)==expected_revision,412,'STALE_RESOURCE','This resource changed. Keep your text and reload or compare before saving.')
         result = evaluate_overdue_in_transaction(store,[inst]) if cmd=='overdue.evaluate' else None
-        for module in (() if result is not None else (workflow,evidence,indicators,generation,prototype,prototype_views,overlays,ram_assistant,action_assistant)):
+        for module in (() if result is not None else (workflow,evidence,indicators,generation,prototype,prototype_views,overlays,ram_assistant,action_assistant,capabilities,communications,analytics,supervisory_tasks,nbfi)):
             result = module.handle(store,actor,cmd,rid,inst,payload)
             if result is not None:
                 break

@@ -3,6 +3,7 @@ import { esc, text, label, status, date, dateTime, periodLabel, list, find, sele
 import { evidenceChoice, citations } from '../evidence.js';
 import * as original from './ram-context.js';
 import * as ramAssistant from './ram-assistant.js';
+import * as ramApplication from './ram-application.js';
 
 const STATES=['carried_forward_pending','not_assessed','evidence_missing','carried_forward_reviewed','updated','not_applicable'];
 const RISKS=['credit','market','operational','conduct','money_laundering'];
@@ -78,16 +79,16 @@ function returnedFeedback(d,a,draft,href) {
 function workbench(d,route,href) {
   const a=selectedAssessment(d,route);if(!a)return selection(d,route,href);
   const draft=find(d,'AssessmentDraft',a.currentDraftId),approved=find(d,'AssessmentVersion',a.approvedVersionId),submitted=find(d,'AssessmentVersion',a.lastSubmittedVersionId),review=find(d,'Review',a.activeReviewId),officer=d.actor.role==='officer';
-  const version=route.query.view==='approved'?approved:draft||submitted||approved;
+  const version=route.query.view==='ram'?find(d,'AssessmentVersion',d.ramApplication?.appliedVersionId):route.query.view==='approved'?approved:draft||submitted||approved;
   const editable=Boolean(draft&&officer&&version===draft),chosen=(version?.sections||[]).find(s=>s.id===route.query.section);
   const unresolved=(draft?.sections||[]).filter(s=>!completed(s)),notAssessed=(draft?.sections||[]).filter(s=>['not_assessed','carried_forward_pending'].includes(s.state)).length;
   const primary=editable?`<form ${formAttrs('assessment-submit',a)} class="heading-action"><button type="submit" class="primary" ${notAssessed?'disabled':''}>Submit for review</button></form>`:review?`<a class="btn primary" href="${href('w5',{assessment:a.id,concern:a.concernId,review:review.id})}">Open review</a>`:!draft&&officer?`<form ${formAttrs('assessment-start',a)} class="heading-action">${submit('Start draft')}</form>`:'';
-  return `<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="${href('home',{assessment:'',concern:'',review:''})}">My work</a><span>/</span><a href="${href('w1',{assessment:'',concern:'',view:'detail'})}">${text(d.institution.name)}</a><span>/</span><span>Assessment</span></nav>`+head(d,recordTitle(a,d),`${d.institution.name} · ${periodLabel(a.period)}`,primary)+caseBrief(d,route)+contextLinks(d,a,route,href)+summary(d,a,draft,approved,submitted)+continuity(d,a,version,href,{editable})+original.ramContext(d,a,version)+
+  return `<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="${href('home',{assessment:'',concern:'',review:''})}">My work</a><span>/</span><a href="${href('w1',{assessment:'',concern:'',view:'detail'})}">${text(d.institution.name)}</a><span>/</span><span>Assessment</span></nav>`+head(d,recordTitle(a,d),`${d.institution.name} · ${periodLabel(a.period)}`,primary)+caseBrief(d,route)+contextLinks(d,a,route,href)+summary(d,a,draft,approved,submitted)+ramApplication.render(d,a,href,versionName)+continuity(d,a,version,href,{editable})+original.ramContext(d,a,version)+
     `<div class="workbench-toolbar"><span>${unresolved.length?`${unresolved.length} sections need attention`:'All sections complete'}</span><a href="${href('w2',{assessment:a.id,concern:a.concernId,view:route.query.view==='approved'?'':'approved',section:chosen?.id||''})}">${route.query.view==='approved'?'View current work':'View approved assessment'}</a>${editable?`<a class="secondary-action" href="${href('w2',{assessment:a.id,concern:a.concernId,section:chosen?.id||'',assistant:'1',assistantRun:'',assistantProposal:''})}">Propose update from evidence</a><a class="secondary-action" href="${href('drafting',{assessment:a.id,concern:a.concernId,section:chosen?.id||''})}">Drafting assistance <span class="small">· Simulated</span></a>`:''}</div>`+
-    (route.query.view==='approved'?'<p class="notice">Approved assessment · changes are made in the separate working draft.</p>':returnedFeedback(d,a,draft,href))+
+    (route.query.view==='ram'?'<p class="notice" data-applied-ram-view>Applied RAM · exact version preserved separately from the latest assessment approval.</p>':route.query.view==='approved'?'<p class="notice">Approved assessment · changes are made in the separate working draft.</p>':returnedFeedback(d,a,draft,href))+
     `<div class="assessment-workbench"><div class="assessment-paper">${matrix(d,version,a,route,href,editable)}${editable?carryPreview(d,a):''}</div><aside class="assessment-section-panel" aria-label="Selected assessment section">${editor(d,a,draft,chosen,editable)}${chosen?.type==='ram'&&editable&&original.illustrativeNet(chosen)?`<p class="context-note">Original illustrative cell calculation: ${label(original.illustrativeNet(chosen))}. <button type="button" data-use-illustrative="${esc(original.illustrativeNet(chosen))}">Copy illustrative net risk into editor</button> Review before saving.</p>`:''}${original.sectionContext(d,chosen,href)}</aside></div>`+
     (review&&officer?`<details class="panel"><summary>Withdraw submission</summary><form ${formAttrs('assessment-withdraw',a)}>${reason('Reason for withdrawal')}${submit('Withdraw for revision')}</form></details>`:'')+
-    ramAssistant.render(d,a,draft,chosen,route,href,editable)+original.overlayPanel(d,a,draft,chosen,editable)+versionDetails({assessment:a.id,approvedVersion:a.approvedVersionId,draft:a.currentDraftId,submittedVersion:a.lastSubmittedVersionId,review:a.activeReviewId,fingerprint:version?.contentHash})+
+    ramAssistant.render(d,a,draft,chosen,route,href,editable)+original.overlayPanel(d,a,draft,chosen,editable)+versionDetails({assessment:a.id,approvedVersion:a.approvedVersionId,appliedRAMVersion:d.ramApplication?.appliedVersionId,draft:a.currentDraftId,submittedVersion:a.lastSubmittedVersionId,review:a.activeReviewId,fingerprint:version?.contentHash})+
     `<details class="panel"><summary>How assessment review works</summary><p>Review RAM, institutional support and overlays. Carry-forward confirms an unchanged approved judgment. A changed rationale, rating or evidence needs an updated section. Submission preserves the exact working paper and cited evidence for a separate reviewer.</p></details>`;
 }
 function reviewQueue(d,route,href) {
@@ -112,7 +113,7 @@ function findingPanel(d,a) {
 function reviewDetail(d,route,href) {
   const a=selectedAssessment(d,route);if(!a)return selection(d,route,href);
   const r=find(d,'Review',route.query.review||d.selectedReviewId),submitted=find(d,'AssessmentVersion',r?.versionId),baseline=find(d,'AssessmentVersion',r?.baselineVersionId);
-  if(!r||!submitted)return head(d,'Assessment review',recordTitle(a,d))+contextLinks(d,a,route,href)+empty('This assessment has no selected submitted review.')+findingPanel(d,a);
+  if(!r||!submitted)return head(d,'Assessment review',recordTitle(a,d))+contextLinks(d,a,route,href)+ramApplication.render(d,a,href,versionName)+empty('This assessment has no selected submitted review.')+findingPanel(d,a);
   const rows=submitted.sections.map(s=>({section:s,before:baseline?.sections.find(b=>b.id===s.id),changed:JSON.stringify(comparable(s))!==JSON.stringify(comparable(baseline?.sections.find(b=>b.id===s.id)))}));
   const changed=rows.filter(row=>row.changed),filter=route.query.compare||'changed',visible=filter==='all'?rows:rows.filter(row=>filter==='unchanged'?!row.changed:row.changed);
   const chosen=rows.find(row=>row.section.id===route.query.reviewSection)||visible.find(()=>true);
@@ -123,7 +124,7 @@ function reviewDetail(d,route,href) {
     (chosen?`<section class="panel"><h2>${text(chosen.section.label)}</h2><div class="review-comparison"><article><h3>Declared baseline</h3>${sectionContent(d,chosen.before)}</article><article><h3>Submitted assessment</h3>${sectionContent(d,chosen.section)}</article></div></section>`:'')+
     section('Sections',table(['Section','Baseline','Submitted','Comparison'],visible.map(row=>[`<a href="${href('w5',{assessment:a.id,concern:a.concernId,review:r.id,compare:filter,reviewSection:row.section.id})}">${text(row.section.label)}</a>`,judgmentSummary(row.before),judgmentSummary(row.section),row.changed?'Changed':'Unchanged']),{empty:filter==='changed'?'No section content changed from the declared baseline. Open Unchanged to review carried judgments.':'No sections match this comparison.'}))+
     (decide?section('Review decision',`<form ${formAttrs('assessment-review',a,`data-review-id="${esc(r.id)}" data-version-id="${esc(r.versionId)}" data-save-requires-decision="true"`)}>${reason('Decision rationale')}<div class="form-actions"><button type="submit" name="decision" value="returned">Return for revision</button><button type="submit" name="decision" value="approved" class="primary">Approve assessment</button></div><p class="field-help">Your decision applies to the displayed submission. A confirmation identifies the assessment and submitted version.</p></form>`):'')+
-    findingPanel(d,a)+section('Review history',table(['Submitted','Decision','Reviewer','Rationale'],list(d,'Review').filter(item=>item.assessmentId===a.id).map(item=>[date(item.submittedAt),status(item.status),person(d,item.decidedBy),text(item.reason)])))+
+    ramApplication.render(d,a,href,versionName)+findingPanel(d,a)+section('Review history',table(['Submitted','Decision','Reviewer','Rationale'],list(d,'Review').filter(item=>item.assessmentId===a.id).map(item=>[date(item.submittedAt),status(item.status),person(d,item.decidedBy),text(item.reason)])))+
     versionDetails({assessment:a.id,submittedVersion:r.versionId,baselineVersion:r.baselineVersionId,review:r.id,fingerprint:submitted.contentHash});
 }
 function drafting(d,route,href) {
@@ -145,7 +146,7 @@ function readCitations(form,refs,d,existing=[]) {
 }
 export function bind(root,api) {
   const {state,command,announce}=api,d=state.data,a=selectedAssessment(d,state.route);
-  original.bind(root,api);ramAssistant.bind(root,api);
+  original.bind(root,api);ramAssistant.bind(root,api);ramApplication.bind(root,api);
   root.querySelector('[data-refresh-drafting]')?.addEventListener('click',()=>api.refreshPage());
   root.querySelectorAll('[data-select-eligible]').forEach(button=>button.onclick=()=>{button.form.querySelectorAll('[name=sectionIds]').forEach(input=>{input.checked=true;input.dispatchEvent(new Event('change',{bubbles:true}));});});
   root.querySelectorAll('form[data-form]').forEach(form=>{

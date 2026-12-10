@@ -64,6 +64,25 @@ class BoundedAzureProviderTests(unittest.TestCase):
         names = {t['function']['name'] for t in payloads[0]['tools']}
         self.assertEqual({'search_evidence', 'read_evidence_version', 'get_approved_assessment', 'get_methodology_version', 'calculate_indicator'}, names)
 
+    def test_final_bounded_turn_is_reserved_for_grounded_synthesis(self):
+        payloads = []
+        reads = []
+        def transport(url, raw, headers, timeout):
+            payload = json.loads(raw); payloads.append(payload)
+            if len(payloads) == 1: return tool_response('get_approved_assessment', {}, 'baseline')
+            if len(payloads) == 2: return tool_response('search_evidence', {'query':'documentation'}, 'search')
+            if len(payloads) == 3: return tool_response(call_id='source')
+            return final_response() if payload['tool_choice'] == 'none' else tool_response('get_methodology_version', {}, 'extra')
+        def executor(name, arguments):
+            reads.append(name)
+            return assistant_tools.execute(MANIFEST, name, arguments)
+        provider = BoundedAzureProvider(CONFIG, transport=transport)
+        self.assertEqual(PROPOSAL, provider.generate(copy.deepcopy(MANIFEST), tool_executor=executor))
+        self.assertEqual(4, len(payloads)); self.assertEqual('none', payloads[-1]['tool_choice'])
+        self.assertEqual(['get_approved_assessment','search_evidence','read_evidence_version'], reads)
+        self.assertEqual(4, provider.execution_metadata['modelRequests']);self.assertEqual(3, provider.execution_metadata['toolCalls'])
+        self.assertTrue(any(m['role']=='tool' for m in payloads[-1]['messages']))
+
     def test_unknown_tools_cross_scope_and_extra_arguments_never_broaden_retrieval(self):
         cases = [(tool_response('approve_assessment', {}), 'AI_INVALID_TOOL'),
                  (tool_response(arguments={'versionId': 'EV-UNSELECTED'}), 'FORBIDDEN'),

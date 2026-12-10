@@ -13,6 +13,8 @@ def cycle(database):
     from .ram_assistant import process_next as assistant_next
     generated = generation_next(database)
     assisted = assistant_next(database)
+    from .analytics_assistant import process_next as analytics_next
+    analytics_next(database)
     store = initialize(database)
     try:
         overdue = evaluate_overdue(store)
@@ -47,6 +49,8 @@ def main():
         from .ram_assistant import recover_interrupted as recover_assistant
         recover_interrupted(store)
         recover_assistant(store)
+        from .analytics_assistant import recover_interrupted as recover_analytics
+        recover_analytics(store)
     store.close()
     stop = threading.Event()
     for sig in (signal.SIGINT, signal.SIGTERM):

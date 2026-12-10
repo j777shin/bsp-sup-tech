@@ -195,8 +195,8 @@ class Evaluation:
         approved = self.command('assessment.review', AID, body, 'reviewer', approval_revision, approval_key)
         replay = self.command('assessment.review', AID, body, 'reviewer', approval_revision, approval_key)
         version = self.store.get('AssessmentVersion', version_id)
-        self.check('approved-ram-and-retry', ['BSP-004', 'BSP-006', 'BSP-017', 'BSP-036', 'BSP-043'],
-                   'Approval points to the frozen revised RAM once, with source hash/locators and prior version retained',
+        self.check('approved-assessment-and-retry', ['BSP-004', 'BSP-006', 'BSP-017', 'BSP-036', 'BSP-043'],
+                   'Approval points to the frozen revised assessment once, preserving the separately applied RAM',
                    {'approvedVersionId': approved['approvedVersionId'], 'replaySame': approved == replay,
                     'sourceInManifest': any(e['versionId'] == source_id for e in version['evidenceManifest'])},
                    approved == replay and approved['approvedVersionId'] == version_id and
@@ -218,6 +218,22 @@ class Evaluation:
                    final_review.get('reviewedMethodologyHash') == digest(methodology) and
                    final_review.get('reviewedAuthorityRouteHash') == digest(authority) and
                    accepted['manifestId'] in methodology.get('assistantManifestIds', []))
+        self.check('approval-preserves-applied-ram', ['BSP-004', 'BSP-006', 'BSP-036'],
+                   'Assessment approval leaves the previous RAM in effect until explicit application',
+                   {'appliedRAMVersionId': approved.get('appliedRAMVersionId'), 'priorVersionId': prior['id']},
+                   approved.get('appliedRAMVersionId') == prior['id'])
+        apply_body = {'versionId': version_id, 'contentHash': version['contentHash'],
+                      'reason': 'Explicitly apply the exact approved synthetic assessment after inspecting changes and sources.'}
+        apply_key = uid('apply-retry')
+        applied = self.command('assessment.applyRAM', AID, apply_body, 'reviewer', approved['revision'], apply_key)
+        apply_replay = self.command('assessment.applyRAM', AID, apply_body, 'reviewer', approved['revision'], apply_key)
+        ram_receipt = self.store.get('RAMApplication', applied['lastRAMApplicationId'])
+        self.check('controlled-ram-application-and-retry', ['BSP-004', 'BSP-006', 'BSP-036', 'BSP-043'],
+                   'Separate authorized application records immutable old/new versions and replays once',
+                   {'appliedVersionId': applied['appliedRAMVersionId'], 'applicationId': ram_receipt['id'],
+                    'replaySame': applied == apply_replay, 'receiptCount': len(self.store.list('RAMApplication', IID))},
+                   applied == apply_replay and applied['appliedRAMVersionId'] == version_id
+                   and ram_receipt['oldVersionId'] == prior['id'] and len(self.store.list('RAMApplication', IID)) == 1)
         self.checkpoint('02-approved-ram')
 
         action_id = 'ACT-evaluation-credit-follow-up'
@@ -334,11 +350,13 @@ class Evaluation:
         self.store.close()
         self.store = service.initialize(self.path)
         self.check('restart-preserves-decisions', ['BSP-006', 'BSP-037', 'BSP-043', 'BSP-050'],
-                   'Reinitialization preserves approved version, closed action and accepted proposal',
+                   'Reinitialization preserves approved/applied versions, application receipt, closed action and accepted proposal',
                    {'approvedVersionId': self.store.get('Assessment', AID)['approvedVersionId'],
                     'actionStatus': self.store.get('Action', action_id)['status'],
                     'assistantStatus': self.store.get('AssistantRun', accepted['id'])['status']},
                    self.store.get('Assessment', AID)['approvedVersionId'] == version_id and
+                   self.store.get('Assessment', AID)['appliedRAMVersionId'] == version_id and
+                   self.store.get('RAMApplication', ram_receipt['id']) == ram_receipt and
                    self.store.get('Action', action_id)['status'] == 'closed' and
                    self.store.get('AssistantRun', accepted['id'])['status'] == 'accepted')
         return package

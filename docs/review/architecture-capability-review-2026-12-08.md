@@ -111,12 +111,12 @@ The differences, and how to resolve them:
 
 ## 4. Proposed revisions
 
-Rendered versions of all three, in the style of the 30 Nov originals, are in [`revised/`](revised/). Each has an HTML source and a PNG:
-- [Architecture](revised/architecture.png) ([HTML](revised/architecture.html)): changes are marked Δ1–Δ5.
-- [P1 workflow](revised/workflow.png) ([HTML](revised/workflow.html)): a swimlane on the BSP workflow's stages 02–06; the steps the prototype is missing are dashed red.
-- [Capability map](revised/capability-map.png) ([HTML](revised/capability-map.html)): the BSP map's six columns, four status labels, and a "BSP map:" pointer on every card.
+Jeongmin's latest revised diagrams are in [`revised/`](revised/), with editable PowerPoint files. These replace the earlier HTML/PNG versions:
+- [Architecture](revised/architecture-1208.png) ([PowerPoint](revised/pptx/architecture-1209.pptx)).
+- [P1 workflow](revised/workflow-1208.png) ([PowerPoint](revised/pptx/workflow-1209.pptx)).
+- [Capability map](revised/capability-map-1208.png) ([PowerPoint](revised/pptx/capability-map-1209.pptx)).
 
-The mermaid below is the same content in text form.
+The Mermaid below retains the original review's text formulation; the linked diagrams reflect the later revisions.
 
 ### 4.1 Revised architecture diagram (content)
 

@@ -220,7 +220,10 @@ def portfolio(store, actor, query, fixture, clock):
                 'editableDrafts': sum(bool(a.get('currentDraftId')) for a in assessments), 'openReviews': sum(r['institutionId'] == iid for r in review_rows),
                 'evidenceCount': len(evidence), 'latestEvidenceReceived': last_received,
                 'lastApprovedAssessment': approved[0] if approved else None, 'approvedAssessmentOrder': 'reporting_period_then_recorded_approval',
-                'assessments': [{k:a.get(k) for k in ('id','title','period','concernId','approvedVersionId','currentDraftId','activeReviewId')} for a in assessments]})
+                'assessments': [{**{k:a.get(k) for k in ('id','title','period','concernId','approvedVersionId','currentDraftId','activeReviewId')},
+                                 'appliedRAMVersionId': a.get('appliedRAMVersionId', a.get('approvedVersionId')),
+                                 'ramApplicationPending': a.get('approvedVersionId') != a.get('appliedRAMVersionId', a.get('approvedVersionId'))}
+                                for a in assessments]})
     audit = []
     for event in store.conn.execute('SELECT * FROM audit ORDER BY sequence DESC'):
         if event['institution_id'] not in scopes or institution_filter and event['institution_id'] != institution_filter:

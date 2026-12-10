@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 const fixture='INS-0007',otherFixture='INS-0011';
 async function open(page,screen='home',institution=fixture,extra={}){
   await page.goto(`/app/?testNavigation=${crypto.randomUUID()}#/${screen}?${new URLSearchParams({institution,period:'2026Q3',...extra})}`);
-  await expect(page.locator('.contextbar')).toBeVisible();
+  await expect(page.locator(screen==='institutions'?'#directory-filter [name=period]':'.contextbar')).toBeVisible();
   await expect(page.locator('#screen h1').first()).toBeVisible();
 }
 async function workspace(page,institution=fixture,extra={}){const r=await page.request.get('/api/workspace?'+new URLSearchParams({institution,period:'2026Q3',...extra}));expect(r.ok()).toBeTruthy();return r.json();}
@@ -41,6 +41,10 @@ async function propose(page,institution,terms){
 async function command(page,cmd,rid,payload,institution=otherFixture){const data=await workspace(page,institution),r=Object.values(data.resources).flat().find(r=>r.id===rid);const result=await page.request.post('/api/command',{headers:{'If-Match':`"${r?.revision||0}"`,'Idempotency-Key':crypto.randomUUID()},data:{command:cmd,resourceId:rid,institutionId:institution,payload}});expect(result.ok(),await result.text()).toBeTruthy();return result.json();}
 
 test('officer and reviewer complete the persistent supervisory journey',async({page,context})=>{
+  // This serial journey includes two submissions/reviews, RAM application, issuance,
+  // adequacy, verification, closure and two fresh-page checks. The hosted runner
+  // exceeded the old30s overall budget after closure; assertion waits stay unchanged.
+  test.setTimeout(90000);
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await open(page,'evidence');const source=page.locator('table tbody tr').filter({hasText:'Quarterly credit quality review'});await source.getByRole('button',{name:'Open current version',exact:true}).click();await expect(page.getByRole('region',{name:'Document content'})).toContainText('NPL ratio: 6.8%');await page.getByRole('button',{name:'Close evidence viewer'}).click();
   await open(page,'w2');await carryEligible(page);await editFirst(page,fixture,'Current evidence reviewed; an explicit supervisory judgment is recorded for exact-version review.');
@@ -49,8 +53,12 @@ test('officer and reviewer complete the persistent supervisory journey',async({p
   let review=page.locator('form[data-form="assessment-review"]');await review.locator('[name=reason]').fill('Clarify the supervisory rationale using the supplied document.');await save(review,'Return for revision','Return for revision');
   await identity(page,'officer');await open(page,'w2');await carryEligible(page);await editFirst(page,fixture,'Revised after return: the source and precise evidence support this current judgment.');await save(page.locator('form[data-form="assessment-submit"]'),'Submit for review','Submit for review');
   await identity(page,'reviewer');await open(page,'w5');await page.getByRole('link',{name:'Review submission',exact:true}).first().click();review=page.locator('form[data-form="assessment-review"]');await review.locator('[name=reason]').fill('Approve the displayed submitted version after baseline comparison.');await save(review,'Approve assessment','Approve assessment');
+  await expect(page.locator('[data-ram-application]')).toContainText('Approved assessment awaiting RAM application');
+  const applyRAM=page.locator('form[data-form="ram-apply"]');await applyRAM.getByRole('checkbox').check();await applyRAM.locator('[name=reason]').fill('Apply the exact approved version after comparing changes with the prior RAM.');await save(applyRAM,'Apply approved version to RAM','Apply to RAM');
+  await expect(page.locator('[data-ram-application]')).toContainText('The applied RAM matches the approved assessment');
   await identity(page,'officer');const proposal=await propose(page,fixture,'Obtain three items and verify remediation of the credit-file deficiencies.');await save(proposal,'Propose action');
   let data=await workspace(page),action=data.resources.Action.find(a=>a.terms.startsWith('Obtain three items'));await open(page,'w6',fixture,{action:action.id,concern:action.concernId});
+  const concernStatusBefore=data.resources.Concern.find(c=>c.id===action.concernId).status;
   await identity(page,'reviewer');let form=page.locator('form[data-form="action-authorize"]');await form.locator('[name=reason]').fill('Exact action terms and approved finding reviewed.');await save(form,'Authorize action','Authorize action');
   await identity(page,'officer');form=page.locator('form[data-form="action-issue"]');await form.locator('[name=dispatchReference]').fill('SIM-UI-JOURNEY');await form.locator('[name=reason]').fill('Explicit simulation; no external communication.');await save(form,'Record issuance');
   form=page.locator('form[data-form="action-response"]');await reveal(form);for(const checkbox of await form.locator('[name=receivedItems]').all())await checkbox.check();for(const input of await form.locator('textarea[name^="content-"]').all())await input.fill('Synthetic required item received with supporting documentation.');for(const fieldset of await form.locator('[data-response-item]').all())await fieldset.locator('input[type=checkbox][name^="evidence-"]').first().check();await form.locator('[name=commitmentClaims]').check();await form.locator('[name=reason]').fill('Institution claims completion; receipt needs adequacy assessment.');await save(form,'Record response');
@@ -59,6 +67,9 @@ test('officer and reviewer complete the persistent supervisory journey',async({p
   const register=await context.newPage();await open(register,'w6',fixture);const verifiedRow=register.locator('[data-action-row]').filter({hasText:'Obtain three items'});await expect(verifiedRow).toContainText('All required commitments verified');await expect(verifiedRow.locator('.deadline-overdue')).toHaveCount(0);await register.close();
   form=page.locator('form[data-form="action-close"]');await reveal(form);await form.locator('[name=nextReviewDate]').fill('2027-03-31');await form.locator('[name=reason]').fill('All required commitments verified and required items accepted.');await save(form,'Authorize closure','Authorize closure');
   await page.reload();await expect(page.locator('#screen')).toContainText('Closed');const second=await context.newPage();await open(second,'w6',fixture,{action:action.id});await expect(second.locator('#screen')).toContainText('Closed');await second.close();
+  const closedData=await workspace(page),continuing=closedData.resources.Concern.find(c=>c.id===action.concernId);
+  expect(continuing.status).toBe(concernStatusBefore);expect(continuing.nextReviewDate).toBe('2027-03-31');expect(continuing.outcomeRecord.at(-1).outcome).toBe('closed');
+  expect(closedData.resources.TicklerEntry.some(t=>t.sourceRef===action.id&&t.closureDecisionId)).toBeTruthy();
   mkdirSync('.local/screenshots',{recursive:true});await page.screenshot({path:'.local/screenshots/closed-action.png',fullPage:true});expect(errors).toEqual([]);
 });
 
@@ -67,7 +78,7 @@ test('context, keyboard evidence, field conflicts, zoom and legacy links',async(
   // Keep individual assertion waits unchanged; allow the complete CI journey to finish.
   test.setTimeout(60000);
   for(const screen of ['home','institutions','w1','w2','w3','concerns','w4','evidence','w5','w6','w7','w8','drafting','c1','m1','overview','flow','coverage','scenarios']){await open(page,screen,otherFixture);await expect(page.locator('#screen')).not.toContainText('Screen error');expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth)).toBeTruthy();}
-  await open(page,'institutions',otherFixture);await page.getByRole('link',{name:'Open institution',exact:true}).filter({hasText:'Open institution'}).last().click();await expect(page.getByRole('heading',{name:'Current assessments'})).toBeVisible();await page.locator('#screen').getByRole('link',{name:'Risk-area dashboard',exact:true}).click();await expect(page.locator('.indicator-trend').first()).toBeVisible();await page.getByRole('link',{name:'Liquidity',exact:true}).click();await expect(page).toHaveURL(/risk=liquidity/);
+  await open(page,'institutions',otherFixture);await page.getByRole('link',{name:'Open workspace',exact:true}).last().click();await page.getByRole('link',{name:'Original one-bank view',exact:true}).click();await expect(page.getByRole('heading',{name:'Current assessments'})).toBeVisible();await page.locator('#screen').getByRole('link',{name:'Risk-area dashboard',exact:true}).click();await expect(page.locator('.indicator-trend').first()).toBeVisible();await page.getByRole('link',{name:'Liquidity',exact:true}).click();await expect(page).toHaveURL(/risk=liquidity/);
   await open(page,'c1/thresholds',otherFixture,{code:'CAR'});await expect(page.locator('#library-filter [name=libraryCode]')).toHaveValue('CAR');await expect(page.locator('#screen')).toContainText('Capital adequacy');
   await open(page,'scenarios/S8',otherFixture);await expect(page.locator('select[name=scen]')).toHaveValue('S8');const scenarioLink=page.locator('#screen a[href*="/w2"]').first();if(await scenarioLink.count()){await scenarioLink.click();await expect(page).toHaveURL(/\/w2/);await expect(page.locator('#screen')).not.toContainText('Screen error');}
   await open(page,'evidence',otherFixture);const trigger=page.locator('table tbody tr').filter({hasText:'Quarterly credit quality review'}).getByRole('button',{name:'Open current version',exact:true});await trigger.focus();await page.keyboard.press('Enter');await expect(page.locator('#close-evidence')).toBeFocused();await page.keyboard.press('Escape');await expect(trigger).toBeFocused();

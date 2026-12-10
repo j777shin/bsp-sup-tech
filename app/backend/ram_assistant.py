@@ -34,6 +34,7 @@ PROVIDER_ERRORS = {
     'PROVIDER_FAILURE': 'The request did not produce a validated proposal. Your assessment remains unchanged; inspect the sources or try again.',
     'FORBIDDEN': 'Source authorization changed while this request was running. No usable proposal was retained and the draft is unchanged.',
     'SOURCE_VERSION_CHANGED': 'A stored source version no longer matches the captured content. The draft is unchanged; inspect the sources before making a new request.',
+    'SOURCE_CORRECTED': 'An analytical input was corrected. The draft is unchanged; inspect current inputs, run the analysis again and request a fresh proposal.',
     'STEP_BUDGET_EXCEEDED': 'The bounded preparation step limit was reached. The draft is unchanged; request a new proposal.',
     'AI_INVALID_TOOL': 'The model requested an unavailable source or invalid tool. No proposal was applied; inspect the run and request a new proposal.',
     'AI_BUDGET_EXCEEDED': 'The bounded model or tool budget was exhausted. The draft is unchanged; narrow the selected evidence before requesting another proposal.',
@@ -124,6 +125,8 @@ def _authorized_sources(store, actor, manifest):
     _officer(actor, iid)
     for frozen in manifest['evidence']:
         source = _get(store, 'EvidenceVersion', frozen['id'], iid)
+        from .evidence import assert_current_inputs
+        assert_current_inputs(store, source)
         require(source.get('period') == manifest['period'], 403, 'FORBIDDEN', 'A source is outside this reporting-period scope.')
         require(digest(source.get('content', '')) == frozen['contentHash']
                 and source.get('contentHash', source.get('hash')) == frozen['contentHash'],
@@ -135,6 +138,12 @@ def _authorized_sources(store, actor, manifest):
 
 
 def _context_change(store, manifest):
+    from .evidence import assert_current_inputs
+    for frozen in manifest['evidence']:
+        try:
+            assert_current_inputs(store, store.get('EvidenceVersion', frozen['id']))
+        except DomainError as error:
+            return error.code, error.message
     if manifest.get('useCase') == 'action_draft':
         from .action_assistant import context_change
         return context_change(store, manifest)
@@ -250,6 +259,8 @@ def handle(store, actor, command, resource_id, institution_id, payload):
         sources = []
         for ref in refs:
             version = _get(store, 'EvidenceVersion', ref, institution_id)
+            from .evidence import assert_current_inputs
+            assert_current_inputs(store, version)
             require(version.get('period') == assessment['period'], 422, 'CONTEXT_MISMATCH', 'Every selected source must belong to this reporting period.')
             document = _get(store, 'EvidenceDocument', version.get('documentId'), institution_id)
             content_hash = digest(version.get('content', ''))
@@ -396,7 +407,10 @@ def process_next(path, provider=None):
             actor = IDENTITIES.get(run['requestedBy'])
             try:
                 _authorized_sources(store, actor, manifest)
-            except DomainError:
+            except DomainError as exc:
+                if exc.code == 'SOURCE_CORRECTED':
+                    _conflict(store, run, exc.code, PROVIDER_ERRORS[exc.code], worker)
+                    return True
                 _event(store, worker, 'ramAssistant.failed', _save(store, run, {'status': 'failed', 'errorCode': 'FORBIDDEN',
                     'error': 'Source authorization changed before the request ran.', 'completedAt': utc_now()}))
                 return True
@@ -460,8 +474,8 @@ def process_next(path, provider=None):
             current_actor = IDENTITIES.get(run['requestedBy'])
             try:
                 _authorized_sources(store, current_actor, manifest)
-            except DomainError:
-                error = 'FORBIDDEN'
+            except DomainError as exc:
+                error = 'SOURCE_CORRECTED' if exc.code == 'SOURCE_CORRECTED' else 'FORBIDDEN'
             if not error:
                 try:
                     validated = validate_output(store, current_actor, manifest, output)
@@ -470,10 +484,11 @@ def process_next(path, provider=None):
             if error:
                 assistant_tools.step(store, current, 'propose_assessment_patch', {'manifestId': manifest['id'], 'provider': current['provider']},
                                      {'summary': 'No usable proposal retained; the assessment is unchanged.', 'errorCode': error}, status='failed')
-                updated = _save(store, current, {'status': 'not_configured' if error == 'AI_NOT_CONFIGURED' else 'failed',
+                updated = _save(store, current, {'status': 'conflicted' if error == 'SOURCE_CORRECTED' else 'not_configured' if error == 'AI_NOT_CONFIGURED' else 'failed',
                     'errorCode': error, 'error': PROVIDER_ERRORS.get(error, 'The AI response did not pass source or structure validation. Your assessment remains unchanged.'),
+                    **({'conflictCode': error, 'conflictMessage': PROVIDER_ERRORS[error]} if error == 'SOURCE_CORRECTED' else {}),
                     'completedAt': utc_now(), 'execution': execution})
-                _event(store, worker, 'ramAssistant.failed', updated, {'errorCode': error})
+                _event(store, worker, 'ramAssistant.conflicted' if error == 'SOURCE_CORRECTED' else 'ramAssistant.failed', updated, {'errorCode': error})
             else:
                 version = _proposal(store, current, manifest, validated)
                 assistant_tools.step(store, current, 'propose_assessment_patch', {'manifestId': manifest['id'], 'provider': current['provider']},

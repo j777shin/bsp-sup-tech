@@ -69,6 +69,21 @@ def _references(value, target):
     return value == target
 
 
+def assert_current_inputs(store, version, seen=None):
+    """Validate server-owned derived-evidence dependencies without rewriting history."""
+    seen = set() if seen is None else seen
+    require(version and version['id'] not in seen and len(seen) < 20, 409, 'SOURCE_CORRECTED', 'Derived evidence has an unavailable or circular input manifest.')
+    seen = seen | {version['id']}
+    for frozen in version.get('provenance', {}).get('inputs', []):
+        source = store.get('EvidenceVersion', frozen['versionId'])
+        document = store.get('EvidenceDocument', frozen['documentId'])
+        require(source and document and source['institutionId'] == version['institutionId'] == document['institutionId']
+                and source['documentId'] == frozen['documentId'] and digest(source['content']) == frozen['contentHash']
+                and document['currentVersionId'] == source['id'], 409, 'SOURCE_CORRECTED',
+                'An analytical output input was corrected. Inspect the correction and run the analysis again; historical decisions remain preserved.')
+        assert_current_inputs(store, source, seen)
+
+
 def _write_version(store, actor, institution_id, item, version_id=None, correction=False, locator=None):
     document_id = item["documentId"]
     existing_document = store.get("EvidenceDocument", document_id)
@@ -90,9 +105,17 @@ def _write_version(store, actor, institution_id, item, version_id=None, correcti
         store.save("EvidenceDocument", document_id, metadata)
         notice_id = "CORR-" + digest([previous, version_id])[:24]
         affected = []
-        for kind in ("AssessmentVersion", "AssessmentDraft", "FindingVersion", "Response", "ClosureDecision", "Commitment", "HandbackVersion", "AssistantManifest", "AssistantProposalVersion", "Action"):
+        refs = {previous}
+        versions = store.list('EvidenceVersion', institution_id)
+        for _ in range(len(versions)):
+            derived = {v['id'] for v in versions if any(_references(v.get('provenance', {}), ref) for ref in refs)}
+            if derived <= refs: break
+            refs.update(derived)
+        for kind in ("EvidenceVersion", "CapabilityRun", "AnalyticalCapture", "AnalyticalExplanation", "AnalyticalExplanationManifest", "AnalyticalExplanationVersion", "AnalyticalNote", "SupervisoryTaskNote", "ReplyReview", "ReplyResponseDraft", "ReplyResponseDecision", "NBFIFollowupDraft", "NBFIFollowupReview", "CommunicationArtifact", "AssessmentVersion", "AssessmentDraft", "FindingVersion", "Response", "ClosureDecision", "Commitment", "HandbackVersion", "AssistantManifest", "AssistantProposalVersion", "Action"):
             for resource in store.list(kind, institution_id):
-                if _references(resource, previous):
+                if kind == 'EvidenceVersion' and resource['id'] == previous:
+                    continue  # The corrected source is the notice basis, not affected work.
+                if any(_references(resource, ref) for ref in refs):
                     affected.append({"kind": kind, "id": resource["id"]})
         store.create("CorrectionNotice", notice_id, institution_id, {"documentId": document_id, "previousVersionId": previous, "successorVersionId": version_id, "affectedWork": affected, "status": "review_required", "reason": item.get("reason", "A corrected source version was imported."), "createdAt": utc_now()}, immutable=True)
         store.outbox("evidence.corrected", notice_id, institution_id, {"previousVersionId": previous, "successorVersionId": version_id, "affectedWork": affected})
