@@ -2,11 +2,15 @@
 
 All commands execute inside the server's immediate transaction, after scope,
 If-Match and idempotency validation. Review and authorization bind immutable
-content. No command sends correspondence or computes a supervisory rating.
+content. No command sends correspondence. Ratings are calculated with the
+configured RAM methodology (ram_engine) as a reference for the examiner; the
+examiner's recorded rating remains the judgment, and a changed rating that
+differs from the calculation needs a recorded reason.
 """
 import copy
 import re
 from .core import DomainError, require, uid, digest, utc_now
+from . import ram_engine
 
 SECTION_STATES = {'carried_forward_pending', 'not_assessed', 'evidence_missing', 'carried_forward_reviewed', 'updated', 'not_applicable'}
 RISK = {'low', 'moderate', 'above_average', 'high'}
@@ -241,7 +245,7 @@ def seed(store, fixture):
             if _carry_reason(store, {'id': aid, 'institutionId': iid, 'approvedVersionId': approved_id}, section) is not None:
                 section['state'] = 'not_assessed'
         store.create('AssessmentDraft', draft_id, iid, {'assessmentId': aid, 'concernId': cid, 'period': '2026Q3', 'baselineVersionId': approved_id, 'sections': draft_sections, 'status': 'editable', 'createdBy': 'synthetic-fixture'})
-        store.create('Assessment', aid, iid, {'concernId': cid, 'period': '2026Q3', 'assessmentType': 'continuing_offsite', 'approvedVersionId': approved_id, 'currentDraftId': draft_id, 'activeReviewId': None, 'lastSubmittedVersionId': None, 'policyStatus': 'Demonstration policy awaiting BSP validation; no automated risk aggregation.'})
+        store.create('Assessment', aid, iid, {'concernId': cid, 'period': '2026Q3', 'assessmentType': 'continuing_offsite', 'approvedVersionId': approved_id, 'currentDraftId': draft_id, 'activeReviewId': None, 'lastSubmittedVersionId': None, 'policyStatus': 'Demonstration policy awaiting BSP validation; ratings are calculated with the interim BSP RAM methodology as a reference for examiner judgment.'})
         fid = 'FNG-' + iid
         fvid = 'FNV-' + iid + '-baseline'
         wording = next((x for x in tables['Finding'] if x['institution_id'] == iid), {})
@@ -260,7 +264,7 @@ def _validate_sections(store, draft, incoming, actor, institution_id, reviewed_s
     result = []
     assessment = _get(store, 'Assessment', draft['assessmentId'], institution_id)
     approved_version = store.get('AssessmentVersion', assessment.get('approvedVersionId')) if assessment.get('approvedVersionId') else None
-    editable = {'id', 'state', 'rationale', 'inherentRisk', 'riskManagement', 'netRisk', 'rating', 'evidenceVersionIds', 'evidenceCitations'}
+    editable = {'id', 'state', 'rationale', 'inherentRisk', 'riskManagement', 'netRisk', 'judgmentReason', 'rating', 'evidenceVersionIds', 'evidenceCitations'}
     for raw in incoming:
         require(isinstance(raw, dict), 422, 'DOMAIN_VALIDATION', 'Invalid section.')
         before = current[raw['id']]
@@ -283,6 +287,13 @@ def _validate_sections(store, draft, incoming, actor, institution_id, reviewed_s
             require(section.get('inherentRisk') in tuple(RISK) or state in {'not_assessed', 'not_applicable', 'evidence_missing'}, 422, 'DOMAIN_VALIDATION', 'Choose a valid inherent risk.')
             require(section.get('riskManagement') in tuple(QRM) or state in {'not_assessed', 'not_applicable', 'evidence_missing'}, 422, 'DOMAIN_VALIDATION', 'Choose a valid quality of risk management.')
             require(section.get('netRisk') in tuple(RISK) or state in {'not_assessed', 'not_applicable', 'evidence_missing'}, 422, 'DOMAIN_VALIDATION', 'Net risk is an explicit officer judgment.')
+            if 'judgmentReason' in section:
+                section['judgmentReason'] = _text(section['judgmentReason'], 'Judgment reason', required=False, limit=4000) or None
+                if section['judgmentReason'] is None or ram_engine.Engine(ram_engine.load()[0]).cell_net(section.get('inherentRisk'), section.get('riskManagement')) == section.get('netRisk'):
+                    section.pop('judgmentReason')
+            if content_changed or explicitly_reviewed:
+                calculated = ram_engine.judgment_required(before, section)
+                require(calculated is None, 422, 'JUDGMENT_REASON_REQUIRED', 'The calculated net risk is ' + ram_engine.label('netRisk', calculated) + '. Record why your net-risk judgment differs, or select the calculated rating.')
         else:
             valid = section.get('rating') in tuple(section_rating_choices(section)) or (section.get('rating') is None and state in {'not_assessed', 'evidence_missing', 'not_applicable', 'carried_forward_pending'})
             # Preserve untouched old values for deliberate individual review;
@@ -352,7 +363,7 @@ def _submission_contract(store, assessment, draft):
                    'sectionMappings': [{key: copy.deepcopy(section.get(key)) for key in ('id', 'type', 'activityId', 'riskType', 'targetId')}
                                        for section in draft['sections']],
                    'indicatorDefinitions': [definitions[key] for key in sorted(definitions)],
-                   'assistantManifestIds': manifest_ids}
+                   'assistantManifestIds': manifest_ids, 'ramMethodology': ram_engine.contract()}
     authority_route = {'id': 'local-demo-independent-assessment-review/v1', 'product': 'assessment',
                        'preparationRole': 'officer', 'reviewRole': 'reviewer', 'independentReviewerRequired': True,
                        'status': 'Illustrative local demo route; BSP product-specific authority confirmation required.'}
@@ -420,6 +431,9 @@ def _assessment(store, actor, command, resource_id, iid, payload):
         citations = list({digest(citation): citation for citation in citations}.values())
         content = {'assessmentId': assessment['id'], 'concernId': assessment['concernId'], 'period': assessment['period'], 'sections': copy.deepcopy(draft['sections']), 'baselineVersionId': draft['baselineVersionId'], 'evidenceManifest': _evidence(store, refs, iid, citations=citations)}
         content.update(_submission_contract(store, assessment, draft))
+        # Freeze the calculation with the exact methodology, so the reviewer
+        # approves the ratings, the judgments and the rules that produced them.
+        content['ramCalculation'] = ram_engine.calculate(content['sections'])
         version = store.create('AssessmentVersion', uid('ASV'), iid, {**content, 'contentHash': digest(content), 'submittedBy': actor['id'], 'submittedAt': utc_now()}, immutable=True)
         review = store.create('Review', uid('REV'), iid, {'assessmentId': assessment['id'], 'versionId': version['id'], 'contentHash': version['contentHash'], 'baselineVersionId': draft['baselineVersionId'], 'status': 'open', 'submittedBy': actor['id'], 'submittedAt': utc_now(), 'reason': None,
                               'methodologyHash': digest(content['methodology']), 'authorityRouteHash': digest(content['authorityRoute'])})
