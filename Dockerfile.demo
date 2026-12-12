@@ -6,6 +6,7 @@ COPY --chown=demo:demo app/ ./app/
 COPY scripts/powerbi/published.json scripts/powerbi/source-snapshot.json ./scripts/powerbi/
 COPY --chown=demo:demo synthetic/output/dsp_synthetic_data.json ./synthetic/output/dsp_synthetic_data.json
 COPY --chown=demo:demo synthetic/nbfi_demo.json ./synthetic/nbfi_demo.json
+COPY --chown=demo:demo config/methodology/ ./config/methodology/
 RUN mkdir .local && chown demo:demo .local
 USER demo
 EXPOSE 8765

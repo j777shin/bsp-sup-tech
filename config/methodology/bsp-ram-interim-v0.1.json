@@ -1,0 +1,161 @@
+{
+  "id": "bsp-ram-interim",
+  "version": "0.1.0",
+  "title": "BSP Risk Assessment Matrix (interim design reference)",
+  "status": "interim_unvalidated",
+  "statusLabel": "Interim design reference. The calculation logic has not been validated against the official SAFr methodology.",
+  "source": {
+    "document": "RAM_Type_Formula_v2_DSP_version.xlsx",
+    "sha256": "f2e13ccccee7e667c3c92e48be6f0170a08e3382ff4f05c26945a5a33dadf52f",
+    "receivedOn": "2026-12-10",
+    "description": "Modified workbook from BSP's earlier proof of concept, shared as an interim design reference. To be replaced by the official RAM once Management approves its use.",
+    "framework": "BSP Supervisory Assessment Framework (SAFr)"
+  },
+  "scales": {
+    "inherentRisk": {
+      "title": "Inherent risk",
+      "levels": [
+        {"code": "high", "label": "High", "score": 1},
+        {"code": "above_average", "label": "Above average", "score": 2},
+        {"code": "moderate", "label": "Moderate", "score": 3},
+        {"code": "low", "label": "Low", "score": 4}
+      ]
+    },
+    "qrm": {
+      "title": "Quality of risk management",
+      "levels": [
+        {"code": "weak", "label": "Weak", "score": 1},
+        {"code": "needs_improvement", "label": "Inadequate", "score": 2},
+        {"code": "acceptable", "label": "Acceptable", "score": 3},
+        {"code": "strong", "label": "Strong", "score": 4}
+      ]
+    },
+    "netRisk": {
+      "title": "Net risk",
+      "sameAs": "inherentRisk"
+    },
+    "support": {
+      "title": "Institutional level support",
+      "sameAs": "qrm"
+    },
+    "composite": {
+      "title": "Composite rating",
+      "levels": [
+        {"code": "distressed", "label": "Distressed", "score": 1},
+        {"code": "vulnerable", "label": "Vulnerable", "score": 2},
+        {"code": "stable", "label": "Stable", "score": 3},
+        {"code": "robust", "label": "Robust", "score": 4}
+      ]
+    }
+  },
+  "scoreDirection": "A lower score is the worse rating on every scale, as in the workbook's Background_Calculation sheet.",
+  "riskAreas": [
+    {"code": "credit", "label": "Credit", "scope": "significant_activity"},
+    {"code": "market", "label": "Market", "scope": "significant_activity"},
+    {"code": "operational", "label": "Operational", "scope": "significant_activity"},
+    {"code": "conduct", "label": "Market conduct", "scope": "significant_activity"},
+    {"code": "money_laundering", "label": "Bank-wide risks (MLTFPF)", "scope": "bank_wide"}
+  ],
+  "mandatoryActivities": [
+    {"code": "alm", "label": "Asset Liability Management", "rows": [
+      {"code": "alm_liquidity", "label": "Liquidity", "riskArea": "bank_wide"},
+      {"code": "alm_irrbb", "label": "IRRBB", "riskArea": "bank_wide"}
+    ]}
+  ],
+  "netRiskHeatMap": {
+    "description": "Inherent risk (rows) by quality of risk management (columns). Source: 'Heat Map' sheet, A3:I8.",
+    "matrix": {
+      "high": {"strong": "moderate", "acceptable": "above_average", "needs_improvement": "high", "weak": "high"},
+      "above_average": {"strong": "moderate", "acceptable": "moderate", "needs_improvement": "above_average", "weak": "high"},
+      "moderate": {"strong": "low", "acceptable": "moderate", "needs_improvement": "above_average", "weak": "above_average"},
+      "low": {"strong": "low", "acceptable": "low", "needs_improvement": "moderate", "weak": "above_average"}
+    }
+  },
+  "controlFunctionDecisionTree": {
+    "description": "A significant activity's averaged QRM, adjusted by its Compliance and Internal Audit ratings. Indexed as [QRM][Compliance][Internal Audit]. Source: 'DecisionTree' sheet, B2:G18.",
+    "functions": [
+      {"code": "compliance", "label": "Compliance"},
+      {"code": "internal_audit", "label": "Internal Audit"}
+    ],
+    "matrix": {
+      "weak": {
+        "weak": {"weak": "weak", "needs_improvement": "weak", "acceptable": "weak", "strong": "weak"},
+        "needs_improvement": {"weak": "weak", "needs_improvement": "weak", "acceptable": "weak", "strong": "weak"},
+        "acceptable": {"weak": "weak", "needs_improvement": "weak", "acceptable": "weak", "strong": "weak"},
+        "strong": {"weak": "weak", "needs_improvement": "weak", "acceptable": "weak", "strong": "weak"}
+      },
+      "needs_improvement": {
+        "weak": {"weak": "weak", "needs_improvement": "weak", "acceptable": "weak", "strong": "weak"},
+        "needs_improvement": {"weak": "weak", "needs_improvement": "needs_improvement", "acceptable": "needs_improvement", "strong": "needs_improvement"},
+        "acceptable": {"weak": "weak", "needs_improvement": "needs_improvement", "acceptable": "needs_improvement", "strong": "needs_improvement"},
+        "strong": {"weak": "needs_improvement", "needs_improvement": "needs_improvement", "acceptable": "needs_improvement", "strong": "needs_improvement"}
+      },
+      "acceptable": {
+        "weak": {"weak": "weak", "needs_improvement": "needs_improvement", "acceptable": "weak", "strong": "needs_improvement"},
+        "needs_improvement": {"weak": "needs_improvement", "needs_improvement": "needs_improvement", "acceptable": "needs_improvement", "strong": "needs_improvement"},
+        "acceptable": {"weak": "needs_improvement", "needs_improvement": "needs_improvement", "acceptable": "acceptable", "strong": "acceptable"},
+        "strong": {"weak": "needs_improvement", "needs_improvement": "needs_improvement", "acceptable": "acceptable", "strong": "acceptable"}
+      },
+      "strong": {
+        "weak": {"weak": "weak", "needs_improvement": "needs_improvement", "acceptable": "needs_improvement", "strong": "needs_improvement"},
+        "needs_improvement": {"weak": "needs_improvement", "needs_improvement": "needs_improvement", "acceptable": "needs_improvement", "strong": "acceptable"},
+        "acceptable": {"weak": "weak", "needs_improvement": "needs_improvement", "acceptable": "acceptable", "strong": "acceptable"},
+        "strong": {"weak": "needs_improvement", "needs_improvement": "acceptable", "acceptable": "acceptable", "strong": "strong"}
+      }
+    }
+  },
+  "aggregation": {
+    "method": "linear",
+    "methodOptions": {
+      "linear": "Average the numeric scores (workbook Background_Calculation sheet).",
+      "exponential": "Average e^(5 - score) weights, so worse ratings weigh more (Japheth Machete's RAM Hub prototype v0.10.14)."
+    },
+    "rounding": "nearest_tie_worse",
+    "roundingNote": "Round to the nearest rating. On a tie, take the worse rating; the workbook's MATCH(MIN(ABS(...))) returns the first, worse, level.",
+    "activityInherentRisk": "mean",
+    "activityInherentRiskNote": "Average of the activity's inherent-risk ratings. The workbook's RAM!U11:U19 formulas add them up (SUM) instead of averaging, while the QRM in the same formula is averaged (SUM/COUNT). The sum looks like a defect: Moderate, High, High reads as Low. Pending BSP confirmation.",
+    "activityQrm": "mean",
+    "activityNetRisk": "heat map of the averaged inherent risk and the averaged QRM, adjusted by the control-function decision tree when Compliance and Internal Audit are rated",
+    "weights": "importance",
+    "weightsNote": "Significant-activity importance (1-4) weights the overall columns and the overall net risk. An activity without an importance carries no weight, as in the workbook (RAM!C11:C19).",
+    "overallSupport": "mean",
+    "overallSupportNote": "Average of Earnings, Capital, Liquidity and Governance. The workbook records Overall Support as a manual entry (RAM!U27)."
+  },
+  "institutionalSupport": {
+    "components": [
+      {"code": "earnings", "label": "Earnings"},
+      {"code": "capital", "label": "Capital"},
+      {"code": "liquidity", "label": "Liquidity"},
+      {"code": "governance", "label": "Governance"}
+    ]
+  },
+  "compositeMatrix": {
+    "description": "Overall net risk (rows) by overall support (columns). Where two outcomes exist, the first applies to the Upper Tier and the second to the Lower Tier. Source: 'DecisionTree' sheet, B23:F32, as used by RAM!U29.",
+    "defaultTier": "upper",
+    "tiers": [
+      {"code": "upper", "label": "Upper Tier"},
+      {"code": "lower", "label": "Lower Tier"}
+    ],
+    "matrix": {
+      "high": {"strong": [], "acceptable": ["vulnerable", "distressed"], "needs_improvement": ["distressed"], "weak": ["distressed"]},
+      "above_average": {"strong": ["stable"], "acceptable": ["stable", "vulnerable"], "needs_improvement": ["vulnerable"], "weak": ["vulnerable"]},
+      "moderate": {"strong": ["robust"], "acceptable": ["robust", "stable"], "needs_improvement": ["stable", "distressed"], "weak": ["distressed"]},
+      "low": {"strong": ["robust"], "acceptable": ["robust", "stable"], "needs_improvement": ["stable"], "weak": ["stable", "vulnerable"]}
+    },
+    "notApplicableNote": "High net risk with Strong support is left blank in the workbook: it is unlikely for a BSFI to have both."
+  },
+  "judgment": {
+    "requireReasonWhenNetRiskDiffers": true,
+    "note": "An examiner may record a net risk that differs from the calculated one. When a save changes the ratings and the recorded net risk differs from the calculation, a judgment reason is required. Earlier synthetic judgments are shown as differing but are not blocked."
+  },
+  "openQuestions": [
+    "Activity inherent risk: the workbook adds the ratings (SUM) where the QRM is averaged. This engine averages both. Which is intended?",
+    "Averaging: the workbook averages scores linearly; Japheth's RAM Hub uses exponential weights. Which is official?",
+    "Rounding: the workbook breaks ties toward the worse rating. The earlier WB prototype rounded toward the better one. Confirm.",
+    "Composite: the 'Heat Map' sheet's two lower tables (A27:H40) differ from the DecisionTree table that RAM!U29 actually uses (for example Moderate net risk with Weak support). Which is authoritative, and what decides Upper or Lower Tier?",
+    "Control-function decision tree: some rows are not monotonic (for example Acceptable QRM, Weak Compliance gives Weak with Acceptable Internal Audit but Inadequate with Inadequate Internal Audit). Confirm.",
+    "Overall Support: the workbook enters it by hand. Should it be the average of the four components?",
+    "Market Conduct overall shows 'Error, Please Complete Inputs' when no activity with an importance has a Market Conduct rating. How should missing importance be handled?",
+    "Which components make up the inherent-risk and QRM assessment templates behind each cell (BCB uses control environment, identification and measurement, specific controls, communication, monitoring)?"
+  ]
+}

@@ -264,6 +264,8 @@ def workspace(store, actor, query):
         action_assistant_data = ram_assistant.read(store, actor, assessment, period_id, use_case='action_draft')
         from .ram_application import read as read_ram_application
         ram_application_data = read_ram_application(store, assessment)
+        from . import ram_engine
+        ram_calculation_data = ram_engine.read(store, assessment)
         from . import capabilities
         capability_data = capabilities.read(store, actor, inst, period_id, document)
         from . import analytics
@@ -308,6 +310,7 @@ def workspace(store, actor, query):
         'ramAssistant': assistant_data,
         'actionAssistant': action_assistant_data,
         'ramApplication': ram_application_data,
+        'ramCalculation': ram_calculation_data,
         'capabilityPortfolio': capability_data,
         'analytics': analytics_data,
         'powerbi': powerbi_data,

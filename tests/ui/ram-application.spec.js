@@ -16,7 +16,7 @@ test('approval preserves RAM until exact application, with persistent receipt an
  // Use the actual command boundary to review the complete paper; the browser
  // exercises exact submission, independent approval, and separate application.
  const command=async(name,payload,actorRevision)=>{const response=await page.request.post('/api/command',{headers:{'If-Match':`"${actorRevision}"`,'Idempotency-Key':crypto.randomUUID()},data:{command:name,resourceId:assessment,institutionId:institution,payload}});expect(response.status(),await response.text()).toBe(200);return response.json();};
- const sections=draft.sections.map((s,i)=>({...s,state:i?'carried_forward_reviewed':'updated',rationale:i?s.rationale:'Browser-reviewed revised RAM judgment.',...(i?{}:{inherentRisk:s.inherentRisk==='high'?'low':'high'})}));
+ const sections=draft.sections.map((s,i)=>({...s,state:i?'carried_forward_reviewed':'updated',rationale:i?s.rationale:'Browser-reviewed revised RAM judgment.',...(i?{}:{inherentRisk:s.inherentRisk==='high'?'low':'high',judgmentReason:'Browser-reviewed examiner judgment retained against the calculated net risk.'})}));
  a=await command('assessment.save',{sections},a.revision);
  await page.reload();await expect(page.getByRole('button',{name:'Submit for review',exact:true})).toBeEnabled();
  await save(page,page.locator('form[data-form="assessment-submit"]'),'Submit for review','Submit for review');
