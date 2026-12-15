@@ -1,0 +1,83 @@
+schedule,rows,unique_codes,first_page,last_page,variants,special_fields,frequencies,first_account
+BS,184,182,1,8,BS,,"Monthly (UKB, TB) Quarterly (RCB)",(1) Cash on Hand
+SCH 1,14,14,8,8,SCH 1,Type of Deposit,"Monthly (UKB, TB) Quarterly (RCB)",Total - COCI
+SCH 2,15,15,8,9,SCH 2,Type of Deposit,"Monthly (UKB, TB) Quarterly (RCB)",(a) Resident Banks
+IS,55,55,9,11,IS,,"Quarterly (UKB, TB, RCB)",(1) Interest Income
+SCH 3,64,64,11,14,SCH 3,Transaction Type,"Monthly (UKB, TB) Quarterly (RCB)",1. Resident
+SCH 3A,60,60,14,17,SCH 3A,Transaction Type,"Quarterly (UKB, TB, RCB)",1. Resident
+SCH 4,113,113,17,22,SCH 4,Transaction Type,"Quarterly (UKB, TB, RCB)",Stand-alone
+SCH 4A,54,54,22,23,SCH 4A,Transaction Type,"Monthly (UKB, TB) Quarterly (RCB)",1. Resident
+SCH 5,71,71,23,26,SCH 5,Transaction Type,"Monthly (UKB, TB) Quarterly (RCB)",1. Resident
+SCH 6,74,74,26,29,SCH 6,Transaction Type,"Monthly (UKB, TB) Quarterly (RCB)",1. Resident
+SCH 6A,60,60,29,31,SCH 6A,Transaction Type,"Quarterly (UKB, TB, RCB)",1. Resident
+SCH 6B,44,44,31,33,SCH 6B;SCH 6B1;SCH 6B2;SCH 6B3;SCH 6B4,Transaction Type,"Annually (UKB, TB, RCB)",Debt Securities
+SCH 7,54,54,33,35,SCH 7,Transaction Type,"Monthly (UKB, TB) Quarterly (RCB)",1. Resident
+SCH 7A,60,60,35,37,SCH 7A,Transaction Type,"Quarterly (UKB, TB, RCB)",1. Resident
+SCH 7C,29,29,37,38,SCH 7C;SCH 7C1;SCH 7C2;SCH 7C3;SCH 7C4,Transaction Type,"Annually (UKB, TB, RCB)",1. Resident
+SCH 8,53,53,38,41,SCH 8,Transaction Type,"Monthly (UKB, TB) Quarterly (RCB)",1. Resident
+SCH 8B,29,29,41,42,SCH 8B;SCH 8B1;SCH 8B2;SCH 8B3;SCH 8B4,Transaction Type,"Annually (UKB, TB, RCB)",1. Resident
+SCH 9,15,15,42,42,SCH 9,Transaction Type,"Monthly (UKB, TB) Quarterly (RCB)",1. Resident
+SCH 41,4,4,42,42,SCH 41,Transaction Type,"Quarterly (UKB, TB, RCB)",A. Provincial
+SCH 10,45,45,43,44,SCH 10,Transaction Type,"Monthly (UKB, TB) Quarterly (RCB)",Resident Banks
+SCH 11,76,76,44,47,SCH 11,Transaction Type,"Monthly (UKB, TB) Quarterly (RCB)",Residents
+SCH 11A,72,72,47,50,SCH 11A;SCH 11A1;SCH 11A2;SCH 11A3;SCH 11A4,Transaction Type,"Monthly (UKB, TB) Quarterly (RCB)",Residents
+SCH 11B,38,38,50,51,SCH 11B;SCH 11B1;SCH 11B2;SCH 11B3;SCH 11B4,Transaction Type,"Monthly (UKB, TB) Quarterly (RCB)",Residents
+SCH 11C,36,36,51,53,SCH 11C;SCH 11C1;SCH 11C2;SCH 11C3;SCH 11C4,,"Monthly (UKB, TB) Quarterly (RCB)",Residents
+SCH 11D,44,44,53,54,SCH 11D;SCH 11D1;SCH 11D2;SCH 11D3;SCH 11D4,Transaction Type,"Monthly (UKB, TB) Quarterly (RCB)",Residents
+SCH 11F,18,18,54,55,SCH 11F,Transaction Type,,Residents
+SCH 11H1,35,35,55,56,SCH 11H1,Transaction Type,,TOTAL
+SCH 11H2,35,35,56,58,SCH 11H2,Transaction Type,,TOTAL
+SCH 12,51,51,58,60,SCH 12,Transaction Type,,Resident
+SCH 12A,23,23,60,61,SCH 12A;SCH 12A1;SCH 12A2;SCH 12A3;SCH 12A4,Transaction Type,,Resident
+SCH 39,31,31,61,62,SCH 39;SCH 39A,Transaction Type,,(1) Due from BSP
+SCH 40,31,31,62,64,SCH 40;SCH 40A,Transaction Type,,(1) Due from BSP
+SCH 13,16,16,64,64,SCH 13,Transaction Type,,Micro hedge
+SCH 13A,113,113,64,68,SCH 13A,Transaction Type,,Stand-alone
+SCH 13B,113,113,68,72,SCH 13B,Transaction Type,,Stand-alone
+SCH 13C,49,49,72,74,SCH 13C,Transaction Type,,Stand-alone
+SCH 13D,30,15,74,75,SCH 13D,Transaction Type Hedge Code,,a. Interest Rate Forwards
+SCH 14,87,87,75,77,SCH 14,Transaction Type,,Resident
+SCH 15,37,31,77,79,SCH 15,Transaction Type,,Resident
+SCH 15A,38,38,79,80,SCH 15A,Transaction Type,,Resident
+SCH 15B,33,33,80,81,SCH 15B,,,Resident
+SCH 16,30,30,81,83,SCH 16,Transaction Type,,(1) Land
+SCH 17,12,12,83,84,SCH 17,Transaction Type,,(1) Land
+SCH 19,28,28,84,85,SCH 19,Transaction Type,,(1) Deferred Charges
+SCH 20,10,10,85,85,SCH 20,Transaction Type,,A. Due from Head Office/Branches/Agencies Abroad- Philippine Branch of Foreign Banks
+SCH 21,26,26,85,87,SCH 21,,,Resident
+SCH 22,37,37,87,88,SCH 22,Deposit Type,"Monthly (UKB, TB) Quarterly (RCB)",A. Resident
+SCH 22A,26,26,88,89,SCH 22A,Deposit Type,"Quarterly (UKB, TB, RCB)","P5,000 and below"
+SCH 23,18,18,89,89,SCH 23,Transaction Type,,A. Due to Resident Banks - Clearing and Settlement Accounts
+SCH 24,122,122,90,94,SCH 24,Transaction Type,,Resident
+SCH 25,20,20,94,94,SCH 25,Transaction Type,,Resident
+SCH 27,8,8,94,94,SCH 27,Transaction Type,,Held for Trading
+SCH 28,22,22,95,96,SCH 28,,"Quarterly (UKB, TB, RCB)",(1) Withholding Tax Payable
+SCH 29,85,85,96,98,SCH 29,Transaction Type,"Quarterly (UKB, TB, RCB)",Resident
+SCH 29A,10,10,98,99,SCH 29A,Deposit Type,"Quarterly (UKB, TB, RCB)",(a) Resident Banks
+SCH 29B,35,35,99,100,SCH 29B,Transaction Type,"Quarterly (UKB, TB, RCB)",1. Resident
+SCH 29C,25,25,100,101,SCH 29C,Transaction Type,"Quarterly (UKB, TB, RCB)",Resident Banks
+SCH 29D,36,36,101,102,SCH 29D;SCH 29D1;SCH 29D2;SCH 29D3;SCH 29D4,Status Code,"Quarterly (UKB, TB, RCB)",Residents
+SCH 29E,25,25,102,103,SCH 29E,Transaction Type,"Quarterly (UKB, TB, RCB)",Resident
+SCH 30A,29,29,103,104,SCH 30A,Deposit Type,"Quarterly (UKB, TB, RCB)",A. Resident
+SCH 30B,117,117,104,108,SCH 30B,Transaction Type,"Quarterly (UKB, TB, RCB)",Resident
+SCH 30C,19,19,108,109,SCH 30C,Transaction Type,"Quarterly (UKB, TB, RCB)",Resident
+SCH 31,59,59,109,111,SCH 31,Transaction Type,"Quarterly (UKB, TB, RCB)",1. Resident
+SCH 32,206,206,111,118,SCH 32,Transaction Type,"Quarterly (UKB, TB, RCB)",Debt Securities
+SCH 33,165,165,118,123,SCH 33,Transaction Type,"Quarterly (UKB, TB, RCB)",Debt Securities
+SCH 34,10,10,123,124,SCH 34,Transaction Type,"Quarterly (UKB, TB, RCB)",(1) Salaries and Wages
+SCH 35,25,25,124,125,SCH 35,Transaction Type,"Quarterly (UKB, TB, RCB)",(1) Rent
+SCH 36,32,32,125,126,SCH 36,Transaction Type,"Quarterly (UKB, TB, RCB)","A. Bank Premises, Furniture, Fixture and Equipment"
+SCH 37,44,40,126,127,SCH 37,Transaction Type,"Quarterly (UKB, TB, RCB)","A. Investment in Subsidiaries, Associates and Joint Ventures"
+SCH 38,101,101,127,131,SCH 38,,,Resident
+SCH 38A,91,91,131,134,SCH 38A;SCH 38A1;SCH 38A3;SCH 38A4,PERA Code,,"(1) Cash on Hand, Checks and Other Cash Items"
+SCH 42,6,6,134,135,SCH 42,Transaction Type,,1. Due from FCDU/RBU - Clearing Account other than those disclosed in item 2.
+SCH 6C,44,44,135,136,SCH 6C;SCH 6C1;SCH 6C2;SCH 6C3;SCH 6C4,Transaction Type,"Annual (UKB, TB, RCB)",Debt Securities
+SCH 7B,29,29,136,137,SCH 7B,Transaction Type,"Annual (UKB, TB, RCB)",1. Resident
+SCH 7D,29,29,137,138,SCH 7D;SCH 7D1;SCH 7D2;SCH 7D3;SCH 7D4,Movements,"Annual (UKB, TB, RCB)",1. Resident
+SCH 8A,29,29,138,139,SCH 8A,Transaction Type,"Annual (UKB, TB, RCB)",1. Resident
+SCH 8C,29,29,139,140,SCH 8C;SCH 8C1;SCH 8C2;SCH 8C3;SCH 8C4,Movements,"Annual (UKB, TB, RCB)",1. Resident
+SCH 11E,36,36,140,141,SCH 11E;SCH 11E1;SCH 11E2;SCH 11E3;SCH 11E4,Status Code,"Annual (UKB, TB, RCB)",Residents
+SCH 17A,14,12,141,142,SCH 17A,Aging,"Annual (UKB, TB, RCB)",ROPA
+SCH 17B,19,16,142,143,SCH 17B,ROPA,"Annual (UKB, TB, RCB)",ROPA
+SCH 18,43,43,143,144,SCH 18,Status Code,"Annual (UKB, TB, RCB)",Tax Assets
+SCH 26,185,185,144,150,SCH 26,Transaction Type,"Annual (UKB, TB, RCB)",Resident
