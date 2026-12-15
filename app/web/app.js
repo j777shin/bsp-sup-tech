@@ -30,7 +30,11 @@ const FIELDS = {
 const AREAS = { credit: 'Credit', operational: 'Operational', 'market-conduct': 'Market conduct', market: 'Market',
   liquidity: 'Liquidity', irrbb: 'IRRBB', 'bank-wide': 'Bank-wide (MLTFPF)' };
 const CASE_TABS = [['signal', 'Signal'], ['request', 'Request and reply'], ['review', 'RAM review'],
-  ['approval', 'Approval'], ['record', 'Case record']];
+  ['approval', 'Approval'], ['action', 'Action'], ['record', 'Case record']];
+const ACTION_STATUS = {
+  draft: ['Draft', 'status-neutral'], submitted: ['Awaiting authorisation', 'status-warning'],
+  returned: ['Returned to the drafter', 'status-quality'], issued: ['Issued', 'status-positive'],
+};
 const SUPPORT = ['Earnings', 'Capital', 'Liquidity', 'Governance'];
 const SPRITE = '/assets/icons/sprite.svg';
 
@@ -311,6 +315,7 @@ function caseScreen() {
   if (r.tab === 'signal') body = signalTab(cv);
   else if (r.tab === 'request') body = requestTab(cv);
   else if (r.tab === 'approval') body = approvalTab(cv);
+  else if (r.tab === 'action') [body, action] = actionTab(cv);
   else if (r.tab === 'record') body = recordTab(cv);
   else [body, action] = reviewTab(cv);
   return [
@@ -1023,7 +1028,176 @@ function approvalTab(cv) {
   const idle = latest.status === 'returned'
     ? `${vname(latest.version_id)} was returned; the next version is with ${asm.preparer.name}. Nothing to approve yet.`
     : `${vname(latest.version_id)} is ${latest.status}. Nothing to approve yet.`;
-  return [approvalPanel(cv.approval, idle), versionsPanel(asm)];
+  const next = cv.approval?.approved ? el('div', { class: 'notice' }, el('strong', {}, 'Next: the action.'),
+    el('span', {}, 'The action is drafted from the approved findings. ',
+      el('a', { href: `#/case/${cv.concern.id}/action` }, 'Go to the action'))) : null;
+  return [next, approvalPanel(cv.approval, idle), versionsPanel(asm)];
+}
+
+/* ---------- 04 the action: draft, authorise, issue ---------- */
+const typeLabel = (s4, id) => s4.requirementTypes.find(t => t.id === id)?.label || 'No type yet';
+const findingTitle = (s4, id) => s4.action?.basis.findings.find(f => f.id === id)?.title
+  || s4.basis.findings.find(f => f.id === id)?.title || 'Not linked';
+
+function actionTab(cv) {
+  const s4 = cv.stage04;
+  const a = s4.action;
+  const cid = cv.concern.id;
+  if (!a) {
+    if (!s4.basis.ramVersionId) {
+      return [el('section', { class: 'panel' }, el('p', { class: 'muted flat' },
+        'The action is drafted from the approved RAM\'s findings. The RAM is not approved yet. ',
+        el('a', { href: `#/case/${cid}/approval` }, 'See the approval'))), null];
+    }
+    return [el('section', { class: 'panel' },
+      el('div', { class: 'section-heading' }, el('h2', {}, `Findings in the approved ${vname(s4.basis.ramVersionId)}`),
+        el('span', { class: 'small muted' }, `Authorised by the ${s4.authoriser.label} (${s4.authoriser.names.join(', ')})`)),
+      s4.basis.findings.map(f => el('div', { class: 'evidence-card' }, el('strong', {}, f.title), el('p', { class: 'flat' }, f.details),
+        f.proposedAction ? el('p', { class: 'flat' }, el('span', { class: 'muted' }, 'Proposed action: '), f.proposedAction,
+          f.targetDate ? ` Target ${day(f.targetDate)}.` : '') : null)),
+      state.error ? null : el('p', { class: 'field-help' }, 'Drafting starts a directive with one requirement per finding, from its proposed action. You set each requirement\'s type; the system sets its due date at issue.'),
+      el('div', { class: 'actions' }, s4.can.draft
+        ? el('button', { type: 'button', class: 'primary', disabled: state.busy, onclick: () => command(() =>
+          api('POST', `/api/cases/${cid}/actions`, null, { 'If-Match': String(cv.revision) })) }, 'Draft the action')
+        : el('span', { class: 'field-help' }, `${cv.concern.owner.name}, the case owner, drafts the action.`))), null];
+  }
+  const [label, cls] = ACTION_STATUS[a.status] || [a.status, 'status-neutral'];
+  const latest = a.versions[a.versions.length - 1];
+  const summary = el('div', { class: 'assessment-summary' },
+    el('div', {}, el('span', { class: 'summary-label' }, a.id), el('strong', {}, el('span', { class: `status ${cls}` }, label)),
+      el('span', {}, `Drafted by ${a.draftedBy.name} ${when(a.drafted_at)}`)),
+    el('div', {}, el('span', { class: 'summary-label' }, 'Rests on'), el('strong', {}, a.basis.ramVersionId),
+      el('span', {}, a.basis.findings.map(f => f.title).join('; '))),
+    el('div', {}, el('span', { class: 'summary-label' }, 'Authorised by'),
+      el('strong', {}, a.approvedBy ? `${a.approvedBy.name}, ${when(a.approved_at)}` : s4.authoriser.names.join(', ')),
+      el('span', {}, a.approvedBy ? `Terms v${latest.version}, hash ${latest.hash}` : `${s4.authoriser.label}, by the assumed authority table`)));
+  const body = [summary];
+  if (a.status === 'returned') {
+    body.push(el('div', { class: 'notice notice-warning' }, el('strong', {}, `v${latest.version} returned by ${nameOf(latest.decided_by)}.`),
+      el('span', {}, latest.reason)));
+  }
+  if (a.status === 'issued') body.push(issuedPanel(a, cv));
+  body.push(s4.can.edit ? termsEditor(s4, a) : termsView(s4, a));
+  if (a.status === 'submitted') body.push(authorisePanel(s4, a));
+  if (a.versions.length) body.push(actionVersions(a));
+  const head = s4.can.edit ? el('div', { class: 'heading-action' },
+    el('button', { type: 'button', class: 'primary', disabled: state.busy, onclick: () => command(() =>
+      api('POST', `/api/actions/${a.id}/submit`, null, { 'If-Match': String(a.revision) })) },
+    `Submit terms v${a.versions.length + 1} for authorisation`),
+    el('p', { class: 'field-help flat' }, `${s4.authoriser.names.join(', ')} authorises the exact version you submit.`)) : null;
+  return [body, head];
+}
+
+function editAction(a, op) {
+  return command(() => api('POST', `/api/actions/${a.id}/edits`, op, { 'If-Match': String(a.revision) }));
+}
+
+function termsEditor(s4, a) {
+  const t = a.terms;
+  return el('section', { class: 'panel', 'aria-labelledby': 'terms-title' },
+    el('div', { class: 'section-heading' }, el('h2', { id: 'terms-title' }, `Terms v${a.versions.length + 1} · draft`),
+      el('span', { class: 'small muted' }, 'Saved when you leave a field')),
+    el('div', { class: 'editor' },
+      el('label', { class: 'edit-field' }, 'Title', el('input', { value: t.title,
+        onchange: e => editAction(a, { op: 'set_title', value: e.target.value }) })),
+      el('label', { class: 'edit-field' }, 'Grounds, as the bank will read them', el('textarea', { rows: 3,
+        onchange: e => editAction(a, { op: 'set_summary', value: e.target.value }) }, t.summary)),
+      t.requirements.map(r => el('div', { class: 'edit-group requirement' },
+        el('div', { class: 'section-heading' }, el('h4', {}, `Requirement ${r.id}`),
+          el('button', { type: 'button', class: 'link-button', disabled: state.busy,
+            onclick: () => editAction(a, { op: 'remove_requirement', requirementId: r.id }) }, 'Remove')),
+        el('div', { class: 'requirement-grid' },
+          el('label', { class: 'edit-field' }, 'Type', el('select', {
+            onchange: e => editAction(a, { op: 'set_requirement', requirementId: r.id, type: e.target.value }) },
+          el('option', { value: '', selected: !r.type, disabled: true }, 'Choose a type'),
+          s4.requirementTypes.map(x => el('option', { value: x.id, selected: r.type === x.id }, `${x.label} · ${x.workingDays} working days`)))),
+          el('label', { class: 'edit-field' }, 'Rests on finding', el('select', {
+            onchange: e => editAction(a, { op: 'set_requirement', requirementId: r.id, findingId: e.target.value }) },
+          a.basis.findings.map(f => el('option', { value: f.id, selected: r.findingId === f.id }, f.title))))),
+        el('label', { class: 'edit-field' }, 'What the bank must submit', el('textarea', { rows: 2,
+          onchange: e => editAction(a, { op: 'set_requirement', requirementId: r.id, text: e.target.value }) }, r.text)),
+        el('p', { class: 'field-help flat' }, a.due[r.id] ? `Due ${a.due[r.id].workingDays} working days after issue: ${day(a.due[r.id].ifIssuedToday)} if issued today.`
+          : 'Choose a type to see the due date.')))),
+    el('div', { class: 'actions' }, el('button', { type: 'button', disabled: state.busy,
+      onclick: () => editAction(a, { op: 'add_requirement' }) }, 'Add a requirement')));
+}
+
+function termsView(s4, a) {
+  const t = a.terms;
+  const v = a.status === 'draft' || a.status === 'returned' ? null : a.versions[a.versions.length - 1];
+  return el('section', { class: 'panel' },
+    el('div', { class: 'section-heading' }, el('h2', {}, v ? `Terms v${v.version}` : 'Terms in draft'),
+      v ? el('span', { class: 'small muted' }, `Submitted ${when(v.submitted_at)} by ${nameOf(v.submitted_by)} · hash ${v.hash}`)
+        : el('span', { class: 'small muted' }, `${a.draftedBy.name} is drafting`)),
+    el('p', { class: 'lead-line' }, t.title),
+    el('p', {}, t.summary),
+    el('div', { class: 'table-scroll' }, el('table', {},
+      el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, ''), el('th', { scope: 'col' }, 'Requirement'), el('th', { scope: 'col' }, 'Type'),
+        el('th', { scope: 'col' }, 'Rests on'), el('th', { scope: 'col' }, a.status === 'issued' ? 'Due' : 'Due if issued today'))),
+      el('tbody', {}, t.requirements.map(r => {
+        const ob = a.obligations.find(o => o.requirement_type === r.type && o.text === r.text);
+        return el('tr', {}, el('th', { scope: 'row' }, r.id), el('td', {}, r.text), el('td', {}, typeLabel(s4, r.type)),
+          el('td', {}, findingTitle(s4, r.findingId)),
+          el('td', { class: 'nowrap' }, ob ? day(ob.due_date) : a.due[r.id] ? day(a.due[r.id].ifIssuedToday) : 'n/a'));
+      })))));
+}
+
+function authorisePanel(s4, a) {
+  const latest = a.versions[a.versions.length - 1];
+  const f = state.draft.action || (state.draft.action = { reason: '' });
+  const fails = a.gates.filter(g => g.state === 'fail').length;
+  return el('section', { class: 'panel', 'aria-labelledby': 'authorise-title' },
+    el('div', { class: 'section-heading' }, el('h2', { id: 'authorise-title' }, `Authorise ${a.id} v${latest.version}`),
+      el('span', { class: `status ${fails ? 'status-danger' : 'status-positive'}` }, fails ? `${plural(fails, 'check')} not met` : 'Ready to authorise')),
+    el('ul', { class: 'gate-list', 'aria-label': 'Authorisation checks' }, a.gates.map(g => el('li', {},
+      el('span', { class: `status ${g.state === 'pass' ? 'status-positive' : 'status-danger'}` }, g.state === 'pass' ? 'Pass' : 'Not met'),
+      el('div', {}, el('strong', {}, g.label), el('span', {}, g.detail))))),
+    s4.can.decide ? [
+      el('label', { class: 'edit-field' }, 'Reason (needed to return the terms)',
+        el('textarea', { rows: 2, oninput: e => { f.reason = e.target.value; } }, f.reason)),
+      f.error ? el('p', { class: 'form-error', role: 'alert' }, f.error) : null,
+      el('div', { class: 'actions' },
+        el('button', { type: 'button', class: 'primary', disabled: state.busy, onclick: () => command(async () => {
+          await api('POST', `/api/actions/${a.id}/decision`, { decision: 'authorise', version: latest.version }, { 'If-Match': String(a.revision) });
+          delete state.draft.action;
+        }, msg => { f.error = msg; }) }, `Authorise and issue v${latest.version}`),
+        el('button', { type: 'button', disabled: state.busy, onclick: () => command(async () => {
+          await api('POST', `/api/actions/${a.id}/decision`, { decision: 'return', version: latest.version, reason: f.reason },
+            { 'If-Match': String(a.revision) });
+          delete state.draft.action;
+        }, msg => { f.error = msg; }) }, `Return to ${a.draftedBy.name}`)),
+      el('p', { class: 'field-help' }, 'Authorising issues the action at once: the system registers each obligation with its due date and records delivery. Nothing is sent to the bank.')]
+      : el('p', { class: 'field-help' }, `Waiting for ${s4.authoriser.names.join(', ')}. The server checks each condition again at authorisation.`));
+}
+
+function issuedPanel(a, cv) {
+  return el('section', { class: 'panel' },
+    el('div', { class: 'section-heading' }, el('h2', {}, `Issued ${when(a.issued_at)}`),
+      el('span', { class: 'status status-positive' }, plural(a.obligations.length, 'obligation'))),
+    el('dl', { class: 'metadata' },
+      el('dt', {}, 'Addressed to'), el('dd', {}, a.recipient ? a.recipient.name : a.delivery.to),
+      el('dt', {}, 'Delivery'), el('dd', {}, `${a.delivery.channel}, ${a.delivery.status}`),
+      el('dt', {}, 'Receipt'), el('dd', {}, a.delivery.receipt)),
+    el('div', { class: 'table-scroll' }, el('table', {},
+      el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, 'Obligation'), el('th', { scope: 'col' }, 'Requirement'),
+        el('th', { scope: 'col' }, 'Type'), el('th', { scope: 'col' }, 'Due'), el('th', { scope: 'col' }, 'Status'))),
+      el('tbody', {}, a.obligations.map(o => el('tr', {}, el('th', { scope: 'row', class: 'nowrap' }, o.id), el('td', {}, o.text),
+        el('td', {}, typeLabel(cv.stage04, o.requirement_type)),
+        el('td', { class: 'nowrap' }, day(o.due_date), el('span', { class: 'cell-note' }, o.due_rule)),
+        el('td', {}, el('span', { class: 'status status-neutral' }, o.status === 'open' ? 'Awaiting proof' : o.status))))))),
+    el('p', { class: 'field-help' }, 'Stage 05, matching the bank\'s proof to each obligation, is not built yet.'));
+}
+
+function actionVersions(a) {
+  return el('section', { class: 'panel' }, el('div', { class: 'section-heading' }, el('h2', {}, 'Terms versions')),
+    el('div', { class: 'table-scroll' }, el('table', {},
+      el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, 'Version'), el('th', { scope: 'col' }, 'Submitted'), el('th', { scope: 'col' }, 'Hash'),
+        el('th', { scope: 'col' }, 'Decision'))),
+      el('tbody', {}, a.versions.map(v => el('tr', {}, el('th', { scope: 'row' }, `v${v.version}`), el('td', {}, when(v.submitted_at)),
+        el('td', { class: 'small' }, v.hash),
+        el('td', {}, v.decided_at ? [el('span', { class: `status ${v.status === 'authorised' ? 'status-positive' : 'status-quality'}` }, v.status),
+          ` ${nameOf(v.decided_by)}, ${when(v.decided_at)}`, v.reason ? el('span', { class: 'cell-note' }, v.reason) : null]
+          : el('span', { class: 'muted' }, 'Waiting'))))))));
 }
 
 /* ---------- the case record ---------- */
@@ -1037,7 +1211,7 @@ function recordTab(cv) {
       el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, 'Stage'), el('th', { scope: 'col' }, 'When'), el('th', { scope: 'col' }, 'Who'),
         el('th', { scope: 'col' }, 'What'), el('th', { scope: 'col' }, 'Subject'), el('th', { scope: 'col' }, 'Reason'))),
       el('tbody', {}, cv.record.map(a => el('tr', {},
-        el('td', {}, STAGE_OF[a.action] || '03'), el('td', { class: 'nowrap' }, when(a.at)),
+        el('td', {}, STAGE_OF[a.action] || (/^(ACT|OBL)-/.test(a.subject) ? '04' : '03')), el('td', { class: 'nowrap' }, when(a.at)),
         el('td', {}, a.actor_id === 'U-SYSTEM' ? 'System' : nameOf(a.actor_id)), el('td', {}, a.action.replace(/[._]/g, ' ')),
         el('td', { class: 'small' }, a.subject), el('td', {}, a.reason || '')))))));
 }

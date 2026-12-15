@@ -261,6 +261,124 @@ class CaseTests(unittest.TestCase):
         self.assertEqual(rows[-1]["reason"], "peer: The related-party overlay still applies.")
 
 
+class ActionTests(unittest.TestCase):
+    """Stage 04: the action drafted from CON-0001's approved findings, authorised and issued."""
+
+    def setUp(self):
+        self.store = loader.build(":memory:")
+        self.svc = Service(self.store)
+        self.n = 0
+
+    def tearDown(self):
+        self.store.close()
+
+    def key(self):
+        self.n += 1
+        return f"key-act-{self.n:04d}"
+
+    def approve_v3(self):
+        """The shortest path to an approved v3: return v2, reply to each comment, close everything, approve."""
+        svc, rv = self.svc, self.svc.round_view
+        svc.run_check(ROUND, "U-TERESA", rv(ROUND, "U-TERESA")["revision"], self.key())
+        r2 = svc.return_round(ROUND, "U-TERESA", rv(ROUND, "U-TERESA")["revision"], self.key(), {})["round"]
+        for c in rv(r2, "U-LARA")["comments"]:
+            svc.edit_draft(r2, "U-LARA", rv(r2, "U-LARA")["draft"]["revision"], self.key(),
+                           {"op": "set_response", "commentId": c["comment_id"], "text": "Revised in v3."})
+        svc.submit_draft(r2, "U-LARA", rv(r2, "U-LARA")["draft"]["revision"], self.key())
+        svc.run_check(r2, "U-TERESA", rv(r2, "U-TERESA")["revision"], self.key())
+        v = rv(r2, "U-TERESA")
+        svc.decide(r2, "U-TERESA", v["revision"], self.key(), {"commentIds": [c["comment_id"] for c in v["comments"]],
+                                                              "decision": "close", "reason": "Accepted for this cycle."})
+        asm = svc.case_view("CON-0001", "U-TERESA")["assessment"]
+        svc.approve(asm["id"], "U-TERESA", asm["revision"], self.key(), {"versionId": "RAM-INS-0007-2026Q3-v3"})
+        return svc.case_view("CON-0001", "U-LARA")
+
+    def edit(self, aid, op, user="U-LARA"):
+        rev = self.svc.case_view("CON-0001", user)["stage04"]["action"]["revision"]
+        return self.svc.edit_action(aid, user, rev, self.key(), op)
+
+    def test_nothing_to_draft_before_the_ram_is_approved(self):
+        case = self.svc.case_view("CON-0001", "U-LARA")
+        self.assertFalse(case["stage04"]["can"]["draft"])
+        with self.assertRaises(DomainError) as e:
+            self.svc.draft_action("CON-0001", "U-LARA", case["revision"], self.key())
+        self.assertEqual(e.exception.code, "RAM_NOT_APPROVED")
+
+    def test_draft_return_resubmit_authorise_and_issue(self):
+        case = self.approve_v3()
+        s4 = case["stage04"]
+        self.assertTrue(s4["can"]["draft"])
+        self.assertEqual(s4["basis"]["ramVersionId"], "RAM-INS-0007-2026Q3-v3")
+        self.assertEqual(s4["authoriser"], {"role": "fss_director", "label": "FSS director", "names": ["Antonio"]})
+        with self.assertRaises(DomainError) as e:  # only the case owner drafts
+            self.svc.draft_action("CON-0001", "U-TERESA", case["revision"], self.key())
+        self.assertEqual(e.exception.status, 403)
+        aid = self.svc.draft_action("CON-0001", "U-LARA", case["revision"], self.key())["action"]
+        self.assertEqual(aid, "ACT-0002")  # ACT-0001 is S5's directive to INS-0005
+        act = self.svc.case_view("CON-0001", "U-LARA")["stage04"]["action"]
+        finding = act["basis"]["findings"][0]["id"]
+        self.assertEqual(act["terms"]["requirements"][0]["text"],
+                         "Require a Board-approved monitoring framework for restructured accounts.")
+
+        with self.assertRaises(DomainError) as e:  # a requirement needs a type
+            self.svc.submit_action(aid, "U-LARA", act["revision"], self.key())
+        self.assertEqual(e.exception.code, "TERMS_INCOMPLETE")
+        self.edit(aid, {"op": "set_requirement", "requirementId": "R1", "type": "board_resolution",
+                        "text": "Submit a Board resolution approving a monitoring framework for restructured accounts."})
+        self.edit(aid, {"op": "add_requirement"})
+        with self.assertRaises(DomainError) as e:
+            self.edit(aid, {"op": "set_requirement", "requirementId": "R2", "findingId": "not-a-finding"})
+        self.assertEqual(e.exception.code, "UNKNOWN_FINDING")
+        self.edit(aid, {"op": "set_requirement", "requirementId": "R2", "type": "monitoring_report",
+                        "text": "Submit the re-default monitoring report on restructured accounts."})
+        rev = self.svc.case_view("CON-0001", "U-LARA")["stage04"]["action"]["revision"]
+        self.svc.submit_action(aid, "U-LARA", rev, self.key())
+        with self.assertRaises(DomainError) as e:  # submitted terms are frozen
+            self.edit(aid, {"op": "set_title", "value": "x"})
+        self.assertEqual(e.exception.code, "NOT_EDITABLE")
+
+        act = self.svc.case_view("CON-0001", "U-ANTONIO")["stage04"]["action"]
+        self.assertEqual({g["id"]: g["state"] for g in act["gates"]},
+                         {"authority": "pass", "version": "pass", "basis": "pass", "grounded": "pass", "due": "pass"})
+        for user, body, code in (("U-TERESA", {"decision": "authorise", "version": 1}, "GATE_FAILED"),
+                                 ("U-ANTONIO", {"decision": "return", "version": 1}, "REASON_REQUIRED"),
+                                 ("U-ANTONIO", {"decision": "authorise", "version": 2}, "NOT_LATEST")):
+            with self.assertRaises(DomainError) as e:
+                self.svc.decide_action(aid, user, act["revision"], self.key(), body)
+            self.assertEqual(e.exception.code, code)
+        self.svc.decide_action(aid, "U-ANTONIO", act["revision"], self.key(), {
+            "decision": "return", "version": 1, "reason": "Add the restructuring policy update, linked to the finding."})
+        self.edit(aid, {"op": "add_requirement"})
+        self.edit(aid, {"op": "set_requirement", "requirementId": "R3", "type": "policy_update", "findingId": finding,
+                        "text": "Submit the revised restructuring policy, approved by the Board."})
+        rev = self.svc.case_view("CON-0001", "U-LARA")["stage04"]["action"]["revision"]
+        self.assertEqual(self.svc.submit_action(aid, "U-LARA", rev, self.key())["version"], 2)
+
+        act = self.svc.case_view("CON-0001", "U-ANTONIO")["stage04"]["action"]
+        out = self.svc.decide_action(aid, "U-ANTONIO", act["revision"], self.key(), {"decision": "authorise", "version": 2})
+        self.assertEqual(out["obligations"], ["OBL-0005", "OBL-0006", "OBL-0007"])
+        case = self.svc.case_view("CON-0001", "U-LARA")
+        act = case["stage04"]["action"]
+        self.assertEqual(act["status"], "issued")
+        self.assertEqual([v["status"] for v in act["versions"]], ["returned", "authorised"])
+        # issued Wed 16 Dec 2026; due dates count working days from issue
+        self.assertEqual({o["requirement_type"]: o["due_date"] for o in act["obligations"]},
+                         {"board_resolution": "2027-01-13", "monitoring_report": "2027-01-13", "policy_update": "2027-01-27"})
+        self.assertEqual(act["delivery"], {"channel": "portal (SIM)", "to": "U-INS0007-CO",
+                                           "receipt": "RCPT-ACT-0002-2026-12-16", "status": "recorded, not sent"})
+        self.assertEqual(case["concern"]["stage"], "05")
+        self.assertEqual([s["state"] for s in case["stages"]][3:5], ["done", "current"])
+        actions = [r["action"] for r in case["record"] if r["subject"] == aid and r["action"].startswith("action.")]
+        self.assertEqual([a for a in actions if a != "action.edited"],
+                         ["action.drafted", "action.submitted", "action.returned", "action.submitted",
+                          "action.approved", "action.issued"])
+        with self.assertRaises(sqlite3.DatabaseError):  # nothing edits the record behind the service
+            self.store.conn.execute("UPDATE audit SET reason='x' WHERE subject=?", (aid,))
+        with self.assertRaises(DomainError) as e:
+            self.svc.draft_action("CON-0001", "U-LARA", case["revision"], self.key())
+        self.assertEqual(e.exception.code, "ACTION_EXISTS")
+
+
 class HttpTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

@@ -22,6 +22,7 @@ from frp_core import evaluate_indicator, load_indicators, load_slice, percentile
 import ram_engine  # noqa: E402
 
 from . import drafts  # noqa: E402
+from .actions import ActionsMixin  # noqa: E402
 
 CONTEXT_INDICATORS = ["restructured_share", "npl_ratio", "npl_coverage", "past_due_ratio", "credit_cost", "roa",
                       "liquid_assets_to_deposits"]
@@ -29,7 +30,8 @@ STAGES = [("01", "Sense & prioritise", ("signal.raised", "concern.opened")),
           ("02", "Choose & clarify", ("request.sent", "reply.received", "reply.item_matched")),
           ("03", "Assess & reconcile", ("agent.draft_produced", "ram.submitted", "ram.returned", "agent.run",
                                         "review.reopened", "review.comment_decided", "ram.draft_edited", "ram.approved")),
-          ("04", "Authorise & issue", ("action.approved", "action.issued")),
+          ("04", "Authorise & issue", ("action.drafted", "action.submitted", "action.returned", "action.approved",
+                                       "action.issued")),
           ("05", "Verify & resolve", ("proof.submitted",)),
           ("06", "Close & learn", ("concern.closed",))]
 CLOSED_ROUND = ("returned", "approved")
@@ -54,7 +56,7 @@ def _pct(v):
     return f"{v * 100:.2f}%" if abs(v) < 0.02 else f"{v * 100:.1f}%"
 
 
-class Service:
+class Service(ActionsMixin):
     def __init__(self, store):
         self.store = store
         self.core = load_slice(os.path.join(ROOT, "config/frp/core_slice_v1.json"),
@@ -74,6 +76,8 @@ class Service:
         self.labels = {scale: {lvl["score"]: lvl["label"] for lvl in ram_engine._levels(method, scale)}
                        for scale in ("inherentRisk", "qrm", "composite")}
         self._cache = {}
+
+    _add_days = staticmethod(add_working_days)
 
     # -- clock, identity -------------------------------------------------------------------
     def clock(self):
@@ -615,6 +619,9 @@ class Service:
         if asm:
             subjects |= {asm["id"]} | {r["id"] for r in rounds} | {v["version_id"] for v in asm["versions"]}
             subjects |= {r["draft_id"] for r in rounds if r.get("draft_id")}
+        stage04 = self.action_view(concern, user)
+        if stage04["action"]:
+            subjects |= {stage04["action"]["id"]} | {o["id"] for o in stage04["action"]["obligations"]}
         record = [r for r in self.store.audit_rows(subjects) if r["at"] <= self.clock()]
         latest = asm and asm["versions"][-1]
         return {
@@ -633,6 +640,7 @@ class Service:
             "currentRound": rounds[-1]["id"] if rounds else None,
             "approval": self._approval(asm, user) if latest and latest["status"] in ("submitted", "approved") else None,
             "record": record,
+            "stage04": stage04,
             "can": {"matchItems": user["id"] == concern["owner"]},
         }
 

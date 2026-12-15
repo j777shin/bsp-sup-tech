@@ -108,6 +108,17 @@ class Handler(http.server.BaseHTTPRequestHandler):
         m = re.fullmatch(r"/api/cases/([A-Za-z0-9\-]+)", path)
         if m and method == "GET":
             return svc.case_view(m.group(1), user)
+        m = re.fullmatch(r"/api/cases/([A-Za-z0-9\-]+)/actions", path)
+        if m and method == "POST":
+            return svc.draft_action(m.group(1), user, self.if_match(), key)
+        m = re.fullmatch(r"/api/actions/([A-Za-z0-9\-]+)/(edits|submit|decision)", path)
+        if m and method == "POST":
+            aid, what = m.groups()
+            if what == "edits":
+                return svc.edit_action(aid, user, self.if_match(), key, self.body())
+            if what == "submit":
+                return svc.submit_action(aid, user, self.if_match(), key)
+            return svc.decide_action(aid, user, self.if_match(), key, self.body())
         m = re.fullmatch(r"/api/requests/([A-Za-z0-9\-]+)/matches", path)
         if m and method == "POST":
             return svc.match_item(m.group(1), user, self.if_match(), key, self.body())

@@ -201,9 +201,14 @@ table.compact td, table.compact th { padding-top: 7px; padding-bottom: 7px }
 .override-list { margin-top: 16px }
 .record-table td:first-child { color: var(--secondary); font-variant-numeric: tabular-nums }
 
+/* stage 04: the action's terms */
+.requirement .section-heading { margin-bottom: 6px }
+.requirement-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px }
+
 @media (max-width: 1200px) {
   .review-grid { grid-template-columns: minmax(0, 1fr) }
   .comment-list { position: static; max-height: none }
   .stage-track { grid-template-columns: repeat(3, minmax(0, 1fr)) }
   .return-form .new-comment { grid-template-columns: minmax(0, 1fr) }
+  .requirement-grid { grid-template-columns: minmax(0, 1fr) }
 }
