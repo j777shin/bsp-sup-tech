@@ -1,0 +1,136 @@
+"""Loopback-only HTTP server for the prototype: a JSON API and the static screen.
+
+Adapted from the main prototype's transport (security headers, Host and Origin checks, no
+logging of bodies). Demo identity comes from the X-Demo-User header the screen sends: this is a
+local demo, not authentication.
+"""
+import http.server
+import json
+import mimetypes
+import os
+import re
+import sys
+import threading
+import urllib.parse
+
+from .core import DomainError, require
+from .service import Service
+
+WEB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web")
+MAX_BODY = 64 * 1024
+CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; "
+       "object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+
+
+class Handler(http.server.BaseHTTPRequestHandler):
+    server_version = "BSP-Alt/0.1"
+
+    def log_message(self, fmt, *args):
+        sys.stderr.write(f"{self.command} {self.path.split('?')[0]}\n")
+
+    def send(self, status, content, content_type="application/json; charset=utf-8", headers=None):
+        if isinstance(content, (dict, list)):
+            content = json.dumps(content, ensure_ascii=False, allow_nan=False).encode()
+        elif isinstance(content, str):
+            content = content.encode()
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(content)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Content-Security-Policy", CSP)
+        for k, v in (headers or {}).items():
+            self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(content)
+
+    def checks(self):
+        port = self.server.server_port
+        require(self.headers.get("Host", "") in {f"127.0.0.1:{port}", f"localhost:{port}"}, 403, "INVALID_HOST",
+                "This host may not reach the prototype.")
+        origin = self.headers.get("Origin")
+        require(not origin or origin in {f"http://127.0.0.1:{port}", f"http://localhost:{port}"}, 403, "INVALID_ORIGIN",
+                "Cross-origin requests are refused.")
+
+    def body(self):
+        require(self.headers.get("Content-Type", "").split(";")[0] == "application/json", 415, "UNSUPPORTED_CONTENT",
+                "Send application/json.")
+        length = int(self.headers.get("Content-Length") or 0)
+        require(0 < length <= MAX_BODY, 413, "BODY_SIZE", "The request body must be between 1 byte and 64 KiB.")
+        try:
+            data = json.loads(self.rfile.read(length))
+        except ValueError:
+            raise DomainError(400, "INVALID_JSON", "The body is not valid JSON.")
+        require(isinstance(data, dict), 422, "INVALID_BODY", "Send a JSON object.")
+        return data
+
+    def if_match(self):
+        value = (self.headers.get("If-Match") or "").strip('"')
+        require(value.isdigit(), 428, "IF_MATCH_REQUIRED", "Send If-Match with the revision you loaded.")
+        return int(value)
+
+    def do_GET(self):
+        self.route("GET")
+
+    def do_POST(self):
+        self.route("POST")
+
+    def route(self, method):
+        try:
+            self.checks()
+            path = urllib.parse.urlparse(self.path).path
+            if not path.startswith("/api/"):
+                require(method == "GET", 405, "METHOD", "Not allowed.")
+                return self.static(path)
+            svc, user = self.server.service, self.headers.get("X-Demo-User")
+            key = self.headers.get("Idempotency-Key")
+            with self.server.lock:
+                result = self.api(method, path, svc, user, key)
+            self.send(200, result)
+        except DomainError as e:
+            self.send(e.status, {"error": {"code": e.code, "message": e.message}})
+        except Exception:  # never leak internals
+            import traceback
+            traceback.print_exc()
+            self.send(500, {"error": {"code": "INTERNAL", "message": "Something went wrong on the server. Nothing was saved."}})
+
+    def api(self, method, path, svc, user, key):
+        if method == "GET" and path == "/api/session":
+            return svc.session(user)
+        if method == "GET" and path == "/api/notifications":
+            return svc.notifications(user)
+        if method == "POST" and path == "/api/demo/clock":
+            return svc.advance_clock(user, self.body().get("to"), key)
+        m = re.fullmatch(r"/api/review-rounds/([A-Za-z0-9\-]+)(/agent-runs|/decisions|/audit)?", path)
+        if m:
+            rid, tail = m.groups()
+            if method == "GET" and not tail:
+                return svc.round_view(rid, user)
+            if method == "GET" and tail == "/audit":
+                svc.user(user)
+                return svc.audit(rid)
+            if method == "POST" and tail == "/agent-runs":
+                return svc.run_check(rid, user, self.if_match(), key)
+            if method == "POST" and tail == "/decisions":
+                return svc.decide(rid, user, self.if_match(), key, self.body())
+        m = re.fullmatch(r"/api/agent-runs/([A-Za-z0-9\-]+)", path)
+        if m and method == "GET":
+            svc.user(user)
+            return svc.agent_run(m.group(1))
+        raise DomainError(404, "NOT_FOUND", "No such endpoint.")
+
+    def static(self, path):
+        name = "index.html" if path in ("/", "") else path.lstrip("/")
+        full = os.path.realpath(os.path.join(WEB, name))
+        require(full.startswith(os.path.realpath(WEB) + os.sep) and os.path.isfile(full), 404, "NOT_FOUND", "Not found.")
+        with open(full, "rb") as f:
+            self.send(200, f.read(), (mimetypes.guess_type(full)[0] or "application/octet-stream") +
+                      ("; charset=utf-8" if full.endswith((".html", ".css", ".js")) else ""))
+
+
+def serve(store, port):
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    server.service, server.lock = Service(store), threading.Lock()
+    return server

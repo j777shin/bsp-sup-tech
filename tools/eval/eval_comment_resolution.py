@@ -149,7 +149,7 @@ def evaluate(case):
     v1sub = "SUB-INS-0007-2026Q3-v1"
 
     def stale_check(r):
-        warned = {i["comment_id"][-2:] for i in r["items"] if any("superseded" in w for w in i["warnings"])}
+        warned = {i["comment_id"][-2:] for i in r["items"] if any("since replaced by" in w for w in i["warnings"])}
         return {"C1", "C6"} <= warned and "C7" not in warned, f"stale warnings on {sorted(warned)}"
     variant("P7", "After the amendment, evidence citing the locked v1 return is flagged stale; statuses are unchanged",
             lambda c: None, {}, "BLOCKED", superseded={v1sub: "SUB-INS-0007-2026Q3-v2"}, extra=stale_check)

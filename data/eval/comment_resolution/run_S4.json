@@ -44,7 +44,7 @@
       {
        "kind": "narrative",
        "met": false,
-       "why": "new text covers [] of []",
+       "why": "No new wording",
        "evidence": []
       }
      ]
@@ -150,7 +150,7 @@
       {
        "kind": "narrative",
        "met": true,
-       "why": "new text covers ['earni', 'loans', 'restr'] of ['affec', 'earni', 'growt', 'loans', 'restr']",
+       "why": "New wording covers 3 of 5 key words; missing growth, affect",
        "evidence": [
         "/ilsWriteUps/Earnings",
         "/x_prototype/ilsCitations/Earnings"
@@ -176,16 +176,16 @@
   {
    "comment_id": "CMT-INS-0007-2026Q3-C6",
    "status": "partly_resolved",
-   "reason": "met: Address provisioning adequacy in the QRM narrative, and; not met: say whether the provisioning policy changed for restructured accounts",
+   "reason": "met: Address provisioning adequacy in the QRM narrative; not met: say whether the provisioning policy changed for restructured accounts",
    "asks": [
     {
-     "ask": "Address provisioning adequacy in the QRM narrative, and",
+     "ask": "Address provisioning adequacy in the QRM narrative",
      "met": true,
      "checks": [
       {
        "kind": "narrative",
        "met": true,
-       "why": "new text covers ['adequ', 'provi'] of ['adequ', 'provi']",
+       "why": "New wording covers 2 of 2 key words",
        "evidence": [
         "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/notebooks/qrm"
        ]
@@ -199,7 +199,7 @@
       {
        "kind": "narrative",
        "met": false,
-       "why": "new text covers ['provi', 'restr'] of ['accou', 'chang', 'polic', 'provi', 'restr']",
+       "why": "New wording covers 2 of 5 key words; missing policy, changed, accounts",
        "evidence": []
       }
      ]
@@ -278,7 +278,7 @@
       {
        "kind": "narrative",
        "met": false,
-       "why": "new text covers [] of ['fundi']",
+       "why": "No new wording on funding",
        "evidence": []
       }
      ]
@@ -578,7 +578,7 @@
    "action": "extract_asks",
    "comment": "CMT-INS-0007-2026Q3-C6",
    "asks": [
-    "Address provisioning adequacy in the QRM narrative, and",
+    "Address provisioning adequacy in the QRM narrative",
     "say whether the provisioning policy changed for restructured accounts"
    ]
   },
@@ -731,7 +731,7 @@
   }
  ],
  "decides_nothing": "The reviewer decides each comment; this run only reports.",
- "run_id": "RUN-CR-f5c00611a059",
+ "run_id": "RUN-CR-cf20aa5b129c",
  "open_items": [
   "CMT-INS-0007-2026Q3-C6",
   "CMT-INS-0007-2026Q3-C7",

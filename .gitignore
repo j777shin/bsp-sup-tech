@@ -11,3 +11,9 @@ test-results/
 playwright-report/
 
 .claude/
+
+# local supervisory record built from fixtures
+var/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm

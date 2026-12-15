@@ -97,8 +97,15 @@ def stem(w):
 
 
 def topic_words(text):
-    words = re.findall(r"[A-Za-z][A-Za-z\-]+", text)
-    return sorted({stem(w) for w in words if w.lower() not in STOP and w.lower() not in META and len(w) > 2})
+    """Key words of an ask, one per stem, in the order they appear."""
+    out, seen = [], set()
+    for w in re.findall(r"[A-Za-z][A-Za-z\-]+", text):
+        low = w.lower()
+        if low in STOP or low in META or len(low) <= 2 or stem(low) in seen:
+            continue
+        seen.add(stem(low))
+        out.append(low)
+    return out
 
 
 class RulesProvider:
@@ -112,7 +119,7 @@ class RulesProvider:
         parts = re.split(r"\(\s*[a-z]\s*\)", text)
         if len(parts) > 1:
             sentences = [p.strip(" ,.;") for p in parts[1:]]
-            sentences = [re.sub(r"^and\s+", "", s) for s in sentences if s]
+            sentences = [re.sub(r"(^and\s+)|([,;]?\s+and$)", "", s) for s in sentences if s]
         else:
             sentences = [s.strip() for s in re.split(r"(?<=[.?!])\s+", text) if s.strip()]
         asks, question = [], None
@@ -162,7 +169,7 @@ class RulesProvider:
     def judge_narrative(self, topic, new_text):
         """Does the new text speak to the topic? Returns (met, covered words)."""
         hay = {stem(w) for w in re.findall(r"[A-Za-z][A-Za-z\-]+", new_text)}
-        covered = [w for w in topic if w in hay]
+        covered = [w for w in topic if stem(w) in hay]
         return bool(topic) and len(covered) / len(topic) >= self.coverage_threshold, covered
 
 
@@ -249,7 +256,7 @@ def run(before, after, comments, responses, library, *, owner, run_at, card, pro
                 unjudgeable.append(ask["text"])
             judged.append({"ask": ask["text"], "met": outcome, "checks": results})
         evidence = sorted({e for j in judged for r in j["checks"] if r["met"] for e in r["evidence"]})
-        stale = sorted(path for path, cit in a_cits.values() if cit.get("submissionId") in superseded)
+        stale = sorted((path, cit["submissionId"]) for path, cit in a_cits.values() if cit.get("submissionId") in superseded)
         if unjudgeable or not asks:
             status = "cannot_judge"
             reason = ("No ask could be read from the comment." if not asks else
@@ -259,7 +266,7 @@ def run(before, after, comments, responses, library, *, owner, run_at, card, pro
             status = "resolved" if len(met) == len(judged) else "partly_resolved" if met else "unresolved"
             reason = "; ".join(f"{'met' if j['met'] else 'not met'}: {j['ask']}" for j in judged)
         warnings = [f"Invalid citation {k}: {problem}" for k, (_, _, problem) in sorted(invalid.items())]
-        warnings += [f"Evidence cites a superseded submission at {p}" for p in stale]
+        warnings += [f"Cites {sid}, since replaced by {superseded[sid]}, at {p}" for p, sid in stale]
         items.append(_item(c, status, reason, judged, evidence, responses, warnings))
         step("judge", comment=cid, status=status)
 
@@ -308,17 +315,17 @@ def _judge_alt(alt, provider, before, after, comment, paths, changed, valid, new
         return (True, "New passage citation", sorted(hits)) if hits else (False, "No new valid passage citation of that kind", [])
     if kind == "new_peer_citation":
         hits = [path for path, cit, _ in valid.values() if cit["kind"] == "peer_statistic"
-                and (not alt["topic"] or any(stem(w) in alt["topic"] for w in cit["indicator"].split("_")))]
+                and (not alt["topic"] or any(stem(w) in {stem(t) for t in alt["topic"]} for w in cit["indicator"].split("_")))]
         return (True, "New peer statistic citation", sorted(hits)) if hits else (False, "No new peer statistic citation", [])
     if kind == "new_prior_period_citation":
         period = alt["period"] or (before.get("x_prototype", {}).get("priorPeriod"))
         hits = [path for path, cit, _ in valid.values() if cit["kind"] == "frp_indicator"
                 and (period is None or cit["submissionId"].split("-")[-2] == period)
-                and (not alt["topic"] or any(stem(w) in alt["topic"] for w in cit["indicator"].split("_")))]
+                and (not alt["topic"] or any(stem(w) in {stem(t) for t in alt["topic"]} for w in cit["indicator"].split("_")))]
         return (True, "New prior-period citation", sorted(hits)) if hits else (False, "No new citation for the prior period", [])
     if kind == "narrative":
         met, covered = provider.judge_narrative(alt["topic"], new_text)
-        return met, f"new text covers {covered} of {alt['topic']}", [p for p in changed if met]
+        return met, _coverage(covered, alt["topic"]), [p for p in changed if met]
     if kind == "new_finding":
         b = {r.get("id") for r in before.get("assessmentRecords", [])}
         new = [n for n, r in enumerate(after.get("assessmentRecords", [])) if r.get("id") not in b]
@@ -346,12 +353,19 @@ def _judge_alt(alt, provider, before, after, comment, paths, changed, valid, new
         topic = topic_words(alt["text"])
         met, covered = provider.judge_narrative(topic, new_text)
         ids = sorted(d["document_id"] for d in notes)
-        return met, f"record holds {', '.join(ids)}; new text covers {covered} of {topic}", [p for p in changed if met]
+        return met, f"The record holds {', '.join(ids)}. " + _coverage(covered, topic), [p for p in changed if met]
     if kind == "depends_on_question":
         topic = topic_words(comment["text"].split("?")[0])
         met, covered = provider.judge_narrative(topic, new_text)
-        return met, f"new text covers {covered} of {topic}", [p for p in changed if met]
+        return met, _coverage(covered, topic), [p for p in changed if met]
     return None, f"Unknown ask kind {kind}", []
+
+
+def _coverage(covered, topic):
+    missing = [w for w in topic if w not in covered]
+    if not covered:
+        return "No new wording on " + ", ".join(topic) if topic else "No new wording"
+    return f"New wording covers {len(covered)} of {len(topic)} key words" + (f"; missing {', '.join(missing)}" if missing else "")
 
 
 def _item(comment, status, reason, judged, evidence, responses, warnings=()):
