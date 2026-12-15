@@ -1,0 +1,48 @@
+{
+  "id": "CR",
+  "version": "comment-resolution-card-v1",
+  "status": "proposed",
+  "name": "Comment-resolution agent",
+  "note": "The agent the Day 2 room chose. Written in the same terms as agent cards A1 to A6 (job, owner, limits, fallback). The workbook that holds A1 to A6 was not available, so field names are this prototype's.",
+  "stage": "03 Assess & reconcile",
+  "step": "After 'challenge the exact version': the reviewer has returned a RAM version with comments and the preparer has resubmitted",
+  "autonomy": "AI-assisted",
+  "job": "For each reviewer comment on the returned RAM version, decide whether the resubmitted version resolves it, and show the evidence.",
+  "owner_role": "offsite_supervisor",
+  "accountable_role": "group_head",
+  "inputs": [
+    "The exact returned RAM version and the exact resubmitted version",
+    "The reviewer's comments, each anchored to a path in the returned version",
+    "The preparer's responses (recorded, never used as evidence)",
+    "Documents and passages in the supervisory record, to check passage citations",
+    "Optionally, superseded FRP submissions, to flag stale evidence"
+  ],
+  "outputs": [
+    "One status per comment: resolved, partly_resolved, unresolved or cannot_judge",
+    "For each comment, the asks it found, which were met, and the changed paths that show it",
+    "A run trace of every step, and the run's outcome"
+  ],
+  "must": [
+    "Log every step and cite the RAM paths, citations and passages behind each status",
+    "Judge only from the two RAM versions and the record",
+    "Stop with BLOCKED when any comment cannot be judged from the record, and notify the owner"
+  ],
+  "must_not": [
+    "Change either RAM version, any rating, or any comment",
+    "Accept or approve the RAM, or close a comment",
+    "Treat the preparer's response as evidence that a comment is resolved",
+    "Count a citation that does not resolve, or that comes from another institution"
+  ],
+  "stop_conditions": {
+    "BLOCKED": "At least one comment cannot be judged from the two versions and the record (for example, it depends on a meeting or call that is not recorded), or its anchor is missing from the returned version",
+    "FAILED": "The inputs are not the exact returned and resubmitted versions of the same assessment"
+  },
+  "fallback": "On BLOCKED or FAILED, the round returns to the owner with a notification naming each comment that needs a person. The reviewer sees the same list. Nothing is decided for them.",
+  "outcomes": {
+    "ALL_RESOLVED": "Every comment is resolved; the reviewer still decides",
+    "OPEN_ITEMS": "Some comments are partly resolved or unresolved; they are listed for the reviewer",
+    "BLOCKED": "See stop_conditions",
+    "FAILED": "See stop_conditions"
+  },
+  "evaluation": "Scored against gold labels: data/synthetic/casework/gold_labels.json (S4), plus perturbation cases in tools/eval/eval_comment_resolution.py"
+}

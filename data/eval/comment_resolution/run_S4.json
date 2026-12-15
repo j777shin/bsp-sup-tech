@@ -1,0 +1,743 @@
+{
+ "agent": "CR",
+ "agent_version": "comment-resolution-0.1.0",
+ "card": "comment-resolution-card-v1",
+ "autonomy": "AI-assisted",
+ "run_at": "2026-12-16T09:05:00+08:00",
+ "inputs": {
+  "before": "RAM-INS-0007-2026Q3-v1",
+  "after": "RAM-INS-0007-2026Q3-v2",
+  "before_sha256": "4515b49f7feba11de27613f661ace3e24fef4d89a924279a64347bc29b1b93dd",
+  "after_sha256": "f671c34c5ef1dfc4128132a6f5b09a40efb8c46d638c0f4419098dd4ec294bd7",
+  "comments": [
+   "CMT-INS-0007-2026Q3-C1",
+   "CMT-INS-0007-2026Q3-C2",
+   "CMT-INS-0007-2026Q3-C3",
+   "CMT-INS-0007-2026Q3-C4",
+   "CMT-INS-0007-2026Q3-C5",
+   "CMT-INS-0007-2026Q3-C6",
+   "CMT-INS-0007-2026Q3-C7",
+   "CMT-INS-0007-2026Q3-C8",
+   "CMT-INS-0007-2026Q3-C9"
+  ],
+  "provider": "rules-v1"
+ },
+ "outcome": "BLOCKED",
+ "items": [
+  {
+   "comment_id": "CMT-INS-0007-2026Q3-C1",
+   "status": "resolved",
+   "reason": "met: Rate it Above average or explain why not.",
+   "asks": [
+    {
+     "ask": "Rate it Above average or explain why not.",
+     "met": true,
+     "checks": [
+      {
+       "kind": "rating_change",
+       "met": true,
+       "why": "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/inherentRisk changed from 3 to 2",
+       "evidence": [
+        "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/inherentRisk"
+       ]
+      },
+      {
+       "kind": "narrative",
+       "met": false,
+       "why": "new text covers [] of []",
+       "evidence": []
+      }
+     ]
+    }
+   ],
+   "evidence": [
+    "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/inherentRisk"
+   ],
+   "preparer_response": "Changed to Above average.",
+   "response_not_supported": false,
+   "warnings": []
+  },
+  {
+   "comment_id": "CMT-INS-0007-2026Q3-C2",
+   "status": "resolved",
+   "reason": "met: Cite the Board minutes that approved it.",
+   "asks": [
+    {
+     "ask": "Cite the Board minutes that approved it.",
+     "met": true,
+     "checks": [
+      {
+       "kind": "new_passage_citation",
+       "met": true,
+       "why": "New passage citation",
+       "evidence": [
+        "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/notebooks/qrm/cards/0/citations/0"
+       ]
+      }
+     ]
+    }
+   ],
+   "evidence": [
+    "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/notebooks/qrm/cards/0/citations/0"
+   ],
+   "preparer_response": "Minutes cited.",
+   "response_not_supported": false,
+   "warnings": []
+  },
+  {
+   "comment_id": "CMT-INS-0007-2026Q3-C3",
+   "status": "resolved",
+   "reason": "met: Show how restructured loans moved since the last approved RAM (2025Q4), per R21.",
+   "asks": [
+    {
+     "ask": "Show how restructured loans moved since the last approved RAM (2025Q4), per R21.",
+     "met": true,
+     "checks": [
+      {
+       "kind": "new_prior_period_citation",
+       "met": true,
+       "why": "New prior-period citation",
+       "evidence": [
+        "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/notebooks/inherentRisk/cards/1/citations/0"
+       ]
+      }
+     ]
+    }
+   ],
+   "evidence": [
+    "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/notebooks/inherentRisk/cards/1/citations/0"
+   ],
+   "preparer_response": "Added the prior-period figure.",
+   "response_not_supported": false,
+   "warnings": []
+  },
+  {
+   "comment_id": "CMT-INS-0007-2026Q3-C4",
+   "status": "resolved",
+   "reason": "met: Add the thrift-bank peer median for restructured share so the approver sees the outlier.",
+   "asks": [
+    {
+     "ask": "Add the thrift-bank peer median for restructured share so the approver sees the outlier.",
+     "met": true,
+     "checks": [
+      {
+       "kind": "new_peer_citation",
+       "met": true,
+       "why": "New peer statistic citation",
+       "evidence": [
+        "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/notebooks/inherentRisk/cards/1/citations/2"
+       ]
+      }
+     ]
+    }
+   ],
+   "evidence": [
+    "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/notebooks/inherentRisk/cards/1/citations/2"
+   ],
+   "preparer_response": "Added the peer median.",
+   "response_not_supported": false,
+   "warnings": []
+  },
+  {
+   "comment_id": "CMT-INS-0007-2026Q3-C5",
+   "status": "resolved",
+   "reason": "met: Say how the growth in restructured loans could affect earnings, or revisit the rating.",
+   "asks": [
+    {
+     "ask": "Say how the growth in restructured loans could affect earnings, or revisit the rating.",
+     "met": true,
+     "checks": [
+      {
+       "kind": "narrative",
+       "met": true,
+       "why": "new text covers ['earni', 'loans', 'restr'] of ['affec', 'earni', 'growt', 'loans', 'restr']",
+       "evidence": [
+        "/ilsWriteUps/Earnings",
+        "/x_prototype/ilsCitations/Earnings"
+       ]
+      },
+      {
+       "kind": "rating_change",
+       "met": false,
+       "why": "No rating at the anchor changed",
+       "evidence": []
+      }
+     ]
+    }
+   ],
+   "evidence": [
+    "/ilsWriteUps/Earnings",
+    "/x_prototype/ilsCitations/Earnings"
+   ],
+   "preparer_response": "Explained in the Earnings write-up.",
+   "response_not_supported": false,
+   "warnings": []
+  },
+  {
+   "comment_id": "CMT-INS-0007-2026Q3-C6",
+   "status": "partly_resolved",
+   "reason": "met: Address provisioning adequacy in the QRM narrative, and; not met: say whether the provisioning policy changed for restructured accounts",
+   "asks": [
+    {
+     "ask": "Address provisioning adequacy in the QRM narrative, and",
+     "met": true,
+     "checks": [
+      {
+       "kind": "narrative",
+       "met": true,
+       "why": "new text covers ['adequ', 'provi'] of ['adequ', 'provi']",
+       "evidence": [
+        "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/notebooks/qrm"
+       ]
+      }
+     ]
+    },
+    {
+     "ask": "say whether the provisioning policy changed for restructured accounts",
+     "met": false,
+     "checks": [
+      {
+       "kind": "narrative",
+       "met": false,
+       "why": "new text covers ['provi', 'restr'] of ['accou', 'chang', 'polic', 'provi', 'restr']",
+       "evidence": []
+      }
+     ]
+    }
+   ],
+   "evidence": [
+    "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/notebooks/qrm"
+   ],
+   "preparer_response": "Added a provisioning paragraph.",
+   "response_not_supported": true,
+   "warnings": []
+  },
+  {
+   "comment_id": "CMT-INS-0007-2026Q3-C7",
+   "status": "partly_resolved",
+   "reason": "met: add a finding on board oversight of the programme; met: a proposed action; not met: a target date",
+   "asks": [
+    {
+     "ask": "add a finding on board oversight of the programme",
+     "met": true,
+     "checks": [
+      {
+       "kind": "new_finding",
+       "met": true,
+       "why": "New finding",
+       "evidence": [
+        "/assessmentRecords/0"
+       ]
+      }
+     ]
+    },
+    {
+     "ask": "a proposed action",
+     "met": true,
+     "checks": [
+      {
+       "kind": "finding_field",
+       "met": true,
+       "why": "New finding has x_proposedAction.text",
+       "evidence": [
+        "/assessmentRecords/0/x_proposedAction/text"
+       ]
+      }
+     ]
+    },
+    {
+     "ask": "a target date",
+     "met": false,
+     "checks": [
+      {
+       "kind": "finding_field",
+       "met": false,
+       "why": "No new finding has x_proposedAction.targetDate",
+       "evidence": []
+      }
+     ]
+    }
+   ],
+   "evidence": [
+    "/assessmentRecords/0",
+    "/assessmentRecords/0/x_proposedAction/text"
+   ],
+   "preparer_response": "Finding added.",
+   "response_not_supported": true,
+   "warnings": []
+  },
+  {
+   "comment_id": "CMT-INS-0007-2026Q3-C8",
+   "status": "unresolved",
+   "reason": "not met: Add a sentence on funding.",
+   "asks": [
+    {
+     "ask": "Add a sentence on funding.",
+     "met": false,
+     "checks": [
+      {
+       "kind": "narrative",
+       "met": false,
+       "why": "new text covers [] of ['fundi']",
+       "evidence": []
+      }
+     ]
+    }
+   ],
+   "evidence": [],
+   "preparer_response": "Added.",
+   "response_not_supported": true,
+   "warnings": []
+  },
+  {
+   "comment_id": "CMT-INS-0007-2026Q3-C9",
+   "status": "cannot_judge",
+   "reason": "Cannot be judged from the record: Did the bank confirm at last week's meeting that second restructurings are reported as restructured?; Reflect that.",
+   "asks": [
+    {
+     "ask": "Did the bank confirm at last week's meeting that second restructurings are reported as restructured?",
+     "met": null,
+     "checks": [
+      {
+       "kind": "question",
+       "met": null,
+       "why": "The record has no meeting or call notes for this institution",
+       "evidence": []
+      }
+     ]
+    },
+    {
+     "ask": "Reflect that.",
+     "met": null,
+     "checks": [
+      {
+       "kind": "depends_on_question",
+       "met": null,
+       "why": "Depends on the question above, which the record cannot answer.",
+       "evidence": []
+      }
+     ]
+    }
+   ],
+   "evidence": [],
+   "preparer_response": "Confirmed with the bank.",
+   "response_not_supported": false,
+   "warnings": []
+  }
+ ],
+ "trace": [
+  {
+   "step": 1,
+   "action": "load_inputs",
+   "before": "RAM-INS-0007-2026Q3-v1",
+   "after": "RAM-INS-0007-2026Q3-v2",
+   "before_sha256": "4515b49f7feba11de27613f661ace3e24fef4d89a924279a64347bc29b1b93dd",
+   "after_sha256": "f671c34c5ef1dfc4128132a6f5b09a40efb8c46d638c0f4419098dd4ec294bd7",
+   "comments": [
+    "CMT-INS-0007-2026Q3-C1",
+    "CMT-INS-0007-2026Q3-C2",
+    "CMT-INS-0007-2026Q3-C3",
+    "CMT-INS-0007-2026Q3-C4",
+    "CMT-INS-0007-2026Q3-C5",
+    "CMT-INS-0007-2026Q3-C6",
+    "CMT-INS-0007-2026Q3-C7",
+    "CMT-INS-0007-2026Q3-C8",
+    "CMT-INS-0007-2026Q3-C9"
+   ],
+   "provider": "rules-v1"
+  },
+  {
+   "step": 2,
+   "action": "read_comment",
+   "comment": "CMT-INS-0007-2026Q3-C1",
+   "target": "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/inherentRisk"
+  },
+  {
+   "step": 3,
+   "action": "diff",
+   "comment": "CMT-INS-0007-2026Q3-C1",
+   "paths": [
+    "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/inherentRisk",
+    "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/notebooks/inherentRisk",
+    "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/netRisk",
+    "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/writeUp"
+   ],
+   "changed": [
+    "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/inherentRisk",
+    "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/notebooks/inherentRisk"
+   ],
+   "new_citations": [
+    "CIT-INS-0007-2025Q4-v1-restructured_share",
+    "CIT-PEER-TB-2026Q3-restructured_share-median"
+   ],
+   "invalid_citations": []
+  },
+  {
+   "step": 4,
+   "action": "extract_asks",
+   "comment": "CMT-INS-0007-2026Q3-C1",
+   "asks": [
+    "Rate it Above average or explain why not."
+   ]
+  },
+  {
+   "step": 5,
+   "action": "judge",
+   "comment": "CMT-INS-0007-2026Q3-C1",
+   "status": "resolved"
+  },
+  {
+   "step": 6,
+   "action": "read_comment",
+   "comment": "CMT-INS-0007-2026Q3-C2",
+   "target": "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/notebooks/qrm"
+  },
+  {
+   "step": 7,
+   "action": "diff",
+   "comment": "CMT-INS-0007-2026Q3-C2",
+   "paths": [
+    "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/notebooks/qrm",
+    "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/qrm",
+    "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/netRisk",
+    "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/writeUp"
+   ],
+   "changed": [
+    "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/notebooks/qrm"
+   ],
+   "new_citations": [
+    "CIT-INS-0007-2025Q4-v1-npl_coverage",
+    "CIT-INS-0007-2026Q3-v1-npl_coverage",
+    "CIT-PSG-INS-0007-BM-2025Q3-05"
+   ],
+   "invalid_citations": []
+  },
+  {
+   "step": 8,
+   "action": "extract_asks",
+   "comment": "CMT-INS-0007-2026Q3-C2",
+   "asks": [
+    "Cite the Board minutes that approved it."
+   ]
+  },
+  {
+   "step": 9,
+   "action": "judge",
+   "comment": "CMT-INS-0007-2026Q3-C2",
+   "status": "resolved"
+  },
+  {
+   "step": 10,
+   "action": "read_comment",
+   "comment": "CMT-INS-0007-2026Q3-C3",
+   "target": "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/notebooks/inherentRisk"
+  },
+  {
+   "step": 11,
+   "action": "diff",
+   "comment": "CMT-INS-0007-2026Q3-C3",
+   "paths": [
+    "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/notebooks/inherentRisk",
+    "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/inherentRisk",
+    "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/netRisk",
+    "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/writeUp"
+   ],
+   "changed": [
+    "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/notebooks/inherentRisk",
+    "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/inherentRisk"
+   ],
+   "new_citations": [
+    "CIT-INS-0007-2025Q4-v1-restructured_share",
+    "CIT-PEER-TB-2026Q3-restructured_share-median"
+   ],
+   "invalid_citations": []
+  },
+  {
+   "step": 12,
+   "action": "extract_asks",
+   "comment": "CMT-INS-0007-2026Q3-C3",
+   "asks": [
+    "Show how restructured loans moved since the last approved RAM (2025Q4), per R21."
+   ]
+  },
+  {
+   "step": 13,
+   "action": "judge",
+   "comment": "CMT-INS-0007-2026Q3-C3",
+   "status": "resolved"
+  },
+  {
+   "step": 14,
+   "action": "read_comment",
+   "comment": "CMT-INS-0007-2026Q3-C4",
+   "target": "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/notebooks/inherentRisk"
+  },
+  {
+   "step": 15,
+   "action": "diff",
+   "comment": "CMT-INS-0007-2026Q3-C4",
+   "paths": [
+    "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/notebooks/inherentRisk",
+    "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/inherentRisk",
+    "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/netRisk",
+    "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/writeUp"
+   ],
+   "changed": [
+    "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/notebooks/inherentRisk",
+    "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/inherentRisk"
+   ],
+   "new_citations": [
+    "CIT-INS-0007-2025Q4-v1-restructured_share",
+    "CIT-PEER-TB-2026Q3-restructured_share-median"
+   ],
+   "invalid_citations": []
+  },
+  {
+   "step": 16,
+   "action": "extract_asks",
+   "comment": "CMT-INS-0007-2026Q3-C4",
+   "asks": [
+    "Add the thrift-bank peer median for restructured share so the approver sees the outlier."
+   ]
+  },
+  {
+   "step": 17,
+   "action": "judge",
+   "comment": "CMT-INS-0007-2026Q3-C4",
+   "status": "resolved"
+  },
+  {
+   "step": 18,
+   "action": "read_comment",
+   "comment": "CMT-INS-0007-2026Q3-C5",
+   "target": "/institutionalSupport/Earnings"
+  },
+  {
+   "step": 19,
+   "action": "diff",
+   "comment": "CMT-INS-0007-2026Q3-C5",
+   "paths": [
+    "/institutionalSupport/Earnings",
+    "/ilsWriteUps/Earnings",
+    "/x_prototype/ilsCitations/Earnings",
+    "/overallIlsOverride"
+   ],
+   "changed": [
+    "/ilsWriteUps/Earnings",
+    "/x_prototype/ilsCitations/Earnings"
+   ],
+   "new_citations": [
+    "CIT-INS-0007-2025Q4-v1-credit_cost",
+    "CIT-INS-0007-2026Q3-v1-credit_cost",
+    "CIT-INS-0007-2026Q3-v1-roa"
+   ],
+   "invalid_citations": []
+  },
+  {
+   "step": 20,
+   "action": "extract_asks",
+   "comment": "CMT-INS-0007-2026Q3-C5",
+   "asks": [
+    "Say how the growth in restructured loans could affect earnings, or revisit the rating."
+   ]
+  },
+  {
+   "step": 21,
+   "action": "judge",
+   "comment": "CMT-INS-0007-2026Q3-C5",
+   "status": "resolved"
+  },
+  {
+   "step": 22,
+   "action": "read_comment",
+   "comment": "CMT-INS-0007-2026Q3-C6",
+   "target": "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/notebooks/qrm"
+  },
+  {
+   "step": 23,
+   "action": "diff",
+   "comment": "CMT-INS-0007-2026Q3-C6",
+   "paths": [
+    "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/notebooks/qrm",
+    "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/qrm",
+    "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/netRisk",
+    "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/writeUp"
+   ],
+   "changed": [
+    "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/notebooks/qrm"
+   ],
+   "new_citations": [
+    "CIT-INS-0007-2025Q4-v1-npl_coverage",
+    "CIT-INS-0007-2026Q3-v1-npl_coverage",
+    "CIT-PSG-INS-0007-BM-2025Q3-05"
+   ],
+   "invalid_citations": []
+  },
+  {
+   "step": 24,
+   "action": "extract_asks",
+   "comment": "CMT-INS-0007-2026Q3-C6",
+   "asks": [
+    "Address provisioning adequacy in the QRM narrative, and",
+    "say whether the provisioning policy changed for restructured accounts"
+   ]
+  },
+  {
+   "step": 25,
+   "action": "judge",
+   "comment": "CMT-INS-0007-2026Q3-C6",
+   "status": "partly_resolved"
+  },
+  {
+   "step": 26,
+   "action": "read_comment",
+   "comment": "CMT-INS-0007-2026Q3-C7",
+   "target": "/assessmentRecords"
+  },
+  {
+   "step": 27,
+   "action": "diff",
+   "comment": "CMT-INS-0007-2026Q3-C7",
+   "paths": [
+    "/assessmentRecords"
+   ],
+   "changed": [
+    "/assessmentRecords"
+   ],
+   "new_citations": [
+    "CIT-PSG-INS-0007-BM-2026Q3-05"
+   ],
+   "invalid_citations": []
+  },
+  {
+   "step": 28,
+   "action": "extract_asks",
+   "comment": "CMT-INS-0007-2026Q3-C7",
+   "asks": [
+    "add a finding on board oversight of the programme",
+    "a proposed action",
+    "a target date"
+   ]
+  },
+  {
+   "step": 29,
+   "action": "judge",
+   "comment": "CMT-INS-0007-2026Q3-C7",
+   "status": "partly_resolved"
+  },
+  {
+   "step": 30,
+   "action": "read_comment",
+   "comment": "CMT-INS-0007-2026Q3-C8",
+   "target": "/entries/alm-liquidity--liquidity/notebooks/inherentRisk"
+  },
+  {
+   "step": 31,
+   "action": "diff",
+   "comment": "CMT-INS-0007-2026Q3-C8",
+   "paths": [
+    "/entries/alm-liquidity--liquidity/notebooks/inherentRisk",
+    "/entries/alm-liquidity--liquidity/inherentRisk",
+    "/entries/alm-liquidity--liquidity/netRisk",
+    "/entries/alm-liquidity--liquidity/writeUp"
+   ],
+   "changed": [],
+   "new_citations": [],
+   "invalid_citations": []
+  },
+  {
+   "step": 32,
+   "action": "extract_asks",
+   "comment": "CMT-INS-0007-2026Q3-C8",
+   "asks": [
+    "Add a sentence on funding."
+   ]
+  },
+  {
+   "step": 33,
+   "action": "judge",
+   "comment": "CMT-INS-0007-2026Q3-C8",
+   "status": "unresolved"
+  },
+  {
+   "step": 34,
+   "action": "read_comment",
+   "comment": "CMT-INS-0007-2026Q3-C9",
+   "target": "/"
+  },
+  {
+   "step": 35,
+   "action": "diff",
+   "comment": "CMT-INS-0007-2026Q3-C9",
+   "paths": [
+    "/"
+   ],
+   "changed": [
+    "/"
+   ],
+   "new_citations": [
+    "CIT-INS-0007-2025Q4-v1-credit_cost",
+    "CIT-INS-0007-2025Q4-v1-npl_coverage",
+    "CIT-INS-0007-2025Q4-v1-restructured_share",
+    "CIT-INS-0007-2026Q3-v1-credit_cost",
+    "CIT-INS-0007-2026Q3-v1-npl_coverage",
+    "CIT-INS-0007-2026Q3-v1-roa",
+    "CIT-PEER-TB-2026Q3-restructured_share-median",
+    "CIT-PSG-INS-0007-BM-2025Q3-05",
+    "CIT-PSG-INS-0007-BM-2026Q3-05"
+   ],
+   "invalid_citations": []
+  },
+  {
+   "step": 36,
+   "action": "extract_asks",
+   "comment": "CMT-INS-0007-2026Q3-C9",
+   "asks": [
+    "Did the bank confirm at last week's meeting that second restructurings are reported as restructured?",
+    "Reflect that."
+   ]
+  },
+  {
+   "step": 37,
+   "action": "judge",
+   "comment": "CMT-INS-0007-2026Q3-C9",
+   "status": "cannot_judge"
+  },
+  {
+   "step": 38,
+   "action": "stop",
+   "reason": "Some comments cannot be judged from the record",
+   "comments": [
+    "CMT-INS-0007-2026Q3-C9"
+   ]
+  },
+  {
+   "step": 39,
+   "action": "notify",
+   "to": "U-LARA",
+   "outcome": "BLOCKED"
+  }
+ ],
+ "notifications": [
+  {
+   "to": "U-LARA",
+   "outcome": "BLOCKED",
+   "comments": [
+    "CMT-INS-0007-2026Q3-C6",
+    "CMT-INS-0007-2026Q3-C7",
+    "CMT-INS-0007-2026Q3-C8",
+    "CMT-INS-0007-2026Q3-C9"
+   ]
+  }
+ ],
+ "decides_nothing": "The reviewer decides each comment; this run only reports.",
+ "run_id": "RUN-CR-f5c00611a059",
+ "open_items": [
+  "CMT-INS-0007-2026Q3-C6",
+  "CMT-INS-0007-2026Q3-C7",
+  "CMT-INS-0007-2026Q3-C8"
+ ],
+ "blocked_on": [
+  "CMT-INS-0007-2026Q3-C9"
+ ]
+}
