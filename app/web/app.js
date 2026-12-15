@@ -30,7 +30,7 @@ const FIELDS = {
 const AREAS = { credit: 'Credit', operational: 'Operational', 'market-conduct': 'Market conduct', market: 'Market',
   liquidity: 'Liquidity', irrbb: 'IRRBB', 'bank-wide': 'Bank-wide (MLTFPF)' };
 const CASE_TABS = [['signal', 'Signal'], ['request', 'Request and reply'], ['review', 'RAM review'],
-  ['approval', 'Approval'], ['action', 'Action'], ['verify', 'Verify'], ['record', 'Case record']];
+  ['approval', 'Approval'], ['action', 'Action'], ['verify', 'Verify'], ['close', 'Close'], ['record', 'Case record']];
 const ACTION_STATUS = {
   draft: ['Draft', 'status-neutral'], submitted: ['Awaiting authorisation', 'status-warning'],
   returned: ['Returned to the drafter', 'status-quality'], issued: ['Issued', 'status-positive'],
@@ -328,6 +328,7 @@ function caseScreen() {
   else if (r.tab === 'approval') body = approvalTab(cv);
   else if (r.tab === 'action') [body, action] = actionTab(cv);
   else if (r.tab === 'verify') [body, action] = verifyTab(cv);
+  else if (r.tab === 'close') body = closeTab(cv);
   else if (r.tab === 'record') body = recordTab(cv);
   else [body, action] = reviewTab(cv);
   return [
@@ -1241,6 +1242,8 @@ function verifyTab(cv) {
           : 'The agent reads each proof against its requirement')),
       el('div', {}, el('span', { class: 'summary-label' }, 'The agent'), el('strong', {}, v.card.name),
         el('span', {}, 'Reports only; the verifier decides each obligation'))),
+    v.satisfied === v.obligations.length ? el('p', { class: 'notice notice-neutral' }, 'Every obligation is satisfied. ',
+      el('a', { href: `#/case/${cv.concern.id}/close` }, 'Recommend closure')) : null,
     v.extensions.map(e => extensionPanel(e, v)),
     v.obligations.map(o => obligationPanel(o, v, cv)),
   ], action];
@@ -1344,9 +1347,154 @@ function decisionForm(o, v, f, current) {
         onclick: () => send('correction') }, 'Request a correction')));
 }
 
+/* ---------- 06 close and learn ---------- */
+const KIND_LABEL = { RamVersion: 'RAM version', RamDraft: 'RAM draft', ReviewRound: 'Review round', AgentRun: 'Agent run',
+  ExtensionRequest: 'Extension request', RecordsPackage: 'Records package' };
+const CLOSURE_STATUS = { submitted: ['With the approver', 'status-warning'], returned: ['Returned to the verifier', 'status-quality'],
+  approved: ['Closed', 'status-positive'] };
+
+function closeTab(cv) {
+  const s = cv.stage06;
+  const cid = cv.concern.id;
+  if (!s) {
+    return el('section', { class: 'panel' }, el('p', { class: 'muted flat' }, 'A case closes once its action is issued and verified. ',
+      el('a', { href: `#/case/${cid}/action` }, 'See the action')));
+  }
+  const clo = s.closure;
+  const latest = clo?.versions[clo.versions.length - 1];
+  const [label, cls] = clo ? CLOSURE_STATUS[clo.status] : s.blockers.length ? ['Not ready', 'status-neutral'] : ['Ready to recommend', 'status-neutral'];
+  const nxt = latest?.nextReview || s.proposal?.nextReview;
+  const out = [el('div', { class: 'assessment-summary' },
+    el('div', {}, el('span', { class: 'summary-label' }, clo ? clo.id : 'Closure'), el('strong', {}, el('span', { class: `status ${cls}` }, label)),
+      el('span', {}, clo?.approved_at ? `Approved by ${nameOf(clo.approved_by)}, ${when(clo.approved_at)}`
+        : `Approved by the ${s.approver.label} (${s.approver.names.join(', ')})`)),
+    el('div', {}, el('span', { class: 'summary-label' }, 'Next review'), el('strong', {}, nxt ? day(nxt.date) : 'Set at closure'),
+      el('span', {}, nxt ? `The ${quarter(nxt.period)} FRP release` : 'The first FRP release after closure')),
+    el('div', {}, el('span', { class: 'summary-label' }, 'Records'),
+      el('strong', {}, s.package ? (s.package.status === 'accepted' ? 'In custody' : 'Offered to the custodian') : 'Packaged at closure'),
+      el('span', {}, s.package?.custody ? `Kept until ${day(s.package.custody.retainUntil)}` : `Custodian: ${s.custodian.join(', ')}`)))];
+  if (s.blockers.length && !clo) {
+    out.push(el('section', { class: 'panel' }, el('div', { class: 'section-heading' }, el('h2', {}, 'Not ready to close')),
+      el('ul', { class: 'plain-list' }, s.blockers.map(b => el('li', {}, b))),
+      el('p', { class: 'field-help' }, 'Closure is recommended once every obligation is verified. ',
+        el('a', { href: `#/case/${cid}/verify` }, 'Go to Verify'))));
+  }
+  if (clo?.status === 'returned') {
+    out.push(el('div', { class: 'notice notice-warning' }, el('strong', {}, `v${latest.version} returned by ${nameOf(latest.decided_by)}.`),
+      ` ${latest.reason}`));
+  }
+  if (s.can.recommend) out.push(recommendForm(cv, s));
+  if (clo && (clo.status !== 'returned' || !s.can.recommend)) out.push(closurePanel(s, clo, latest));
+  if (s.record) out.push(continuingRecord(s.record, cv));
+  if (s.package) out.push(packagePanel(s.package, s));
+  if (clo && clo.versions.length > 1) out.push(closureVersions(clo));
+  return out;
+}
+
+function recommendForm(cv, s) {
+  const p = s.proposal;
+  const f = state.draft.closure || (state.draft.closure = { outcome: p.outcome, triggers: new Set(p.triggers.map(t => t.id)), extra: '' });
+  return el('section', { class: 'panel', 'aria-labelledby': 'recommend-title' },
+    el('div', { class: 'section-heading' }, el('h2', { id: 'recommend-title' }, 'Recommend closure'),
+      el('span', { class: 'small muted' }, `To ${s.approver.names.join(', ')}, ${s.approver.label}`)),
+    el('label', { class: 'edit-field' }, 'Outcome (kept in the continuing record)',
+      el('textarea', { rows: 4, oninput: e => { f.outcome = e.target.value; } }, f.outcome)),
+    el('dl', { class: 'metadata' }, el('dt', {}, 'Next review'),
+      el('dd', {}, `${day(p.nextReview.date)}, the ${quarter(p.nextReview.period)} release`, el('span', { class: 'cell-note' }, p.nextReview.rule))),
+    el('fieldset', { class: 'trigger-set' }, el('legend', {}, 'Carry into the next cycle'),
+      p.triggers.map(t => el('label', { class: 'passage-choice' },
+        el('input', { type: 'checkbox', checked: f.triggers.has(t.id), onchange: e => { e.target.checked ? f.triggers.add(t.id) : f.triggers.delete(t.id); } }),
+        el('span', {}, t.text))),
+      el('label', { class: 'edit-field' }, 'Another trigger (optional)',
+        el('input', { type: 'text', value: f.extra, oninput: e => { f.extra = e.target.value; } }))),
+    f.error ? el('p', { class: 'form-error', role: 'alert' }, f.error) : null,
+    el('div', { class: 'actions' }, el('button', { type: 'button', class: 'primary', disabled: state.busy, onclick: () => command(async () => {
+      await api('POST', `/api/cases/${cv.concern.id}/closure`, { outcome: f.outcome, triggerIds: p.triggers.filter(t => f.triggers.has(t.id)).map(t => t.id),
+        extraTrigger: f.extra }, { 'If-Match': String(cv.revision) });
+      delete state.draft.closure;
+    }, msg => { f.error = msg; }) }, 'Recommend closure')),
+    el('p', { class: 'field-help' }, 'Approving it closes the concern, adds this outcome to the bank\'s continuing record and packages the case\'s records for the custodian.'));
+}
+
+function closurePanel(s, clo, v) {
+  const f = state.draft[clo.id] || (state.draft[clo.id] = { reason: '' });
+  const approved = clo.status === 'approved';
+  return el('section', { class: 'panel', 'aria-labelledby': 'closure-title' },
+    el('div', { class: 'section-heading' }, el('h2', { id: 'closure-title' },
+      approved ? `Closed ${when(clo.approved_at)}` : `Closure recommendation v${v.version}`),
+    el('span', { class: 'small muted' }, `By ${nameOf(v.submitted_by)}, ${when(v.submitted_at)} · hash ${v.hash}`)),
+    el('p', { class: 'requirement-text' }, v.outcome),
+    el('dl', { class: 'metadata' }, el('dt', {}, 'Next review'), el('dd', {}, `${day(v.nextReview.date)}, the ${quarter(v.nextReview.period)} release`),
+      el('dt', {}, 'Triggers'), el('dd', {}, el('ul', { class: 'plain-list' }, v.triggers.map(t => el('li', {}, t.text))))),
+    s.gates ? el('ul', { class: 'gate-list', 'aria-label': 'Closure checks' }, s.gates.map(g => el('li', {},
+      el('span', { class: `status ${g.state === 'pass' ? 'status-positive' : 'status-danger'}` }, g.state === 'pass' ? 'Pass' : 'Not met'),
+      el('div', {}, el('strong', {}, g.label), el('span', {}, g.detail))))) : null,
+    clo.status === 'submitted' ? (s.can.decide ? [
+      el('label', { class: 'edit-field' }, 'Reason (needed to return it)',
+        el('textarea', { rows: 2, oninput: e => { f.reason = e.target.value; } }, f.reason)),
+      f.error ? el('p', { class: 'form-error', role: 'alert' }, f.error) : null,
+      el('div', { class: 'actions' }, ['approve', 'return'].map(d => el('button', { type: 'button', class: d === 'approve' ? 'primary' : null,
+        disabled: state.busy, onclick: () => command(async () => {
+          await api('POST', `/api/closures/${clo.id}/decision`, { decision: d, version: v.version, reason: f.reason }, { 'If-Match': String(clo.revision) });
+          delete state.draft[clo.id];
+        }, msg => { f.error = msg; }) }, d === 'approve' ? `Approve closure v${v.version}` : `Return to ${nameOf(v.submitted_by)}`)))]
+      : el('p', { class: 'field-help' }, `Waiting for ${s.approver.names.join(', ')}. The server checks each condition again at approval.`)) : null);
+}
+
+function continuingRecord(rec, cv) {
+  return el('section', { class: 'panel' },
+    el('div', { class: 'section-heading' }, el('h2', {}, `Continuing record, ${cv.institution.name}`),
+      el('span', { class: 'small muted' }, `${rec.id} · ${plural(rec.entries.length, 'closed concern')}`)),
+    el('div', { class: 'table-scroll' }, el('table', {},
+      el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, 'Concern'), el('th', { scope: 'col' }, 'Outcome'),
+        el('th', { scope: 'col' }, 'Next review'), el('th', { scope: 'col' }, 'Triggers'))),
+      el('tbody', {}, rec.entries.map(e => el('tr', {},
+        el('th', { scope: 'row', class: 'nowrap' }, e.concern, el('span', { class: 'cell-note' }, `Closed ${day(e.closed_at)}`)),
+        el('td', {}, e.outcome, el('span', { class: 'cell-note' }, `${e.action} · ${e.obligations.join(', ')} · rests on ${e.ramVersion}`)),
+        el('td', { class: 'nowrap' }, day(e.nextReview.date), el('span', { class: 'cell-note' }, quarter(e.nextReview.period))),
+        el('td', {}, el('ul', { class: 'plain-list' }, e.triggers.map(t => el('li', {}, t.text))))))))));
+}
+
+function packagePanel(pkg, s) {
+  const groups = {};
+  for (const i of pkg.items) (groups[i.kind] = groups[i.kind] || []).push(i);
+  const accepted = pkg.status === 'accepted';
+  return el('section', { class: 'panel', 'aria-labelledby': 'package-title' },
+    el('div', { class: 'section-heading' }, el('h2', { id: 'package-title' }, `Records package ${pkg.id}`),
+      el('span', { class: `status ${accepted ? 'status-positive' : 'status-warning'}` }, accepted ? 'In custody' : `Offered to ${s.custodian.join(', ')}`)),
+    el('dl', { class: 'metadata' },
+      el('dt', {}, 'Built'), el('dd', {}, when(pkg.built_at)),
+      el('dt', {}, 'Package hash'), el('dd', { class: 'small' }, pkg.hash),
+      el('dt', {}, 'Audit entries'), el('dd', {}, `${pkg.audit.entries}, hash ${pkg.audit.hash}`),
+      el('dt', {}, 'Classification'), el('dd', {}, pkg.classification),
+      accepted ? [el('dt', {}, 'Custody'), el('dd', {}, `${nameOf(pkg.custody.by)}, ${when(pkg.custody.at)}`,
+        el('span', { class: 'cell-note' }, pkg.custody.verified)),
+      el('dt', {}, 'Retention'), el('dd', {}, `Until ${day(pkg.custody.retainUntil)}`, el('span', { class: 'cell-note' }, pkg.custody.rule))] : null),
+    el('div', { class: 'table-scroll' }, el('table', {},
+      el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, 'Record'), el('th', { scope: 'col' }, 'Count'), el('th', { scope: 'col' }, 'Items and hashes'))),
+      el('tbody', {}, Object.entries(groups).map(([kind, items]) => el('tr', {},
+        el('th', { scope: 'row', class: 'nowrap' }, KIND_LABEL[kind] || kind), el('td', {}, items.length),
+        el('td', { class: 'small' }, items.map(i => `${i.id} ${i.hash}${i.immutable ? '' : ` r${i.revision}`}`).join(' · '))))))),
+    s.can.accept ? [el('div', { class: 'actions' }, el('button', { type: 'button', class: 'primary', disabled: state.busy, onclick: () => command(() =>
+      api('POST', `/api/records-packages/${pkg.id}/acceptance`, null, { 'If-Match': String(pkg.revision) })) }, 'Verify hashes and take custody')),
+    el('p', { class: 'field-help' }, 'The platform recomputes every record\'s hash and the audit hash first, and refuses custody if anything changed.')]
+      : !accepted ? el('p', { class: 'field-help' }, `${s.custodian.join(', ')}, the records custodian, takes custody.`) : null);
+}
+
+function closureVersions(clo) {
+  return el('section', { class: 'panel' }, el('div', { class: 'section-heading' }, el('h2', {}, 'Recommendation versions')),
+    el('div', { class: 'table-scroll' }, el('table', {},
+      el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, 'Version'), el('th', { scope: 'col' }, 'Submitted'), el('th', { scope: 'col' }, 'Decision'))),
+      el('tbody', {}, clo.versions.map(v => el('tr', {}, el('th', { scope: 'row' }, `v${v.version}`), el('td', {}, when(v.submitted_at)),
+        el('td', {}, v.decided_at ? [el('span', { class: `status ${v.status === 'approved' ? 'status-positive' : 'status-quality'}` }, v.status),
+          ` ${nameOf(v.decided_by)}, ${when(v.decided_at)}`, v.reason ? el('span', { class: 'cell-note' }, v.reason) : null]
+          : el('span', { class: 'muted' }, 'Waiting'))))))));
+}
+
 /* ---------- the case record ---------- */
 function recordTab(cv) {
-  const stageOf = a => STAGE_OF[a.action] || (/^(proof|obligation|extension)\./.test(a.action) || /^(PRF|EXT)-/.test(a.subject) ? '05'
+  const stageOf = a => STAGE_OF[a.action] || (/^(closure|concern|record|records)\./.test(a.action) || /^(CLS|PKG)-/.test(a.subject) ? '06'
+    : /^(proof|obligation|extension)\./.test(a.action) || /^(PRF|EXT)-/.test(a.subject) ? '05'
     : /^(ACT|OBL)-/.test(a.subject) ? '04' : '03');
   const STAGE_OF = { 'signal.raised': '01', 'frp.locked': '01', 'concern.opened': '01', 'request.sent': '02', 'reply.received': '02',
     'reply.item_matched': '02' };

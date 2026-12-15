@@ -225,6 +225,12 @@ table.compact td, table.compact th { padding-top: 7px; padding-bottom: 7px }
 .verify-form { margin-top: 14px }
 .text-danger { color: var(--danger) }
 
+/* stage 06: closure, continuing record, records package */
+.plain-list { margin: 0; padding-left: 18px }
+.plain-list li + li { margin-top: 4px }
+.trigger-set { border: 0; margin: 0 0 12px; padding: 0 }
+.trigger-set legend { font-size: .875rem; font-weight: 600; margin-bottom: 8px; padding: 0 }
+
 @media (max-width: 1200px) {
   .review-grid { grid-template-columns: minmax(0, 1fr) }
   .comment-list { position: static; max-height: none }

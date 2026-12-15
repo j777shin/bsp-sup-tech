@@ -24,6 +24,7 @@ import ram_engine  # noqa: E402
 from . import drafts  # noqa: E402
 from .actions import ActionsMixin  # noqa: E402
 from .verification import VerificationMixin  # noqa: E402
+from .closure import ClosureMixin  # noqa: E402
 
 CONTEXT_INDICATORS = ["restructured_share", "npl_ratio", "npl_coverage", "past_due_ratio", "credit_cost", "roa",
                       "liquid_assets_to_deposits"]
@@ -35,7 +36,8 @@ STAGES = [("01", "Sense & prioritise", ("signal.raised", "concern.opened")),
                                        "action.issued")),
           ("05", "Verify & resolve", ("proof.submitted", "proof.checked", "extension.requested", "extension.approved",
                                       "extension.denied", "obligation.verified", "obligation.correction_requested")),
-          ("06", "Close & learn", ("concern.closed",))]
+          ("06", "Close & learn", ("closure.recommended", "closure.returned", "concern.closed", "record.updated",
+                                   "records.package_built", "records.accepted"))]
 CLOSED_ROUND = ("returned", "approved")
 # The peer check compares banks on these, each scaled by its spread in the peer group.
 PEER_INDICATORS = ["npl_ratio", "npl_coverage", "restructured_share", "roa", "equity_to_assets",
@@ -58,7 +60,7 @@ def _pct(v):
     return f"{v * 100:.2f}%" if abs(v) < 0.02 else f"{v * 100:.1f}%"
 
 
-class Service(ActionsMixin, VerificationMixin):
+class Service(ActionsMixin, VerificationMixin, ClosureMixin):
     def __init__(self, store):
         self.store = store
         self.core = load_slice(os.path.join(ROOT, "config/frp/core_slice_v1.json"),
@@ -78,6 +80,7 @@ class Service(ActionsMixin, VerificationMixin):
         self.labels = {scale: {lvl["score"]: lvl["label"] for lvl in ram_engine._levels(method, scale)}
                        for scale in ("inherentRisk", "qrm", "composite")}
         self._load_verification(ROOT)
+        self._load_closure(ROOT)
         self._cache = {}
 
     _add_days = staticmethod(add_working_days)
@@ -244,7 +247,7 @@ class Service(ActionsMixin, VerificationMixin):
         approved = [v for v in prior_asm["versions"] if v["status"] == "approved"]
         return self._version_doc(approved[-1]["version_id"]) if approved else None
 
-    def _stages(self, subjects, floor=None):
+    def _stages(self, subjects, floor=None, closed=False):
         rows = self.store.audit_rows(subjects)
         out = []
         for code, name, actions in STAGES:
@@ -255,7 +258,7 @@ class Service(ActionsMixin, VerificationMixin):
         if floor:
             current = max(current, next((i for i, s in enumerate(out) if s["code"] == floor), 0))
         for i, s in enumerate(out):
-            s["state"] = "done" if i < current else "current" if i == current else "later"
+            s["state"] = "done" if i < current or (closed and s["started"]) else "current" if i == current else "later"
         return out
 
     def _notify(self, nid, to, iid, subject, text, **extra):
@@ -450,7 +453,7 @@ class Service(ActionsMixin, VerificationMixin):
             out.append(item)
         listed = {i["concernId"] for i in out}
         for c in self.store.list("Concern"):
-            if c["id"] in listed or c["status"] == "closed":
+            if c["id"] in listed:
                 continue
             asm = next((a for a in self.store.list("Assessment", c["institutionId"]) if a.get("concern_id") == c["id"]), None)
             ram = (c.get("trigger") or {}).get("ram_version_id") or ""
@@ -458,7 +461,7 @@ class Service(ActionsMixin, VerificationMixin):
                         "institution": self.store.get("Institution", c["institutionId"])["name"],
                         "period": asm["period"] if asm else ram.split("-")[3] if ram.count("-") >= 3 else None,
                         "stage": c["stage"],
-                        "tab": "verify" if c["stage"] == "05" else "review", "mine": user["id"] == c["owner"]})
+                        "tab": {"05": "verify", "06": "close"}.get(c["stage"], "review"), "mine": user["id"] == c["owner"]})
         return sorted(out, key=lambda i: (not i["mine"], i["institution"]))
 
     def round_view(self, round_id, user_id):
@@ -645,13 +648,16 @@ class Service(ActionsMixin, VerificationMixin):
             subjects |= {r["proof"]["id"] for r in stage05["obligations"] if r["proof"]}
             subjects |= {p["id"] for r in stage05["obligations"] for p in r["proofHistory"]}
             subjects |= {e["id"] for e in stage05["extensions"]}
+        stage06 = self.closure_view(concern, user, self._case_action(concern_id))
+        if stage06 and stage06["closure"]:
+            subjects |= {stage06["closure"]["id"]} | ({stage06["package"]["id"]} if stage06["package"] else set())
         record = [r for r in self.store.audit_rows(subjects) if r["at"] <= self.clock()]
         latest = asm and asm["versions"][-1]
         return {
             "clock": self.clock(), "user": user, "institution": inst, "revision": concern["revision"],
             "concern": {**{k: concern[k] for k in ("id", "title", "materiality", "stage", "status", "opened_at")},
                         "owner": users[concern["owner"]], "openedBy": users[concern["opened_by"]]},
-            "stages": self._stages(subjects, concern.get("stage")),
+            "stages": self._stages(subjects, concern.get("stage"), concern["status"] == "closed"),
             "signal": self._signal(concern, inst) if (concern.get("trigger") or {}).get("rule") else None,
             "requests": requests,
             "assessment": asm and {"id": asm["id"], "period": asm["period"], "status": asm["status"],
@@ -665,6 +671,7 @@ class Service(ActionsMixin, VerificationMixin):
             "record": record,
             "stage04": stage04,
             "stage05": stage05,
+            "stage06": stage06,
             "can": {"matchItems": user["id"] == concern["owner"]},
         }
 

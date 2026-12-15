@@ -125,6 +125,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if what == "proof-checks":
                 return svc.run_proof_check(aid, user, self.if_match(), key)
             return svc.decide_obligation(aid, user, self.if_match(), key, self.body())
+        m = re.fullmatch(r"/api/cases/([A-Za-z0-9\-]+)/closure", path)
+        if m and method == "POST":
+            return svc.recommend_closure(m.group(1), user, self.if_match(), key, self.body())
+        m = re.fullmatch(r"/api/closures/([A-Za-z0-9\-]+)/decision", path)
+        if m and method == "POST":
+            return svc.decide_closure(m.group(1), user, self.if_match(), key, self.body())
+        m = re.fullmatch(r"/api/records-packages/([A-Za-z0-9\-]+)/acceptance", path)
+        if m and method == "POST":
+            return svc.accept_package(m.group(1), user, self.if_match(), key)
         m = re.fullmatch(r"/api/extensions/([A-Za-z0-9\-]+)/decision", path)
         if m and method == "POST":
             return svc.decide_extension(m.group(1), user, self.if_match(), key, self.body())

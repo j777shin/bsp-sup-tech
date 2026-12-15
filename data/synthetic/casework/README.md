@@ -64,6 +64,7 @@ The generator writes nothing unless all of these pass:
 ## Assumptions to confirm with BSP
 
 - **Delegated authority and due dates** are assumed (`config/reference/authority_v1.json`). The memo and the ROAM/AIM due-date table were not available.
+- **Closure rules** (next review, retention, custodian) are assumed (`config/reference/closure_v1.json`). BSP's retention schedule was not available.
 - **The RAM methodology is interim and unvalidated.** On BSP's Sample RAM JSON, the engine reproduces the parent aggregates and overall net risk. It gives overall support 2 where the sample shows 3, because the interim rules break a 2.5 average toward the worse level. That tie rule is already an open question in the methodology.
 - **`compositeTier`** in the sample is an integer whose meaning isn't documented. The RAMs here store the tier the engine used (`upper` by default) and leave the integer empty.
 - **Comment anchors** use JSON-pointer-like paths into the RAM. The Sample RAM JSON has no comment structure.

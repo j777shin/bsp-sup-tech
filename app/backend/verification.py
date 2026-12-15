@@ -199,7 +199,7 @@ class VerificationMixin:
             obligations = self._obligations(fresh)
             if all(o["status"] == "satisfied" for o in obligations):
                 c = self.store.get("Concern", concern["id"])
-                c["status"] = "verified"
+                c.update({"status": "verified", "stage": "06"})
                 self.store.save("Concern", c["id"], c, c["revision"])
             return {"revision": saved["revision"], "status": ob["status"]}
 

@@ -1,0 +1,15 @@
+{
+  "version": "closure-v1",
+  "status": "assumed",
+  "note": "Assumed closure rules for the prototype. BSP's records retention schedule and next-review rules were not available; replace this file when they are. Who approves closure is in authority_v1.json.",
+  "next_review": {
+    "rule": "the first FRP release after closure",
+    "release": "the 15th of the second month after quarter-end, moved to the next working day (Offsite Cycle)"
+  },
+  "records": {
+    "custodian_role": "records_custodian",
+    "classification": "Confidential supervisory record (SIM)",
+    "retention_years": 10,
+    "retention_from": "closure"
+  }
+}

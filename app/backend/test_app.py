@@ -503,6 +503,110 @@ class VerifyTests(unittest.TestCase):
         self.assertIn("proof.submitted", [r["action"] for r in case["record"]])
 
 
+class ClosureTests(unittest.TestCase):
+    """Stage 06: closure recommended by the verifier, approved by the authority; record and package after."""
+
+    setUp, tearDown, key, approve_v3 = ActionTests.setUp, ActionTests.tearDown, ActionTests.key, ActionTests.approve_v3
+    issue, advance, s5, check, decide = (VerifyTests.issue, VerifyTests.advance, VerifyTests.s5, VerifyTests.check,
+                                         VerifyTests.decide)
+
+    def s6(self, user="U-LARA", case="CON-0001"):
+        return self.svc.case_view(case, user)["stage06"]
+
+    def verified(self):
+        aid = self.issue()
+        self.advance("2027-01-12T15:20:00+08:00")
+        self.check(aid, "CON-0001")
+        for oid in ("OBL-0005", "OBL-0006", "OBL-0007"):
+            self.decide(oid, "satisfied", aid=aid, case="CON-0001")
+        return aid
+
+    def recommend(self, triggers=("T1", "T2"), extra=""):
+        s6 = self.s6()
+        return self.svc.recommend_closure("CON-0001", "U-LARA", self.svc.case_view("CON-0001", "U-LARA")["revision"],
+                                          self.key(), {"outcome": s6["proposal"]["outcome"], "triggerIds": list(triggers),
+                                                       "extraTrigger": extra})
+
+    def test_nothing_to_close_while_an_obligation_is_open(self):
+        self.issue()
+        s6 = self.s6()
+        self.assertFalse(s6["can"]["recommend"])
+        self.assertEqual(len(s6["blockers"]), 3)
+        with self.assertRaises(DomainError) as e:
+            self.svc.recommend_closure("CON-0001", "U-LARA", self.svc.case_view("CON-0001", "U-LARA")["revision"],
+                                       self.key(), {"outcome": "x", "triggerIds": ["T1"]})
+        self.assertEqual(e.exception.code, "NOT_VERIFIED")
+        s2 = self.svc.case_view("CON-0002", "U-LARA")["stage06"]  # S5: OBL-0003 and OBL-0004 are not satisfied
+        self.assertIn("EXT-0001 is waiting for a decision.", s2["blockers"])
+
+    def test_recommend_return_approve_record_and_custody(self):
+        self.verified()
+        case = self.svc.case_view("CON-0001", "U-LARA")
+        self.assertEqual((case["concern"]["status"], case["concern"]["stage"]), ("verified", "06"))
+        p = case["stage06"]["proposal"]
+        self.assertEqual(p["nextReview"]["date"], "2027-02-15")  # Q4 2026 release, the first after 12 Jan 2027
+        self.assertEqual([t["kind"] for t in p["triggers"]], ["signal_watch", "ram_handback", "follow_up"])
+        self.assertIn("PRF-0004", p["outcome"])
+        with self.assertRaises(DomainError) as e:
+            self.recommend(triggers=("T9",))
+        self.assertEqual(e.exception.code, "UNKNOWN_TRIGGER")
+        with self.assertRaises(DomainError) as e:
+            self.recommend(triggers=())
+        self.assertEqual(e.exception.code, "TRIGGERS_REQUIRED")
+        cid = self.recommend()["closure"]
+
+        clo = lambda: self.s6("U-TERESA")["closure"]  # noqa: E731
+        s6 = self.s6("U-TERESA")
+        self.assertEqual({g["id"]: g["state"] for g in s6["gates"]},
+                         {"authority": "pass", "version": "pass", "verified": "pass", "next": "pass"})
+        for user, body, code in (("U-ANTONIO", {"decision": "approve", "version": 1}, "GATE_FAILED"),
+                                 ("U-TERESA", {"decision": "return", "version": 1}, "REASON_REQUIRED"),
+                                 ("U-TERESA", {"decision": "approve", "version": 2}, "NOT_LATEST")):
+            with self.assertRaises(DomainError) as e:
+                self.svc.decide_closure(cid, user, clo()["revision"], self.key(), body)
+            self.assertEqual(e.exception.code, code)
+        self.svc.decide_closure(cid, "U-TERESA", clo()["revision"], self.key(), {
+            "decision": "return", "version": 1, "reason": "Keep the monitoring-report follow-up for the next cycle."})
+        self.assertTrue(self.s6()["can"]["recommend"])
+        self.assertEqual(self.recommend(triggers=("T1", "T2", "T3"))["version"], 2)
+        out = self.svc.decide_closure(cid, "U-TERESA", clo()["revision"], self.key(), {"decision": "approve", "version": 2})
+        self.assertEqual(out["package"], "PKG-CON-0001")
+
+        case = self.svc.case_view("CON-0001", "U-SOFIA")
+        self.assertEqual(case["concern"]["status"], "closed")
+        self.assertEqual([s["state"] for s in case["stages"]], ["done"] * 6)
+        entry = case["stage06"]["record"]["entries"][-1]
+        self.assertEqual((entry["concern"], entry["nextReview"]["date"], [t["id"] for t in entry["triggers"]]),
+                         ("CON-0001", "2027-02-15", ["T1", "T2", "T3"]))
+        pkg = case["stage06"]["package"]
+        kinds = {i["kind"] for i in pkg["items"]}
+        self.assertTrue({"Concern", "Submission", "Request", "Reply", "Assessment", "RamVersion", "ReviewRound", "AgentRun",
+                         "Action", "Obligation", "Proof", "Document", "Closure"} <= kinds)
+        self.assertEqual(pkg["status"], "offered")
+        self.assertTrue(case["stage06"]["can"]["accept"])
+        with self.assertRaises(DomainError) as e:  # only the custodian takes custody
+            self.svc.accept_package(pkg["id"], "U-LARA", pkg["revision"], self.key())
+        self.assertEqual(e.exception.status, 403)
+        out = self.svc.accept_package(pkg["id"], "U-SOFIA", pkg["revision"], self.key())
+        self.assertEqual(out["retainUntil"], "2037-01-12")
+        record = [r["action"] for r in self.svc.case_view("CON-0001", "U-LARA")["record"] if r["source"] == "app"]
+        self.assertEqual([a for a in record if a.split(".")[0] in ("closure", "concern", "record", "records")],
+                         ["closure.recommended", "closure.returned", "closure.recommended", "concern.closed",
+                          "record.updated", "records.package_built", "records.accepted"])
+
+    def test_custody_is_refused_if_a_record_changed_after_packaging(self):
+        self.verified()
+        cid = self.recommend()["closure"]
+        self.svc.decide_closure(cid, "U-TERESA", self.s6("U-TERESA")["closure"]["revision"], self.key(),
+                                {"decision": "approve", "version": 1})
+        pkg = self.s6("U-SOFIA")["package"]
+        act = self.store.get("Action", "ACT-0002")  # a write behind the service, which the hash catches
+        self.store.save("Action", "ACT-0002", {**act, "note": "edited"}, act["revision"])
+        with self.assertRaises(DomainError) as e:
+            self.svc.accept_package(pkg["id"], "U-SOFIA", pkg["revision"], self.key())
+        self.assertEqual(e.exception.code, "PACKAGE_CHANGED")
+
+
 class HttpTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
