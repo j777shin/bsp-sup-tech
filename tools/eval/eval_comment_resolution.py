@@ -154,6 +154,21 @@ def evaluate(case):
     variant("P7", "After the amendment, evidence citing the locked v1 return is flagged stale; statuses are unchanged",
             lambda c: None, {}, "BLOCKED", superseded={v1sub: "SUB-INS-0007-2026Q3-v2"}, extra=stale_check)
 
+    changed = {"CIT-INS-0007-2026Q3-v1-npl_ratio", "CIT-INS-0007-2026Q3-v1-npl_coverage", "CIT-INS-0007-2026Q3-v1-roa",
+               "CIT-INS-0007-2026Q3-v1-credit_cost"}
+
+    def narrow_check(r):
+        warned = {i["comment_id"][-2:] for i in r["items"] if any("that changed in" in w for w in i["warnings"])}
+        return warned == {"C5", "C6"}, f"changed-figure warnings on {sorted(warned)}"
+    c = copy.deepcopy(case)
+    r, untouched = cr.run(c["before"], c["after"], c["comments"], c["responses"], c["library"], owner=c["owner"],
+                          run_at=RUN_AT, card=c["card"], superseded={v1sub: "SUB-INS-0007-2026Q3-v2"},
+                          changed_citations=changed), True
+    ok, detail = narrow_check(r)
+    expect("P7b", "Told which figures changed, it flags only C5 (ROA, credit cost) and C6 (coverage), whose evidence cites them",
+           ok and statuses(r) == gold,
+           detail)
+
     def wrong_pair(c):
         c["after"]["x_prototype"]["supersedes"] = "RAM-SOMETHING-ELSE"
     c = copy.deepcopy(case)

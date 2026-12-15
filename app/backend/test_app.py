@@ -91,8 +91,174 @@ class ServiceTests(unittest.TestCase):
         row = next(r for r in v["context"]["rows"] if r["indicator"] == "npl_ratio")
         self.assertEqual((row["current"], row["latest"]), (0.038779, 0.062779))
         run = self.svc.run_check(ROUND, "U-LARA", v["revision"], "key-run-0003")
-        warned = [i for i in self.svc.agent_run(run["runId"])["items"] if any("since replaced" in w for w in i["warnings"])]
-        self.assertTrue(warned)
+        warned = {i["comment_id"][-2:] for i in self.svc.agent_run(run["runId"])["items"]
+                  if any("that changed in" in w for w in i["warnings"])}
+        self.assertEqual(warned, {"C5", "C6"})  # only findings resting on a changed figure
+
+
+SME = "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit"
+
+
+class CaseTests(unittest.TestCase):
+    """CON-0001 from signal to approved RAM, and the INS-0003 approval (S3)."""
+
+    def setUp(self):
+        self.store = loader.build(":memory:")
+        self.svc = Service(self.store)
+        self.n = 0
+
+    def tearDown(self):
+        self.store.close()
+
+    def key(self):
+        self.n += 1
+        return f"key-case-{self.n:04d}"
+
+    def test_case_view_shows_the_signal_request_and_record(self):
+        v = self.svc.case_view("CON-0001", "U-LARA")
+        flagged = [r["period"] for r in v["signal"]["rows"] if r["flag"]]
+        self.assertEqual(flagged, ["2026Q1", "2026Q2", "2026Q3"])  # three quarters running, as the rule needs
+        self.assertEqual(v["requests"][0]["dueDate"], "2026-12-11")
+        self.assertEqual(sum(len(d["passages"]) for d in v["requests"][0]["replies"][0]["documents"]), 5)
+        self.assertEqual([r["action"] for r in v["record"]][:3], ["signal.raised", "frp.locked", "concern.opened"])
+        self.assertEqual(v["currentRound"], ROUND)
+
+    def test_only_the_owner_matches_reply_items(self):
+        rev = self.svc.case_view("CON-0001", "U-LARA")["requests"][0]["revision"]
+        body = {"item": 3, "status": "deferred", "passageIds": ["PSG-INS-0007-RPL-0001-L-01"]}
+        with self.assertRaises(DomainError) as e:
+            self.svc.match_item("REQ-0001", "U-TERESA", rev, self.key(), body)
+        self.assertEqual(e.exception.status, 403)
+        with self.assertRaises(DomainError) as e:
+            self.svc.match_item("REQ-0001", "U-LARA", rev, self.key(), {**body, "passageIds": ["PSG-INS-0005-PRF-0001-01"]})
+        self.assertEqual(e.exception.code, "UNKNOWN_PASSAGE")
+        self.svc.match_item("REQ-0001", "U-LARA", rev, self.key(), body)
+        v = self.svc.case_view("CON-0001", "U-LARA")
+        self.assertEqual(v["requests"][0]["matches"]["3"]["status"], "deferred")
+        self.assertEqual(v["record"][-1]["action"], "reply.item_matched")
+
+    def round_view(self, rid, user="U-TERESA"):
+        return self.svc.round_view(rid, user)
+
+    def edit(self, rid, op):
+        return self.svc.edit_draft(rid, "U-LARA", self.round_view(rid, "U-LARA")["draft"]["revision"], self.key(), op)
+
+    def test_full_loop_return_revise_recheck_and_approve(self):
+        v = self.round_view(ROUND)
+        self.svc.run_check(ROUND, "U-TERESA", v["revision"], self.key())
+        v = self.round_view(ROUND)
+        resolved = [c["comment_id"] for c in v["comments"] if c["agent"]["status"] == "resolved"]
+        self.assertEqual(len(resolved), 5)
+        self.svc.decide(ROUND, "U-TERESA", v["revision"], self.key(), {"commentIds": resolved, "decision": "close"})
+        # nothing to approve while comments are open
+        asm = self.svc.case_view("CON-0001", "U-TERESA")["assessment"]
+        with self.assertRaises(DomainError) as e:
+            self.svc.approve(asm["id"], "U-TERESA", asm["revision"], self.key(), {"versionId": "RAM-INS-0007-2026Q3-v2"})
+        self.assertEqual(e.exception.code, "GATE_FAILED")
+        self.svc.advance_clock("U-TERESA", "2026-12-16T10:45:00+08:00", self.key())
+        v = self.round_view(ROUND)
+        self.svc.run_check(ROUND, "U-TERESA", v["revision"], self.key())
+        v = self.round_view(ROUND)
+        with self.assertRaises(DomainError) as e:
+            self.svc.return_round(ROUND, "U-LARA", v["revision"], self.key(), {})
+        self.assertEqual(e.exception.status, 403)
+        out = self.svc.return_round(ROUND, "U-TERESA", v["revision"], self.key(), {"newComments": [
+            {"target": "/ilsWriteUps/Earnings", "text": "Use the amended return's figures for ROA and credit cost in the Earnings write-up."}]})
+        r2 = out["round"]
+        self.assertEqual(out["plannedVersion"], "RAM-INS-0007-2026Q3-v3")
+        v1 = self.round_view(ROUND)
+        self.assertEqual(v1["round"]["status"], "returned")
+        self.assertFalse(v1["can"]["decide"])
+        lara = self.round_view(r2, "U-LARA")
+        self.assertEqual([c["label"] for c in lara["comments"]], ["C6", "C7", "C8", "C9", "C10"])
+        self.assertTrue(lara["can"]["edit"])
+        self.assertEqual(lara["round"]["dueDate"], "2026-12-18")
+        self.assertNotIn("draft", self.round_view(r2))  # the reviewer doesn't see the unsubmitted draft
+        with self.assertRaises(DomainError) as e:
+            self.svc.edit_draft(r2, "U-TERESA", lara["draft"]["revision"], self.key(), {"op": "set_response", "commentId": "x"})
+        self.assertEqual(e.exception.status, 403)
+        with self.assertRaises(DomainError) as e:
+            self.edit(r2, {"op": "set_text", "path": "/assessment/id", "value": "x"})
+        self.assertEqual(e.exception.code, "NOT_EDITABLE")
+
+        self.edit(r2, {"op": "set_text", "path": f"{SME}/notebooks/qrm/cards/CARD-SME-QRM-2/text", "value":
+                       "NPL coverage fell from 92% to 75% on the amended return. Allowances have not kept pace with the growth "
+                       "in restructured loans, and provisioning is only partly adequate. The provisioning policy for "
+                       "restructured accounts has not changed since 2024."})
+        self.edit(r2, {"op": "refresh_citation", "citationId": "CIT-INS-0007-2026Q3-v1-npl_coverage"})
+        finding = next(c for c in lara["comments"] if c["label"] == "C7")["paths"][0]["after"][0]["id"]
+        with self.assertRaises(DomainError) as e:
+            self.edit(r2, {"op": "set_text", "path": f"/assessmentRecords/{finding}/x_proposedAction/targetDate", "value": "2026-01-01"})
+        self.assertEqual(e.exception.code, "INVALID_DATE")
+        self.edit(r2, {"op": "set_text", "path": f"/assessmentRecords/{finding}/x_proposedAction/targetDate", "value": "2027-03-31"})
+        self.edit(r2, {"op": "set_text", "path": "/entries/alm-liquidity--liquidity/notebooks/inherentRisk/cards/CARD-LIQ-1/text",
+                       "value": "Liquid assets cover 28% of deposits, against a thrift median of 27%. Funding is mostly retail "
+                                "deposits, which were stable over the year."})
+        for cit in ("CIT-INS-0007-2026Q3-v1-roa", "CIT-INS-0007-2026Q3-v1-credit_cost"):
+            self.edit(r2, {"op": "refresh_citation", "citationId": cit})
+        self.edit(r2, {"op": "set_text", "path": "/ilsWriteUps/Earnings", "value":
+                       "On the amended return, ROA fell to 0.09% year to date and credit cost rose from 0.9% to 2.9%."})
+        out = self.edit(r2, {"op": "set_rating", "path": "/institutionalSupport/Earnings", "value": 2})
+        self.assertEqual(out["issues"], [])
+        draft = self.store.get("RamDraft", f"DRAFT-{r2}")
+        self.assertTrue(all(t["x_by"] == "U-LARA" for t in draft["doc"]["auditTrail"]))
+        with self.assertRaises(DomainError) as e:
+            self.svc.submit_draft(r2, "U-LARA", draft["revision"], self.key())
+        self.assertEqual(e.exception.code, "RESPONSES_MISSING")
+        for c in lara["comments"]:
+            self.edit(r2, {"op": "set_response", "commentId": c["comment_id"], "text": "Revised in v3."})
+        self.svc.submit_draft(r2, "U-LARA", self.round_view(r2, "U-LARA")["draft"]["revision"], self.key())
+        with self.assertRaises(sqlite3.DatabaseError):
+            self.store.conn.execute("UPDATE resources SET data='{}' WHERE id='RAM-INS-0007-2026Q3-v3'")
+
+        v = self.round_view(r2)
+        run = self.svc.agent_run(self.svc.run_check(r2, "U-TERESA", v["revision"], self.key())["runId"])
+        status = {i["comment_id"][-3:].lstrip("-"): i["status"] for i in run["items"]}
+        self.assertEqual(status, {"C6": "resolved", "C7": "resolved", "C8": "resolved", "C9": "cannot_judge",
+                                  "C10": "resolved"})
+        self.assertIn("RAM-INS-0007-2026Q3-v1", run["inputs"]["earlier"])  # carried comments judged against v1
+        v = self.round_view(r2)
+        ids = [c["comment_id"] for c in v["comments"]]
+        rev = self.svc.decide(r2, "U-TERESA", v["revision"], self.key(),
+                              {"commentIds": ids[:3] + ids[4:], "decision": "close"})["revision"]
+        self.svc.decide(r2, "U-TERESA", rev, self.key(), {"commentId": ids[3], "decision": "close",
+                                                         "reason": "Confirmed on the 15 December call; note filed."})
+
+        case = self.svc.case_view("CON-0001", "U-TERESA")
+        gates = {g["id"]: g["state"] for g in case["approval"]["gates"]}
+        self.assertEqual(gates, {"authority": "pass", "version": "pass", "comments": "pass", "check": "pass",
+                                 "stale": "reason", "peer": "pass"})
+        asm = case["assessment"]
+        for user, body, code in (("U-LARA", {"versionId": "RAM-INS-0007-2026Q3-v3"}, "GATE_FAILED"),
+                                 ("U-TERESA", {"versionId": "RAM-INS-0007-2026Q3-v2"}, "NOT_LATEST"),
+                                 ("U-TERESA", {"versionId": "RAM-INS-0007-2026Q3-v3"}, "REASON_REQUIRED")):
+            with self.assertRaises(DomainError) as e:
+                self.svc.approve(asm["id"], user, asm["revision"], self.key(), body)
+            self.assertEqual(e.exception.code, code)
+        self.svc.approve(asm["id"], "U-TERESA", asm["revision"], self.key(), {
+            "versionId": "RAM-INS-0007-2026Q3-v3", "staleReason": "The SME rating rests on the restructuring trend."})
+        case = self.svc.case_view("CON-0001", "U-TERESA")
+        self.assertEqual(case["assessment"]["status"], "approved")
+        self.assertEqual(case["concern"]["stage"], "04")
+        self.assertEqual([s["state"] for s in case["stages"]][:4], ["done", "done", "done", "current"])
+        self.assertEqual(case["record"][-2]["action"], "ram.approved")
+
+    def test_peer_check_needs_a_reason_before_ins_0003_is_approved(self):
+        asm = "ASM-INS-0003-2026Q3"
+        v = self.svc.assessment_view(asm, "U-ISABEL")
+        self.assertEqual(v["approval"]["peer"]["flagged"], ["INS-0002"])
+        self.assertIn("override", {g["id"] for g in v["approval"]["gates"]})
+        rev = v["assessment"]["revision"]
+        with self.assertRaises(DomainError) as e:
+            self.svc.approve(asm, "U-TERESA", rev, self.key(), {"versionId": "RAM-INS-0003-2026Q3-v1"})
+        self.assertEqual(e.exception.status, 403)  # thrift-bank group head; UKB needs a division chief
+        with self.assertRaises(DomainError) as e:
+            self.svc.approve(asm, "U-ISABEL", rev, self.key(), {"versionId": "RAM-INS-0003-2026Q3-v1"})
+        self.assertEqual(e.exception.code, "REASON_REQUIRED")
+        self.svc.approve(asm, "U-ISABEL", rev, self.key(), {"versionId": "RAM-INS-0003-2026Q3-v1",
+                                                            "peerReason": "The related-party overlay still applies."})
+        rows = [r for r in self.store.audit_rows({"RAM-INS-0003-2026Q3-v1"}) if r["action"] == "ram.approved"]
+        self.assertEqual(rows[-1]["reason"], "peer: The related-party overlay still applies.")
 
 
 class HttpTests(unittest.TestCase):

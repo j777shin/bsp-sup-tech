@@ -103,7 +103,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return svc.notifications(user)
         if method == "POST" and path == "/api/demo/clock":
             return svc.advance_clock(user, self.body().get("to"), key)
-        m = re.fullmatch(r"/api/review-rounds/([A-Za-z0-9\-]+)(/agent-runs|/decisions|/audit)?", path)
+        if method == "GET" and path == "/api/work":
+            return svc.work(user)
+        m = re.fullmatch(r"/api/cases/([A-Za-z0-9\-]+)", path)
+        if m and method == "GET":
+            return svc.case_view(m.group(1), user)
+        m = re.fullmatch(r"/api/requests/([A-Za-z0-9\-]+)/matches", path)
+        if m and method == "POST":
+            return svc.match_item(m.group(1), user, self.if_match(), key, self.body())
+        m = re.fullmatch(r"/api/review-rounds/([A-Za-z0-9\-]+)(/agent-runs|/decisions|/audit|/return|/draft-edits|/submit)?",
+                         path)
         if m:
             rid, tail = m.groups()
             if method == "GET" and not tail:
@@ -115,6 +124,19 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return svc.run_check(rid, user, self.if_match(), key)
             if method == "POST" and tail == "/decisions":
                 return svc.decide(rid, user, self.if_match(), key, self.body())
+            if method == "POST" and tail == "/return":
+                return svc.return_round(rid, user, self.if_match(), key, self.body())
+            if method == "POST" and tail == "/draft-edits":
+                return svc.edit_draft(rid, user, self.if_match(), key, self.body())
+            if method == "POST" and tail == "/submit":
+                return svc.submit_draft(rid, user, self.if_match(), key)
+        m = re.fullmatch(r"/api/assessments/([A-Za-z0-9\-]+)(/approval)?", path)
+        if m:
+            aid, tail = m.groups()
+            if method == "GET" and not tail:
+                return svc.assessment_view(aid, user)
+            if method == "POST" and tail == "/approval":
+                return svc.approve(aid, user, self.if_match(), key, self.body())
         m = re.fullmatch(r"/api/agent-runs/([A-Za-z0-9\-]+)", path)
         if m and method == "GET":
             svc.user(user)

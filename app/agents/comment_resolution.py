@@ -130,7 +130,8 @@ class RulesProvider:
                 asks.append({"text": s, "alternatives": [question]})
                 continue
             if not re.match(r"^(please\s+)?(rate|revisit|cite|show|add|say|address|explain|include|reflect|state|lower|raise|"
-                            r"give|provide|update|remove|correct|confirm)\b", low):
+                            r"give|provide|update|remove|correct|confirm|use|refresh|describe|discuss|note|mention|clarify|"
+                            r"expand|quantify|assess|set|replace|link|justify)\b", low):
                 continue  # context, not an ask
             if re.match(r"^reflect (that|this|it)\b", low) and question:
                 asks.append({"text": s, "alternatives": [{"kind": "depends_on_question", "text": s}]})
@@ -178,22 +179,31 @@ def digest(obj):
     return hashlib.sha256(json.dumps(obj, sort_keys=True).encode("utf-8")).hexdigest()
 
 
-def run(before, after, comments, responses, library, *, owner, run_at, card, provider=None, superseded=None):
+def run(before, after, comments, responses, library, *, owner, run_at, card, provider=None, superseded=None,
+        changed_citations=None, earlier=None):
     """Check `after` against each comment on `before`. Inputs are not modified.
 
     library: {"passages": {id: passage}, "documents": {id: document}}
     superseded: {submission_id: newer submission_id}, to flag stale evidence.
+    changed_citations: optional ids of citations whose figure differs in the newer submission. When given,
+        only those are flagged; without it, any citation of a superseded submission is.
+    earlier: optional {version id: document} of earlier versions of the same assessment. A comment carried
+        over from an earlier round is judged against the version it was written on (its ram_version_id),
+        so work done in between counts.
     Returns the run record.
     """
     provider = provider or RulesProvider()
     superseded = superseded or {}
     before, after = copy.deepcopy(before), copy.deepcopy(after)
+    earlier = {k: copy.deepcopy(v) for k, v in (earlier or {}).items() if k != before["assessment"]["id"]}
     trace, items = [], []
     meta_b, meta_a = before.get("x_prototype", {}), after.get("x_prototype", {})
     institution = meta_b.get("institutionId")
     inputs = {"before": before["assessment"]["id"], "after": after["assessment"]["id"],
               "before_sha256": digest(before), "after_sha256": digest(after),
               "comments": [c["comment_id"] for c in comments], "provider": provider.name}
+    if earlier:
+        inputs["earlier"] = {k: digest(v) for k, v in sorted(earlier.items())}
 
     def step(action, **detail):
         trace.append({"step": len(trace) + 1, "action": action, **detail})
@@ -202,17 +212,22 @@ def run(before, after, comments, responses, library, *, owner, run_at, card, pro
     if meta_a.get("supersedes") != before["assessment"]["id"] or meta_a.get("institutionId") != institution:
         step("stop", reason="The resubmitted version does not supersede the returned version of the same assessment")
         return _record(inputs, run_at, owner, card, trace, [], "FAILED")
+    if any((d.get("x_prototype") or {}).get("institutionId") != institution for d in earlier.values()):
+        step("stop", reason="An earlier version belongs to another institution")
+        return _record(inputs, run_at, owner, card, trace, [], "FAILED")
 
     responses = {r["comment_id"]: r["text"] for r in responses}
     for c in comments:
         cid = c["comment_id"]
-        step("read_comment", comment=cid, target=c["target"])
-        if c["target"] != "/" and resolve(before, c["target"]) is None:
+        base = earlier.get(c.get("ram_version_id"), before)
+        step("read_comment", comment=cid, target=c["target"],
+             **({"baseline": base["assessment"]["id"]} if base is not before else {}))
+        if c["target"] != "/" and resolve(base, c["target"]) is None:
             items.append(_item(c, "cannot_judge", "The comment's anchor is not in the returned version.", [], [], responses))
             step("judge", comment=cid, status="cannot_judge", reason="anchor missing")
             continue
         paths = related_paths(c["target"])
-        b_sub = {p: resolve(before, p) for p in paths}
+        b_sub = {p: resolve(base, p) for p in paths}
         a_sub = {p: resolve(after, p) for p in paths}
         changed = [p for p in paths if b_sub[p] != a_sub[p]]
         b_cits = {}
@@ -239,7 +254,7 @@ def run(before, after, comments, responses, library, *, owner, run_at, card, pro
         for ask in asks:
             results = []
             for alt in ask["alternatives"]:
-                met, why, evidence = _judge_alt(alt, provider, before, after, c, paths, changed, valid, new_text,
+                met, why, evidence = _judge_alt(alt, provider, base, after, c, paths, changed, valid, new_text,
                                                 library, institution)
                 if alt["kind"] == "question":
                     question_ok = met is not None
@@ -256,7 +271,11 @@ def run(before, after, comments, responses, library, *, owner, run_at, card, pro
                 unjudgeable.append(ask["text"])
             judged.append({"ask": ask["text"], "met": outcome, "checks": results})
         evidence = sorted({e for j in judged for r in j["checks"] if r["met"] for e in r["evidence"]})
-        stale = sorted((path, cit["submissionId"]) for path, cit in a_cits.values() if cit.get("submissionId") in superseded)
+        if changed_citations is None:  # broad: any citation of a replaced return near the anchor
+            stale = sorted((path, cit["submissionId"]) for path, cit in a_cits.values() if cit.get("submissionId") in superseded)
+        else:  # narrow: only changed figures inside the evidence the finding rests on
+            stale = sorted((path, cit["submissionId"]) for k, (path, cit) in a_cits.items() if k in changed_citations
+                           and cit.get("submissionId") in superseded and any(path.startswith(e) for e in evidence))
         if unjudgeable or not asks:
             status = "cannot_judge"
             reason = ("No ask could be read from the comment." if not asks else
@@ -266,7 +285,8 @@ def run(before, after, comments, responses, library, *, owner, run_at, card, pro
             status = "resolved" if len(met) == len(judged) else "partly_resolved" if met else "unresolved"
             reason = "; ".join(f"{'met' if j['met'] else 'not met'}: {j['ask']}" for j in judged)
         warnings = [f"Invalid citation {k}: {problem}" for k, (_, _, problem) in sorted(invalid.items())]
-        warnings += [f"Cites {sid}, since replaced by {superseded[sid]}, at {p}" for p, sid in stale]
+        warnings += [f"Cites a figure from {sid} that changed in {superseded[sid]}, at {p}" if changed_citations is not None
+                     else f"Cites {sid}, since replaced by {superseded[sid]}, at {p}" for p, sid in stale]
         items.append(_item(c, status, reason, judged, evidence, responses, warnings))
         step("judge", comment=cid, status=status)
 

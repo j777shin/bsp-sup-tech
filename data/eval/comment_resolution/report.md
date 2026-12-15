@@ -2,7 +2,7 @@
 
 comment-resolution-0.1.0, provider `rules-v1`, run RUN-CR-cf20aa5b129c at 2026-12-16T09:05:00+08:00. Synthetic data only.
 
-**16 of 16 expectations pass.**
+**17 of 17 expectations pass.**
 
 | Case | Expectation | Result | Detail |
 |---|---|---|---|
@@ -21,6 +21,7 @@ comment-resolution-0.1.0, provider `rules-v1`, run RUN-CR-cf20aa5b129c at 2026-1
 | P5 | With meeting notes on record, C9 can be judged; v2 doesn't reflect them, so it is unresolved | pass | outcome OPEN_ITEMS |
 | P6 | With the notes on record and the answer in v2, C9 is resolved | pass | outcome OPEN_ITEMS |
 | P7 | After the amendment, evidence citing the locked v1 return is flagged stale; statuses are unchanged | pass | outcome BLOCKED; stale warnings on ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C8', 'C9'] |
+| P7b | Told which figures changed, it flags only C5 (ROA, credit cost) and C6 (coverage), whose evidence cites them | pass | changed-figure warnings on ['C5', 'C6'] |
 | P8 | A resubmission that doesn't supersede the returned version fails without judging anything | pass | FAILED |
 
 ## Gold case, per comment
