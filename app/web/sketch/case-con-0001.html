@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sketch · CON-0001 end to end · BSP supervisory workspace</title>
+<link rel="icon" type="image/png" sizes="118x118" href="/assets/brand/bsp-logo.png">
+<link rel="stylesheet" href="/bsp/styles.css">
+<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/sketch/sketch.css">
+</head>
+<body>
+<div id="app">
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Bangko Sentral ng Pilipinas, supervisory workspace">
+      <img src="/assets/brand/bsp-seal-2020.png" alt="" width="48" height="48">
+      <span>Supervisory workspace<small>Bangko Sentral ng Pilipinas</small></span>
+    </a>
+    <div class="top-meta">
+      <span class="demo-tag">Sketch · Synthetic data · Not wired to the record</span>
+      <span class="identity-menu static">
+        <svg class="icon" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#user"></use></svg>
+        <span>Lara</span>
+      </span>
+    </div>
+  </header>
+
+  <nav class="sidenav" aria-label="Sketch navigation">
+    <div class="nav-label">Supervision</div>
+    <a class="active" href="#top">
+      <svg class="icon" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#concern"></use></svg>
+      <span>Cases</span>
+    </a>
+    <div class="case-nav">
+      <span class="case-nav-title">CON-0001</span>
+      <a href="#signal"><span class="eyebrow">01</span>Signal</a>
+      <a href="#request"><span class="eyebrow">02</span>Request and reply</a>
+      <a href="#review"><span class="eyebrow">03</span>RAM review</a>
+      <a href="#approval"><span class="eyebrow">03</span>Approval</a>
+      <a href="#record"><span class="eyebrow">··</span>Case record</a>
+    </div>
+    <div class="nav-footer">
+      <span>Static sketch of option 2: one case, followed through each stage.</span>
+      <a href="/">Back to the working RAM review</a>
+    </div>
+  </nav>
+
+  <main id="main" tabindex="-1">
+    <div class="contextbar">
+      <label class="institution-control">Institution<select disabled><option>Thrift Bank G · 0007</option></select></label>
+      <label>Reporting period<select disabled><option>Q3 2026</option></select></label>
+      <div class="clock-context">
+        <svg class="icon" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#clock"></use></svg>
+        <span><span class="summary-label">Each screen is shown at its own time</span><strong>7 to 17 Dec 2026</strong></span>
+      </div>
+    </div>
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><span>Cases</span><span aria-hidden="true">/</span><span>Thrift Bank G</span><span aria-hidden="true">/</span><span>CON-0001</span></nav>
+
+    <!-- the case header every screen shares -->
+    <header class="page-heading" id="top">
+      <div>
+        <h1>Rising restructured loans with flat NPL ratio</h1>
+        <p>CON-0001 · Thrift Bank G (INS-0007), thrift bank · owner Lara · materiality high · opened 8 Dec 2026</p>
+      </div>
+    </header>
+
+    <section class="panel sketch-intro" aria-labelledby="intro-title">
+      <h2 id="intro-title">What this sketch shows</h2>
+      <p>The case is the spine. One header, one stage tracker and one set of tabs stay put while the case moves from the signal to an approved RAM. Each screen below is that same page with a different tab open, at the moment it would be used. The figures, documents and passages are the synthetic fixtures; outcomes marked <span class="status status-neutral">trial run</span> come from running the stashed stage 03 code on a scratch record.</p>
+      <ol class="stage-track" aria-label="Supervisory stages for CON-0001 at the end of the sketch">
+        <li class="stage-done"><span class="eyebrow">01</span><strong>Sense &amp; prioritise</strong><span class="small muted">7 Dec to 8 Dec</span></li>
+        <li class="stage-done"><span class="eyebrow">02</span><strong>Choose &amp; clarify</strong><span class="small muted">8 Dec to 10 Dec</span></li>
+        <li class="stage-done"><span class="eyebrow">03</span><strong>Assess &amp; reconcile</strong><span class="small muted">10 Dec to 17 Dec</span></li>
+        <li class="stage-current"><span class="eyebrow">04</span><strong>Authorise &amp; issue</strong><span class="small muted">Next: choose an action</span></li>
+        <li><span class="eyebrow">05</span><strong>Verify &amp; resolve</strong><span class="small muted">Not started</span></li>
+        <li><span class="eyebrow">06</span><strong>Close &amp; learn</strong><span class="small muted">Not started</span></li>
+      </ol>
+    </section>
+
+    <!-- ===================================================== 01 SIGNAL -->
+    <section class="sketch-screen" id="signal" aria-labelledby="signal-title">
+      <div class="sketch-label"><span>Screen 1 of 5</span><strong>Signal</strong><span>Stage 01 · as Lara sees it on 8 Dec, 09:15</span></div>
+      <div class="sketch-body">
+        <div class="mock">
+          <nav class="record-tabs" aria-label="Case views"><a aria-current="page">Signal</a><a>Request and reply</a><a>RAM review</a><a>Approval</a><a>Case record</a></nav>
+          <div class="section-heading"><h2 id="signal-title">Restructured loans: peer outlier for three quarters</h2><span class="status status-danger">Signal raised</span></div>
+          <div class="assessment-summary">
+            <div><span class="summary-label">Rule</span><strong>Persistent peer outlier</strong><span>Robust z-score of 3 or more against thrift-bank peers, three quarters running</span></div>
+            <div><span class="summary-label">Latest value</span><strong>6.0% of gross loans</strong><span>Q3 2026 · thrift-bank median 1.9%</span></div>
+            <div><span class="summary-label">Source</span><strong>SUB-INS-0007-2026Q3-v1</strong><span>Locked return, 7 Dec 2026, 16:00</span></div>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <caption class="visually-hidden">Restructured share against peers, with the NPL ratio and coverage, by quarter</caption>
+              <thead><tr><th scope="col">Quarter</th><th scope="col" class="numeric">Restructured share</th><th scope="col" class="numeric">TB median</th><th scope="col" class="numeric">Gross NPL ratio</th><th scope="col" class="numeric">NPL coverage</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Q1 2025</th><td class="numeric">1.9%</td><td class="numeric">1.8%</td><td class="numeric">4.0%</td><td class="numeric">96%</td></tr>
+                <tr><th scope="row">Q2 2025</th><td class="numeric">1.9%</td><td class="numeric">1.9%</td><td class="numeric">4.0%</td><td class="numeric">95%</td></tr>
+                <tr><th scope="row">Q3 2025</th><td class="numeric">1.9%</td><td class="numeric">1.8%</td><td class="numeric">3.9%</td><td class="numeric">95%</td></tr>
+                <tr><th scope="row">Q4 2025 <span class="cell-note">Last approved RAM</span></th><td class="numeric">2.1%</td><td class="numeric">1.8%</td><td class="numeric">3.9%</td><td class="numeric">92%</td></tr>
+                <tr class="row-flag"><th scope="row">Q1 2026</th><td class="numeric"><span class="status status-danger">3.4%</span></td><td class="numeric">1.8%</td><td class="numeric">3.9%</td><td class="numeric">89%</td></tr>
+                <tr class="row-flag"><th scope="row">Q2 2026</th><td class="numeric"><span class="status status-danger">4.7%</span></td><td class="numeric">1.9%</td><td class="numeric">3.9%</td><td class="numeric">86%</td></tr>
+                <tr class="row-flag"><th scope="row">Q3 2026</th><td class="numeric"><span class="status status-danger">6.0%</span></td><td class="numeric">1.9%</td><td class="numeric">3.9%</td><td class="numeric">83%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="field-help">Every figure is computed from FRP account values in the locked return, with the lines it uses one click away. The NPL ratio stays flat while the restructured share nearly triples, which is the pattern the signal exists to catch.</p>
+          <div class="mock-action">
+            <div><strong>Open a concern</strong><span class="field-help">Title, materiality and owner. The signal and the return it rests on are attached as sources.</span></div>
+            <button type="button" class="primary" disabled>Open concern</button>
+          </div>
+          <p class="notice">Opened CON-0001 on 8 Dec 2026, 09:20 · materiality high · owner Lara</p>
+        </div>
+        <aside class="sketch-notes" aria-label="Notes on screen 1">
+          <h3>Data</h3>
+          <p>FRP fixtures for INS-0007 and the thrift-bank peers; signal SIG-INS-0007-2026Q3-restructured_share; rule <code>peer_outlier_persistent</code> in the indicator config.</p>
+          <h3>Exists today</h3>
+          <p>The indicators and the signal rule (<code>tools/frp_core</code>); the concern record. No screen.</p>
+          <h3>To decide</h3>
+          <p>Does the screen show only this signal, or the bank's other signals for the quarter as well? S7's control bank should show none.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===================================================== 02 REQUEST -->
+    <section class="sketch-screen" id="request" aria-labelledby="request-title">
+      <div class="sketch-label"><span>Screen 2 of 5</span><strong>Request and reply</strong><span>Stage 02 · as Lara sees it on 10 Dec, 15:00</span></div>
+      <div class="sketch-body">
+        <div class="mock">
+          <nav class="record-tabs" aria-label="Case views"><a>Signal</a><a aria-current="page">Request and reply</a><a>RAM review</a><a>Approval</a><a>Case record</a></nav>
+          <div class="section-heading"><h2 id="request-title">REQ-0001 · Restructuring programme</h2><span class="status status-warning">1 item deferred</span></div>
+          <div class="assessment-summary">
+            <div><span class="summary-label">Sent</span><strong>8 Dec 2026, 10:05</strong><span>By Lara, through Camille</span></div>
+            <div><span class="summary-label">Due</span><strong>11 Dec 2026</strong><span>3 working days (assumed rule)</span></div>
+            <div><span class="summary-label">Reply</span><strong>10 Dec 2026, 14:40</strong><span>RPL-0001 · a letter and 2 attachments</span></div>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th scope="col">Item asked</th><th scope="col">Answered by</th><th scope="col">Status</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td>1. The restructuring programme policy and the Board approval for it.</td>
+                  <td>Borrower Relief and Restructuring Programme policy (extract)
+                    <blockquote class="passage">“The programme was approved by the Board of Directors on 20 November 2025.”<span class="cell-note">PSG-INS-0007-RPL-0001-A1-02</span></blockquote></td>
+                  <td><span class="status status-positive">Answered</span></td>
+                </tr>
+                <tr>
+                  <td>2. Restructured loans by segment as at end-September 2026.</td>
+                  <td>Restructured loans by segment, end-September 2026
+                    <blockquote class="passage">“SME and micro PHP 1.66 billion; salary and personal PHP 1.50 billion; total PHP 4.30 billion.”<span class="cell-note">PSG-INS-0007-RPL-0001-A2-01</span></blockquote></td>
+                  <td><span class="status status-positive">Answered</span></td>
+                </tr>
+                <tr>
+                  <td>3. The latest re-default monitoring report on restructured accounts.</td>
+                  <td>Covering letter
+                    <blockquote class="passage">“Item 3, the re-default monitoring report, will be submitted after the Board considers it at its January 2027 meeting.”<span class="cell-note">PSG-INS-0007-RPL-0001-L-01</span></blockquote></td>
+                  <td><span class="status status-warning">Deferred to Jan 2027</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="mock-action">
+            <div><strong>Accept the reply and start the assessment</strong><span class="field-help">Lara records which passage answers which item. Item 3 stays open and carries into the RAM as a finding on Board oversight.</span></div>
+            <button type="button" class="primary" disabled>Start RAM for Q3 2026</button>
+          </div>
+        </div>
+        <aside class="sketch-notes" aria-label="Notes on screen 2">
+          <h3>Data</h3>
+          <p>REQ-0001 and its three items; RPL-0001 with three documents and their passages; the due-date rule in <code>authority_v1.json</code>.</p>
+          <h3>Exists today</h3>
+          <p>Records and passages in the store. No screen, and no command to send a request or match an answer.</p>
+          <h3>To decide</h3>
+          <p>Does matching items to passages need an agent, or is it Lara's job alone? This sketch keeps it with her.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===================================================== 03 REVIEW -->
+    <section class="sketch-screen" id="review" aria-labelledby="review-title">
+      <div class="sketch-label"><span>Screen 3 of 5</span><strong>RAM review</strong><span>Stage 03 · rounds 1 and 2, 10 to 17 Dec</span></div>
+      <div class="sketch-body">
+        <div class="mock">
+          <nav class="record-tabs" aria-label="Case views"><a>Signal</a><a>Request and reply</a><a aria-current="page">RAM review</a><a>Approval</a><a>Case record</a></nav>
+          <div class="section-heading"><h2 id="review-title">RAM Q3 2026 · versions and review rounds</h2><span class="status status-neutral">Round 2 · v3 submitted</span></div>
+          <p class="field-help timeline-key"><span class="key-swatch" aria-hidden="true"></span>Shaded steps are sketched; the others are in the record today.</p>
+          <ol class="round-timeline">
+            <li><time>10 Dec, 16:00</time><span><strong>v1 drafted by agent A3</strong> from the reply and the return; it cites figures and passages and sets no ratings.</span><span class="status status-quality">AI-assisted</span></li>
+            <li><time>11 Dec, 11:30</time><span><strong>Lara submits v1</strong> with her ratings.</span></li>
+            <li><time>14 Dec, 15:30</time><span><strong>Teresa returns v1</strong> with 9 comments.</span><span class="status status-neutral">Round 1</span></li>
+            <li><time>15 Dec, 17:10</time><span><strong>Lara submits v2.</strong></span></li>
+            <li><time>16 Dec, 09:00</time><span><strong>Comment check:</strong> 5 resolved, C6 and C7 partly, C8 unresolved, C9 cannot be judged.</span><span class="status status-warning">Blocked</span></li>
+            <li class="tl-alert"><time>16 Dec, 10:30</time><span><strong>Amended Q3 return arrives.</strong> The round reopens: 4 cited figures changed (NPL ratio 3.9% to 6.3%, coverage 83% to 75%, ROA 1.09% to 0.09%, credit cost 0.9% to 2.9%).</span><span class="status status-danger">Reopened</span></li>
+            <li class="tl-new"><time>16 Dec, 11:00</time><span><strong>Teresa closes C1 to C5 and returns v2:</strong> C6 to C9 carried over, plus a new C10 on the Earnings write-up. Due 18 Dec.</span><span class="status status-neutral">Round 2</span></li>
+            <li class="tl-new"><time>17 Dec, 10:00</time><span><strong>Lara submits v3</strong> after revising in the draft below.</span></li>
+            <li class="tl-new"><time>17 Dec, 10:15</time><span><strong>Comment check on v3:</strong> C6, C7, C8 and C10 resolved; C9 still cannot be judged, and Teresa closes it with a reason.</span><span class="status status-neutral">trial run</span></li>
+          </ol>
+
+          <div class="mock-split">
+            <div class="mock-panel">
+              <p class="eyebrow">Teresa · return round 1</p>
+              <h3>Return v2 to Lara</h3>
+              <table class="compact">
+                <thead><tr><th scope="col">Carried over</th><th scope="col">Agent found</th></tr></thead>
+                <tbody>
+                  <tr><td>C6 · provisioning, two parts</td><td><span class="status status-warning">Partly resolved</span></td></tr>
+                  <tr><td>C7 · finding on Board oversight</td><td><span class="status status-warning">Partly resolved</span></td></tr>
+                  <tr><td>C8 · a sentence on funding</td><td><span class="status status-danger">Unresolved</span></td></tr>
+                  <tr><td>C9 · last week's meeting</td><td><span class="status status-quality">Cannot judge</span></td></tr>
+                </tbody>
+              </table>
+              <label class="mock-field">New comment on
+                <select disabled><option>Support write-up: Earnings</option></select></label>
+              <label class="mock-field">Comment
+                <textarea rows="2" readonly>Use the amended return's figures for ROA and credit cost in the Earnings write-up.</textarea></label>
+              <div class="actions"><button type="button" class="primary" disabled>Return with 5 comments</button></div>
+              <p class="field-help flat">Comments she closed stay closed. Due date from the authority table: 2 working days.</p>
+            </div>
+            <div class="mock-panel">
+              <p class="eyebrow">Lara · draft v3</p>
+              <h3>C6 · QRM narrative, Provisioning card</h3>
+              <label class="mock-field">Card text
+                <textarea rows="5" readonly>NPL coverage fell from 92% to 75% on the amended return. Allowances have not kept pace with the growth in restructured loans, and provisioning is only partly adequate. The provisioning policy for restructured accounts has not changed since 2024.</textarea></label>
+              <div class="sources">
+                <span class="source">NPL coverage, Q4 2025 return v1</span>
+                <span class="source source-stale">NPL coverage, Q3 2026 return v1 <span class="status status-danger">Replaced</span></span>
+                <button type="button" disabled>Use the amended figure (75%)</button>
+              </div>
+              <label class="mock-field">Reply to Teresa
+                <textarea rows="2" readonly>Part (b) added: the policy is unchanged. Coverage now cites the amended return.</textarea></label>
+              <p class="field-help">Every edit recalculates net risk and the composite rating with the RAM engine and goes into the version's own audit trail.</p>
+              <div class="actions"><button type="button" class="primary" disabled>Submit v3</button><span class="field-help">Needs a reply to all 5 comments</span></div>
+            </div>
+          </div>
+        </div>
+        <aside class="sketch-notes" aria-label="Notes on screen 3">
+          <h3>Data</h3>
+          <p>RAM v1 and v2, the 9 comments, the amended return. v3 and its outcomes come from a trial run of the stashed code.</p>
+          <h3>Exists today</h3>
+          <p>Round 1 screen and check, working. Return, the v3 draft, edits and submit: backend in stash <code>539e9ec</code>, no screen.</p>
+          <h3>To decide</h3>
+          <p>Carried comments are judged against the version they were written on, so work done in v2 still counts. Is that how reviewers think of it?</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===================================================== 03 APPROVAL -->
+    <section class="sketch-screen" id="approval" aria-labelledby="approval-title">
+      <div class="sketch-label"><span>Screen 4 of 5</span><strong>Approval</strong><span>End of stage 03 · as Teresa sees it on 17 Dec, 11:00</span></div>
+      <div class="sketch-body">
+        <div class="mock">
+          <nav class="record-tabs" aria-label="Case views"><a>Signal</a><a>Request and reply</a><a>RAM review</a><a aria-current="page">Approval</a><a>Case record</a></nav>
+          <div class="section-heading"><h2 id="approval-title">Approve RAM-INS-0007-2026Q3-v3</h2><span class="status status-warning">1 reason needed</span></div>
+          <div class="ram-calculated-grid three">
+            <div><span class="summary-label">Approved Q4 2025</span><strong>Robust</strong><span>Net risk moderate · support acceptable</span></div>
+            <div><span class="summary-label">v2 · returned</span><strong>Robust</strong><span>Net risk moderate · support acceptable</span></div>
+            <div><span class="summary-label">v3 · submitted</span><strong>Robust</strong><span>Net risk moderate · support acceptable</span></div>
+          </div>
+          <ul class="gate-list" aria-label="Approval checks">
+            <li class="gate-pass"><span class="status status-positive">Pass</span><div><strong>Approval authority</strong><span>Thrift-bank RAMs are approved by a group head (Teresa).</span></div></li>
+            <li class="gate-pass"><span class="status status-positive">Pass</span><div><strong>Exact version</strong><span>v3 is the latest submitted version. Approval names it; a later version needs its own.</span></div></li>
+            <li class="gate-pass"><span class="status status-positive">Pass</span><div><strong>Every comment closed</strong><span>All 5 comments in round 2 are closed. C9 was closed over the agent with a reason.</span></div></li>
+            <li class="gate-pass"><span class="status status-positive">Pass</span><div><strong>Comment check ran on this version</strong><span>Last run 17 Dec, 10:15, after the amended return arrived.</span></div></li>
+            <li class="gate-reason"><span class="status status-warning">Reason</span><div><strong>Cited figures still current</strong><span>1 cited figure changed in the amended return: gross NPL ratio 3.9% to 6.3%, in the SME inherent-risk card.</span>
+              <label class="mock-field">Why approve anyway
+                <textarea rows="2" readonly>The SME rating rests on the restructuring trend, not the NPL ratio. Refresh the card in the Q4 RAM.</textarea></label></div></li>
+            <li class="gate-pass"><span class="status status-positive">Pass</span><div><strong>Consistent with similar peers</strong><span>No thrift bank with similar figures is rated differently. INS-0007 is far from its peers on restructuring.</span></div></li>
+          </ul>
+          <div class="actions"><button type="button" class="primary" disabled>Approve v3</button><span class="field-help">Recorded with the checks and the reason. The case moves to stage 04.</span></div>
+
+          <div class="mock-panel peer-variant">
+            <p class="eyebrow">Same screen, another case · S3 · Isabel approving INS-0003</p>
+            <ul class="gate-list compact-gates">
+              <li class="gate-reason"><span class="status status-warning">Reason</span><div><strong>Consistent with similar peers</strong><span>Rated Stable, but Universal Bank B (Robust) has nearly the same figures: distance 0.17 against a threshold of 0.5.</span></div></li>
+              <li class="gate-pass"><span class="status status-positive">Pass</span><div><strong>Overrides explained (R03)</strong><span>Support overridden from Acceptable to Inadequate by Ramon: “Overlay carried forward from the prior RAM.” The Q4 2025 override, by Isabel: “Supervisory overlay: unresolved related-party lending findings from the 2025 examination.”</span></div></li>
+            </ul>
+          </div>
+        </div>
+        <aside class="sketch-notes" aria-label="Notes on screen 4">
+          <h3>Data</h3>
+          <p>Gate wording and the S3 peer distances are the stashed code's output on the fixtures.</p>
+          <h3>Exists today</h3>
+          <p>Gates, peer check and approve command: backend in stash <code>539e9ec</code>, with no screen and no tests yet.</p>
+          <h3>To decide</h3>
+          <p>Should a changed figure block approval rather than ask for a reason? The authority table is assumed until BSP's delegation memo is available.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===================================================== RECORD -->
+    <section class="sketch-screen" id="record" aria-labelledby="record-title">
+      <div class="sketch-label"><span>Screen 5 of 5</span><strong>Case record</strong><span>Every stage, one log</span></div>
+      <div class="sketch-body">
+        <div class="mock">
+          <nav class="record-tabs" aria-label="Case views"><a>Signal</a><a>Request and reply</a><a>RAM review</a><a>Approval</a><a aria-current="page">Case record</a></nav>
+          <div class="section-heading"><h2 id="record-title">Record of CON-0001</h2><span class="small muted">Append-only · newest last</span></div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th scope="col">Stage</th><th scope="col">When</th><th scope="col">Who</th><th scope="col">What</th></tr></thead>
+              <tbody>
+                <tr><td>01</td><td class="nowrap">7 Dec, 16:00</td><td>System</td><td>Return SUB-INS-0007-2026Q3-v1 locked; restructured-share signal raised</td></tr>
+                <tr><td>01</td><td class="nowrap">8 Dec, 09:20</td><td>Lara</td><td>Concern CON-0001 opened</td></tr>
+                <tr><td>02</td><td class="nowrap">8 Dec, 10:05</td><td>Lara</td><td>Request REQ-0001 sent</td></tr>
+                <tr><td>02</td><td class="nowrap">10 Dec, 14:40</td><td>Thrift Bank G</td><td>Reply RPL-0001 received</td></tr>
+                <tr><td>03</td><td class="nowrap">10 Dec, 16:00</td><td>Agent A3</td><td>RAM v1 drafted</td></tr>
+                <tr><td>03</td><td class="nowrap">11 Dec, 11:30</td><td>Lara</td><td>RAM v1 submitted</td></tr>
+                <tr><td>03</td><td class="nowrap">14 Dec, 15:30</td><td>Teresa</td><td>RAM v1 returned, 9 comments</td></tr>
+                <tr><td>03</td><td class="nowrap">15 Dec, 17:10</td><td>Lara</td><td>RAM v2 submitted</td></tr>
+                <tr><td>03</td><td class="nowrap">16 Dec, 09:00</td><td>Teresa · agent CR</td><td>Comment check run: blocked on C9; Lara notified</td></tr>
+                <tr><td>03</td><td class="nowrap">16 Dec, 10:30</td><td>System</td><td>Amended return received; review reopened</td></tr>
+                <tr class="row-new"><td>03</td><td class="nowrap">16 Dec, 11:00</td><td>Teresa</td><td>RAM v2 returned, 5 comments</td></tr>
+                <tr class="row-new"><td>03</td><td class="nowrap">17 Dec, 10:00</td><td>Lara</td><td>RAM v3 submitted with replies to 5 comments</td></tr>
+                <tr class="row-new"><td>03</td><td class="nowrap">17 Dec, 11:00</td><td>Teresa</td><td>RAM v3 approved, with a reason for the changed figure</td></tr>
+                <tr class="row-new"><td>04</td><td class="nowrap">17 Dec, 11:00</td><td>System</td><td>Case moves to Authorise &amp; issue</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="field-help">Rows shaded blue are the sketch's later steps; the rest are already in the seed log.</p>
+        </div>
+        <aside class="sketch-notes" aria-label="Notes on screen 5">
+          <h3>Data</h3>
+          <p>The casework event log, which the loader turns into the start of the audit log.</p>
+          <h3>Exists today</h3>
+          <p>An audit view per review round. Nothing gathers a whole case yet.</p>
+          <h3>Out of this sketch</h3>
+          <p>Stage 04 onward: choosing and issuing an action, proof and closure. S5's directive data is ready for that.</p>
+        </aside>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

@@ -3,30 +3,77 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Review round · supervisory record prototype</title>
-<link rel="stylesheet" href="app.css">
-<script src="app.js" defer></script>
+<title>BSP · Supervisory workspace</title>
+<link rel="icon" type="image/png" sizes="118x118" href="/assets/brand/bsp-logo.png">
+<link rel="stylesheet" href="/bsp/styles.css">
+<link rel="stylesheet" href="/app.css">
+<script src="/app.js" defer></script>
 </head>
 <body>
-<header class="bar">
-  <div class="bar-id">
-    <span class="mark" aria-hidden="true"></span>
-    <span class="product">Supervisory record</span>
-    <span class="proto">prototype, synthetic data</span>
-  </div>
-  <div class="bar-tools">
-    <div class="clock" id="clock" title="Demo clock. Events after it have not happened yet."></div>
-    <button class="quiet" id="advance" hidden></button>
-    <button class="quiet bell" id="bell" aria-haspopup="true" aria-expanded="false">Notices <span id="bell-count"></span></button>
-    <label class="who">Signed in as
-      <select id="user"></select>
-    </label>
-  </div>
-  <div class="notices" id="notices" hidden></div>
-</header>
+<div id="app">
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="topbar">
+    <a class="brand" href="#/comments" aria-label="Bangko Sentral ng Pilipinas, supervisory workspace">
+      <img src="/assets/brand/bsp-seal-2020.png" alt="" width="48" height="48">
+      <span>Supervisory workspace<small>Bangko Sentral ng Pilipinas</small></span>
+    </a>
+    <div class="top-meta">
+      <span class="demo-tag">Demo · Synthetic data</span>
+      <button type="button" class="identity-menu" id="bell" aria-haspopup="dialog">
+        <svg class="icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/assets/icons/sprite.svg#inbox"></use></svg>
+        <span>Notices</span><span class="notice-count" id="bell-count"></span>
+      </button>
+      <button type="button" class="identity-menu" id="who" aria-haspopup="dialog" aria-label="Demo settings and identity">
+        <svg class="icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/assets/icons/sprite.svg#user"></use></svg>
+        <span id="identity-name"></span>
+        <svg class="icon" width="16" height="16" aria-hidden="true" focusable="false"><use href="/assets/icons/sprite.svg#chevron"></use></svg>
+      </button>
+    </div>
+  </header>
 
-<main id="app" aria-live="polite">
-  <p class="loading">Loading the review round…</p>
-</main>
+  <nav class="sidenav" aria-label="Primary navigation">
+    <div class="nav-label">Supervision</div>
+    <a class="active" href="#/comments" aria-current="page">
+      <svg class="icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/assets/icons/sprite.svg#reviews"></use></svg>
+      <span>RAM review</span>
+    </a>
+    <div class="nav-footer">
+      <span>This prototype covers stage 03 only.</span>
+      <button type="button" class="link-button" id="nav-settings">Demo settings</button>
+    </div>
+  </nav>
+
+  <main id="main" tabindex="-1">
+    <div class="contextbar" id="contextbar"></div>
+    <nav class="breadcrumbs" aria-label="Breadcrumb" id="crumbs"></nav>
+    <div id="screen" class="operational-content" aria-live="polite">
+      <p class="loading">Loading the review round…</p>
+    </div>
+  </main>
+</div>
+
+<dialog class="demo-settings-dialog" id="settings" aria-labelledby="settings-title">
+  <header class="dialog-heading">
+    <div><h2 id="settings-title">Demo settings</h2><p>Local identities and synthetic data</p></div>
+    <button type="button" class="icon-button" data-close aria-label="Close demo settings">
+      <svg class="icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/assets/icons/sprite.svg#close"></use></svg>
+    </button>
+  </header>
+  <label>Demo identity<select id="user"></select></label>
+  <p class="help-text">Identity is a demo header, not authentication. The server checks each role.</p>
+  <label>Demo clock<input id="clock" readonly></label>
+  <p class="help-text">Events after the clock have not happened yet.</p>
+  <div class="actions"><button type="button" class="primary" data-close>Done</button></div>
+</dialog>
+
+<dialog class="demo-settings-dialog" id="notices" aria-labelledby="notices-title">
+  <header class="dialog-heading">
+    <div><h2 id="notices-title">Notices</h2><p id="notices-for"></p></div>
+    <button type="button" class="icon-button" data-close aria-label="Close notices">
+      <svg class="icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/assets/icons/sprite.svg#close"></use></svg>
+    </button>
+  </header>
+  <div id="notice-list"></div>
+</dialog>
 </body>
 </html>
