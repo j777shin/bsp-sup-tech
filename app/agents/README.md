@@ -21,6 +21,12 @@ Every run carries a step-by-step trace and input hashes. It never decides anythi
   - checking every new citation. A passage citation counts only if the passage exists, asserts the cited fact, and belongs to the same bank.
 - **Interpretation** goes through a provider with two methods: `extract_asks(text)` and `judge_narrative(topic, new_text)`. `RulesProvider` is the offline baseline: keyword rules for asks, and word coverage for narrative. A model-backed provider (for example Azure OpenAI, as in the main prototype's `ai_provider.py`) can replace it without changing the checks or the scoring.
 
+**Across rounds and amended returns.** Two optional inputs:
+- `changed_citations` is a list of citation ids whose figure differs in the amended return. With it, the agent warns only where a finding's evidence cites a changed figure ("Cites a figure from … that changed in …"). Without it, the agent warns wherever a citation points to a replaced return.
+- `earlier` holds the earlier versions of the same assessment. A comment carried over from round 1 is judged against the version it was written on (v1), not against the version just returned (v2). The run records their hashes under `inputs.earlier`.
+
+The asks reader also understands more verbs: use, refresh, describe, discuss, note, mention, clarify, expand, quantify, assess, set, replace, link and justify. Round 2's new comment C10 needed "use".
+
 **Limits it keeps.**
 - It doesn't change its inputs, and the evaluation checks this.
 - It doesn't take the preparer's response as evidence. It flags a response that claims a fix the versions don't show.
@@ -32,7 +38,7 @@ Every run carries a step-by-step trace and input hashes. It never decides anythi
 python3 tools/eval/eval_comment_resolution.py
 ```
 
-This scores the agent against the S4 gold labels in `data/synthetic/casework`, plus eight perturbation cases. Each case changes one input and states what should change:
+This scores the agent against the S4 gold labels in `data/synthetic/casework`, plus nine perturbation cases. Each case changes one input and states what should change:
 
 | Case | Input change | What should happen |
 |---|---|---|
@@ -43,6 +49,7 @@ This scores the agent against the S4 gold labels in `data/synthetic/casework`, p
 | P5 | Meeting notes on record | C9 can be judged |
 | P6 | Meeting notes on record, and v2 answers C9 | C9 is resolved |
 | P7 | After the S2 amendment | Evidence citing the locked v1 return is flagged stale |
+| P7b | After the amendment, with the list of figures that changed | Only C5 (ROA, credit cost) and C6 (coverage) are flagged, because their evidence cites a changed figure |
 | P8 | A version pair that doesn't match | The run fails |
 
 The results go to `data/eval/comment_resolution/`: `report.md`, plus `run_S4.json`, the gold-case run record, ready for the app to use as a fixture.
