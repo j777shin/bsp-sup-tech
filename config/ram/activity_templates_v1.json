@@ -1,0 +1,38 @@
+{
+  "version": "ram-activity-templates-v1",
+  "status": "synthetic",
+  "note": "Significant activities per peer group, for the synthetic RAMs. Group ids, node kinds and risk-area ids follow BSP's Sample RAM JSON 4.0. Lending activities are tied to FRP SCH 11A sectors so their importance follows the loan book. Importance (1 to 4) from a lending activity's share of gross loans: 4 from 30%, 3 from 15%, 2 from 5%, else 1. ALM and bank-wide rows are fixed at 4, as in the sample.",
+  "groups": {
+    "type-institutional-commercial-banking": {"name": "Institutional/Commercial Banking", "typeId": "institutional-commercial-banking"},
+    "type-retail-banking": {"name": "Retail Banking", "typeId": "retail-banking"},
+    "type-treasury": {"name": "Treasury", "typeId": "treasury"},
+    "alm": {"name": "Asset Liability Management", "typeId": "alm", "importance": 4, "importanceMode": "fixed"},
+    "bank-wide-risks": {"name": "Bank-Wide Risks", "typeId": "bank-wide-risks", "importanceMode": "not-applicable"}
+  },
+  "importance_bands": [[0.30, 4], [0.15, 3], [0.05, 2], [0.0, 1]],
+  "fixed": [
+    {"key": "liquidity", "id": "alm-liquidity", "name": "Liquidity", "parent": "alm", "nodeKind": "assessment", "riskAreaIds": ["liquidity"], "importance": 4},
+    {"key": "irrbb", "id": "alm-irrbb", "name": "IRRBB", "parent": "alm", "nodeKind": "assessment", "riskAreaIds": ["irrbb"], "importance": 4},
+    {"key": "mltfpf", "id": "mltfpf", "name": "Money Laundering / Terrorist / Proliferation Financing", "parent": "bank-wide-risks", "nodeKind": "assessment", "riskAreaIds": ["bank-wide"], "importance": 4}
+  ],
+  "peer_groups": {
+    "UKB": [
+      {"key": "corporate", "name": "Corporate Loans", "parent": "type-institutional-commercial-banking", "sectors": ["corp", "cts", "gov", "other_ind"], "riskAreaIds": ["credit", "operational", "market-conduct"]},
+      {"key": "sme", "name": "SME Loans", "parent": "type-institutional-commercial-banking", "sectors": ["sme", "micro", "agri"], "riskAreaIds": ["credit", "operational", "market-conduct"]},
+      {"key": "consumer", "name": "Consumer Loans", "parent": "type-retail-banking", "sectors": ["personal", "housing"], "riskAreaIds": ["credit", "operational", "market-conduct"]},
+      {"key": "treasury", "name": "Securities and Trading", "parent": "type-treasury", "sectors": [], "riskAreaIds": ["market", "operational"], "importance": 3}
+    ],
+    "TB": [
+      {"key": "sme", "name": "SME Loans", "parent": "type-institutional-commercial-banking", "sectors": ["sme", "micro", "agri"], "riskAreaIds": ["credit", "operational", "market-conduct"]},
+      {"key": "corporate", "name": "Corporate Loans", "parent": "type-institutional-commercial-banking", "sectors": ["corp", "cts", "gov", "other_ind"], "riskAreaIds": ["credit", "operational", "market-conduct"]},
+      {"key": "salary", "name": "Salary and Personal Loans", "parent": "type-retail-banking", "sectors": ["personal"], "riskAreaIds": ["credit", "operational", "market-conduct"]},
+      {"key": "housing", "name": "Housing Loans", "parent": "type-retail-banking", "sectors": ["housing"], "riskAreaIds": ["credit", "operational", "market-conduct"]}
+    ],
+    "RCB": [
+      {"key": "agri", "name": "Agricultural Loans", "parent": "type-institutional-commercial-banking", "sectors": ["agri"], "riskAreaIds": ["credit", "operational", "market-conduct"]},
+      {"key": "micro", "name": "Microfinance", "parent": "type-retail-banking", "sectors": ["micro"], "riskAreaIds": ["credit", "operational", "market-conduct"]},
+      {"key": "sme", "name": "SME Loans", "parent": "type-institutional-commercial-banking", "sectors": ["sme", "corp", "cts", "gov", "other_ind"], "riskAreaIds": ["credit", "operational", "market-conduct"]},
+      {"key": "consumer", "name": "Consumer Loans", "parent": "type-retail-banking", "sectors": ["personal", "housing"], "riskAreaIds": ["credit", "operational", "market-conduct"]}
+    ]
+  }
+}

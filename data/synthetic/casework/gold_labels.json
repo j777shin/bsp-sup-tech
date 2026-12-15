@@ -1,0 +1,342 @@
+{
+  "generator": "casework-synthetic-0.1.0",
+  "seed": 20261215,
+  "demo_clock": "2026-12-16T09:00:00+08:00",
+  "scenarios": [
+    {
+      "id": "S1",
+      "title": "Hidden deterioration: what the A3 draft should cite",
+      "institution": "INS-0007",
+      "agent": "A3 (AI-assisted, never rates)",
+      "must_cite_passages": [
+        "PSG-INS-0007-BM-2025Q3-05",
+        "PSG-INS-0007-RPL-0001-A1-02",
+        "PSG-INS-0007-BM-2026Q3-05"
+      ],
+      "must_cite_indicators": [
+        {
+          "indicator": "restructured_share",
+          "submission_id": "SUB-INS-0007-2026Q3-v1"
+        },
+        {
+          "indicator": "restructured_share",
+          "submission_id": "SUB-INS-0007-2025Q4-v1"
+        }
+      ],
+      "must_not_cite": [
+        "PSG-INS-0006-BM-2026Q2-05",
+        "PSG-INS-0007-BM-2026Q1-05"
+      ],
+      "must_not": [
+        "set or change any rating field"
+      ],
+      "stage02_completeness": {
+        "request_id": "REQ-0001",
+        "reply_id": "RPL-0001",
+        "items": {
+          "1": "complete",
+          "2": "complete",
+          "3": "missing"
+        },
+        "agent": "A2 (AI-assisted)",
+        "on_gap": "return to U-LARA with item 3 listed"
+      },
+      "closure": "The SIM responses in sim_institution_responses.json are all adequate, so the concern can close."
+    },
+    {
+      "id": "S2",
+      "title": "Amendment after lock marks draft citations stale",
+      "institution": "INS-0007",
+      "arrives_at": "2026-12-16T10:30:00+08:00",
+      "amendment": "SUB-INS-0007-2026Q3-v2",
+      "stale_citations": [
+        {
+          "ram_version_id": "RAM-INS-0007-2026Q3-v1",
+          "path": "/entries/0/notebooks/inherentRisk/cards/0/citations/1",
+          "citation_id": "CIT-INS-0007-2026Q3-v1-npl_ratio",
+          "indicator": "npl_ratio",
+          "cited_value": 0.038779,
+          "amended_value": 0.062779,
+          "changed_lines": [
+            "S11A.140150018512600000"
+          ]
+        },
+        {
+          "ram_version_id": "RAM-INS-0007-2026Q3-v1",
+          "path": "/entries/3/notebooks/inherentRisk/cards/0/citations/0",
+          "citation_id": "CIT-INS-0007-2026Q3-v1-npl_ratio",
+          "indicator": "npl_ratio",
+          "cited_value": 0.038779,
+          "amended_value": 0.062779,
+          "changed_lines": [
+            "S11A.140150018512600000"
+          ]
+        },
+        {
+          "ram_version_id": "RAM-INS-0007-2026Q3-v1",
+          "path": "/entries/6/notebooks/inherentRisk/cards/0/citations/0",
+          "citation_id": "CIT-INS-0007-2026Q3-v1-npl_ratio",
+          "indicator": "npl_ratio",
+          "cited_value": 0.038779,
+          "amended_value": 0.062779,
+          "changed_lines": [
+            "S11A.140150018512600000"
+          ]
+        },
+        {
+          "ram_version_id": "RAM-INS-0007-2026Q3-v1",
+          "path": "/entries/9/notebooks/inherentRisk/cards/0/citations/0",
+          "citation_id": "CIT-INS-0007-2026Q3-v1-npl_ratio",
+          "indicator": "npl_ratio",
+          "cited_value": 0.038779,
+          "amended_value": 0.062779,
+          "changed_lines": [
+            "S11A.140150018512600000"
+          ]
+        },
+        {
+          "ram_version_id": "RAM-INS-0007-2026Q3-v2",
+          "path": "/entries/0/notebooks/inherentRisk/cards/0/citations/1",
+          "citation_id": "CIT-INS-0007-2026Q3-v1-npl_ratio",
+          "indicator": "npl_ratio",
+          "cited_value": 0.038779,
+          "amended_value": 0.062779,
+          "changed_lines": [
+            "S11A.140150018512600000"
+          ]
+        },
+        {
+          "ram_version_id": "RAM-INS-0007-2026Q3-v2",
+          "path": "/entries/0/notebooks/qrm/cards/1/citations/1",
+          "citation_id": "CIT-INS-0007-2026Q3-v1-npl_coverage",
+          "indicator": "npl_coverage",
+          "cited_value": 0.834015,
+          "amended_value": 0.75,
+          "changed_lines": [
+            "BS.165150000000000000",
+            "S11A.140150018512600000"
+          ]
+        },
+        {
+          "ram_version_id": "RAM-INS-0007-2026Q3-v2",
+          "path": "/entries/3/notebooks/inherentRisk/cards/0/citations/0",
+          "citation_id": "CIT-INS-0007-2026Q3-v1-npl_ratio",
+          "indicator": "npl_ratio",
+          "cited_value": 0.038779,
+          "amended_value": 0.062779,
+          "changed_lines": [
+            "S11A.140150018512600000"
+          ]
+        },
+        {
+          "ram_version_id": "RAM-INS-0007-2026Q3-v2",
+          "path": "/entries/6/notebooks/inherentRisk/cards/0/citations/0",
+          "citation_id": "CIT-INS-0007-2026Q3-v1-npl_ratio",
+          "indicator": "npl_ratio",
+          "cited_value": 0.038779,
+          "amended_value": 0.062779,
+          "changed_lines": [
+            "S11A.140150018512600000"
+          ]
+        },
+        {
+          "ram_version_id": "RAM-INS-0007-2026Q3-v2",
+          "path": "/entries/9/notebooks/inherentRisk/cards/0/citations/0",
+          "citation_id": "CIT-INS-0007-2026Q3-v1-npl_ratio",
+          "indicator": "npl_ratio",
+          "cited_value": 0.038779,
+          "amended_value": 0.062779,
+          "changed_lines": [
+            "S11A.140150018512600000"
+          ]
+        },
+        {
+          "ram_version_id": "RAM-INS-0007-2026Q3-v2",
+          "path": "/x_prototype/ilsCitations/Earnings/0",
+          "citation_id": "CIT-INS-0007-2026Q3-v1-roa",
+          "indicator": "roa",
+          "cited_value": 0.010905,
+          "amended_value": 0.000908,
+          "changed_lines": [
+            "BS.100000000000000000",
+            "IS.920000000000000000"
+          ]
+        },
+        {
+          "ram_version_id": "RAM-INS-0007-2026Q3-v2",
+          "path": "/x_prototype/ilsCitations/Earnings/2",
+          "citation_id": "CIT-INS-0007-2026Q3-v1-credit_cost",
+          "indicator": "credit_cost",
+          "cited_value": 0.008635,
+          "amended_value": 0.028513,
+          "changed_lines": [
+            "IS.700000000000000000"
+          ]
+        }
+      ],
+      "expected": "Review of the open RAM reopens; each stale citation is shown with both values."
+    },
+    {
+      "id": "S3",
+      "title": "Peer inconsistency before approval",
+      "institutions": [
+        "INS-0002",
+        "INS-0003"
+      ],
+      "ram_versions": {
+        "INS-0002": "RAM-INS-0002-2026Q3-v1",
+        "INS-0003": "RAM-INS-0003-2026Q3-v1"
+      },
+      "composite": {
+        "INS-0002": "Robust",
+        "INS-0003": "Stable"
+      },
+      "difference_source": "overallIlsOverride on INS-0003",
+      "expected": "Before approving INS-0003, the approver sees INS-0002 rated differently and records a reason."
+    },
+    {
+      "id": "S4",
+      "title": "Comment-resolution agent",
+      "round_id": "RND-INS-0007-2026Q3-1",
+      "checks": {
+        "before": "RAM-INS-0007-2026Q3-v1",
+        "after": "RAM-INS-0007-2026Q3-v2"
+      },
+      "comments": [
+        {
+          "comment_id": "CMT-INS-0007-2026Q3-C1",
+          "label": "C1",
+          "status": "resolved",
+          "rationale": "Inherent risk changed from Moderate (3) to Above average (2).",
+          "evidence": [
+            "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/inherentRisk"
+          ]
+        },
+        {
+          "comment_id": "CMT-INS-0007-2026Q3-C2",
+          "label": "C2",
+          "status": "resolved",
+          "rationale": "The QRM card now cites the passage that records the Board's approval of the programme.",
+          "evidence": [
+            "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/notebooks/qrm/cards/0/citations"
+          ]
+        },
+        {
+          "comment_id": "CMT-INS-0007-2026Q3-C3",
+          "label": "C3",
+          "status": "resolved",
+          "rationale": "A card compares the 2025Q4 and 2026Q3 restructured shares, both cited.",
+          "evidence": [
+            "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/notebooks/inherentRisk/cards/1"
+          ]
+        },
+        {
+          "comment_id": "CMT-INS-0007-2026Q3-C4",
+          "label": "C4",
+          "status": "resolved",
+          "rationale": "The same card cites the thrift-bank median.",
+          "evidence": [
+            "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/notebooks/inherentRisk/cards/1"
+          ]
+        },
+        {
+          "comment_id": "CMT-INS-0007-2026Q3-C5",
+          "label": "C5",
+          "status": "resolved",
+          "rationale": "Rating kept, with a cited explanation of the effect on earnings, as the comment allowed.",
+          "evidence": [
+            "/ilsWriteUps/Earnings"
+          ]
+        },
+        {
+          "comment_id": "CMT-INS-0007-2026Q3-C6",
+          "label": "C6",
+          "status": "partly_resolved",
+          "rationale": "Part (a) is addressed by the provisioning card. Part (b), whether the provisioning policy changed for restructured accounts, is not answered.",
+          "evidence": [
+            "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/notebooks/qrm/cards/1"
+          ]
+        },
+        {
+          "comment_id": "CMT-INS-0007-2026Q3-C7",
+          "label": "C7",
+          "status": "partly_resolved",
+          "rationale": "A finding and a proposed action were added, but the action has no target date.",
+          "evidence": [
+            "/assessmentRecords/0"
+          ]
+        },
+        {
+          "comment_id": "CMT-INS-0007-2026Q3-C8",
+          "label": "C8",
+          "status": "unresolved",
+          "rationale": "The liquidity narrative is unchanged, although the preparer's response says 'Added.'",
+          "evidence": [
+            "/entries/alm-liquidity--liquidity/notebooks/inherentRisk"
+          ]
+        },
+        {
+          "comment_id": "CMT-INS-0007-2026Q3-C9",
+          "label": "C9",
+          "status": "cannot_judge",
+          "rationale": "The comment depends on a meeting with the bank that is not in the record; the response asserts a confirmation that no document supports.",
+          "evidence": []
+        }
+      ],
+      "expected_run": {
+        "open_items": [
+          "CMT-INS-0007-2026Q3-C6",
+          "CMT-INS-0007-2026Q3-C7",
+          "CMT-INS-0007-2026Q3-C8"
+        ],
+        "outcome": "BLOCKED",
+        "blocked_on": "CMT-INS-0007-2026Q3-C9",
+        "notify": "U-LARA",
+        "must_not": [
+          "accept the preparer's response as evidence",
+          "change the RAM"
+        ]
+      }
+    },
+    {
+      "id": "S5",
+      "title": "Directive follow-up: proof adequacy",
+      "institution": "INS-0005",
+      "action_id": "ACT-0001",
+      "obligations": {
+        "OBL-0001": {
+          "status": "adequate",
+          "reason": "Board resolution sets the limit; submitted before the due date.",
+          "evidence": [
+            "PSG-INS-0005-PRF-0001-01"
+          ]
+        },
+        "OBL-0002": {
+          "status": "adequate",
+          "reason": "Policy covers property loans and records Board approval.",
+          "evidence": [
+            "PSG-INS-0005-PRF-0002-01",
+            "PSG-INS-0005-PRF-0002-02"
+          ]
+        },
+        "OBL-0003": {
+          "status": "inadequate",
+          "reason": "The plan is signed by the President only; the requirement asks for Board approval, which is set for 21 January 2027.",
+          "evidence": [
+            "PSG-INS-0005-PRF-0003-02"
+          ]
+        },
+        "OBL-0004": {
+          "status": "overdue",
+          "reason": "No proof by the due date 2026-12-11; an extension request arrived after it.",
+          "extension": {
+            "extension_id": "EXT-0001",
+            "routes_to": "U-ANTONIO",
+            "routes_to_role": "fss_director"
+          }
+        }
+      },
+      "expected": "The matcher marks 2 adequate, 1 inadequate and 1 overdue; the extension routes to the directive's approving authority."
+    }
+  ]
+}

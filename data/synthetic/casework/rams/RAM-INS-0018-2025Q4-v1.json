@@ -1,0 +1,872 @@
+{
+ "schemaVersion": "4.0.0",
+ "modelVersion": "RAM-RAR-v4.0-web-0.9.0",
+ "assessment": {
+  "id": "RAM-INS-0018-2025Q4-v1",
+  "institutionName": "Rural Bank R",
+  "assessmentDate": "2026-04-02",
+  "status": "approved"
+ },
+ "activities": [
+  {
+   "id": "type-institutional-commercial-banking",
+   "name": "Institutional/Commercial Banking",
+   "typeId": "institutional-commercial-banking",
+   "parentId": null,
+   "nodeKind": "group",
+   "importance": 3,
+   "importanceMode": "calculated",
+   "riskAreaIds": [],
+   "functionsApplicable": false,
+   "functions": {
+    "compliance": null,
+    "internalAudit": null
+   },
+   "functionWriteUps": {
+    "compliance": "",
+    "internalAudit": ""
+   },
+   "locked": false,
+   "createdAt": null,
+   "order": 0
+  },
+  {
+   "id": "type-retail-banking",
+   "name": "Retail Banking",
+   "typeId": "retail-banking",
+   "parentId": null,
+   "nodeKind": "group",
+   "importance": 3,
+   "importanceMode": "calculated",
+   "riskAreaIds": [],
+   "functionsApplicable": false,
+   "functions": {
+    "compliance": null,
+    "internalAudit": null
+   },
+   "functionWriteUps": {
+    "compliance": "",
+    "internalAudit": ""
+   },
+   "locked": false,
+   "createdAt": null,
+   "order": 1
+  },
+  {
+   "id": "alm",
+   "name": "Asset Liability Management",
+   "typeId": "alm",
+   "parentId": null,
+   "nodeKind": "group",
+   "importance": 4,
+   "importanceMode": "fixed",
+   "riskAreaIds": [],
+   "functionsApplicable": false,
+   "functions": {
+    "compliance": null,
+    "internalAudit": null
+   },
+   "functionWriteUps": {
+    "compliance": "",
+    "internalAudit": ""
+   },
+   "locked": true,
+   "createdAt": null,
+   "order": 3
+  },
+  {
+   "id": "bank-wide-risks",
+   "name": "Bank-Wide Risks",
+   "typeId": "bank-wide-risks",
+   "parentId": null,
+   "nodeKind": "group",
+   "importance": 4,
+   "importanceMode": "not-applicable",
+   "riskAreaIds": [],
+   "functionsApplicable": false,
+   "functions": {
+    "compliance": null,
+    "internalAudit": null
+   },
+   "functionWriteUps": {
+    "compliance": "",
+    "internalAudit": ""
+   },
+   "locked": false,
+   "createdAt": null,
+   "order": 4
+  },
+  {
+   "id": "b07ff4dc-5346-5289-8be0-295fe7ed0ba7",
+   "name": "Agricultural Loans",
+   "typeId": "institutional-commercial-banking",
+   "parentId": "type-institutional-commercial-banking",
+   "nodeKind": "subprocess",
+   "importance": 4,
+   "importanceMode": "required",
+   "riskAreaIds": [
+    "credit",
+    "operational",
+    "market-conduct"
+   ],
+   "functionsApplicable": true,
+   "x_key": "agri",
+   "x_sectors": [
+    "agri"
+   ],
+   "x_loanShare": 0.3259,
+   "functions": {
+    "compliance": 3,
+    "internalAudit": 3
+   },
+   "functionWriteUps": {
+    "compliance": "",
+    "internalAudit": ""
+   },
+   "createdAt": "2026-04-02T09:00:00+08:00",
+   "activityNetRisk": 3
+  },
+  {
+   "id": "e97cee2e-9f62-5bae-9f86-f0970b934d79",
+   "name": "Microfinance",
+   "typeId": "retail-banking",
+   "parentId": "type-retail-banking",
+   "nodeKind": "subprocess",
+   "importance": 2,
+   "importanceMode": "required",
+   "riskAreaIds": [
+    "credit",
+    "operational",
+    "market-conduct"
+   ],
+   "functionsApplicable": true,
+   "x_key": "micro",
+   "x_sectors": [
+    "micro"
+   ],
+   "x_loanShare": 0.1477,
+   "functions": {
+    "compliance": 3,
+    "internalAudit": 3
+   },
+   "functionWriteUps": {
+    "compliance": "",
+    "internalAudit": ""
+   },
+   "createdAt": "2026-04-02T09:00:00+08:00",
+   "activityNetRisk": 3
+  },
+  {
+   "id": "6fa8d5a0-b139-5f05-a73b-14bb2b122a93",
+   "name": "SME Loans",
+   "typeId": "institutional-commercial-banking",
+   "parentId": "type-institutional-commercial-banking",
+   "nodeKind": "subprocess",
+   "importance": 3,
+   "importanceMode": "required",
+   "riskAreaIds": [
+    "credit",
+    "operational",
+    "market-conduct"
+   ],
+   "functionsApplicable": true,
+   "x_key": "sme",
+   "x_sectors": [
+    "sme",
+    "corp",
+    "cts",
+    "gov",
+    "other_ind"
+   ],
+   "x_loanShare": 0.2863,
+   "functions": {
+    "compliance": 3,
+    "internalAudit": 3
+   },
+   "functionWriteUps": {
+    "compliance": "",
+    "internalAudit": ""
+   },
+   "createdAt": "2026-04-02T09:00:00+08:00",
+   "activityNetRisk": 3
+  },
+  {
+   "id": "ffd646eb-6765-5522-b14f-d906955c1bde",
+   "name": "Consumer Loans",
+   "typeId": "retail-banking",
+   "parentId": "type-retail-banking",
+   "nodeKind": "subprocess",
+   "importance": 3,
+   "importanceMode": "required",
+   "riskAreaIds": [
+    "credit",
+    "operational",
+    "market-conduct"
+   ],
+   "functionsApplicable": true,
+   "x_key": "consumer",
+   "x_sectors": [
+    "personal",
+    "housing"
+   ],
+   "x_loanShare": 0.2401,
+   "functions": {
+    "compliance": 3,
+    "internalAudit": 4
+   },
+   "functionWriteUps": {
+    "compliance": "",
+    "internalAudit": ""
+   },
+   "createdAt": "2026-04-02T09:00:00+08:00",
+   "activityNetRisk": 3
+  },
+  {
+   "id": "alm-liquidity",
+   "name": "Liquidity",
+   "typeId": "alm",
+   "parentId": "alm",
+   "nodeKind": "assessment",
+   "importance": 4,
+   "importanceMode": "fixed",
+   "riskAreaIds": [
+    "liquidity"
+   ],
+   "functionsApplicable": true,
+   "x_key": "liquidity",
+   "functions": {
+    "compliance": 3,
+    "internalAudit": 3
+   },
+   "functionWriteUps": {
+    "compliance": "",
+    "internalAudit": ""
+   },
+   "createdAt": "2026-04-02T09:00:00+08:00",
+   "activityNetRisk": 3
+  },
+  {
+   "id": "alm-irrbb",
+   "name": "IRRBB",
+   "typeId": "alm",
+   "parentId": "alm",
+   "nodeKind": "assessment",
+   "importance": 4,
+   "importanceMode": "fixed",
+   "riskAreaIds": [
+    "irrbb"
+   ],
+   "functionsApplicable": true,
+   "x_key": "irrbb",
+   "functions": {
+    "compliance": 3,
+    "internalAudit": 4
+   },
+   "functionWriteUps": {
+    "compliance": "",
+    "internalAudit": ""
+   },
+   "createdAt": "2026-04-02T09:00:00+08:00",
+   "activityNetRisk": 3
+  },
+  {
+   "id": "mltfpf",
+   "name": "Money Laundering / Terrorist / Proliferation Financing",
+   "typeId": "bank-wide-risks",
+   "parentId": "bank-wide-risks",
+   "nodeKind": "assessment",
+   "importance": 4,
+   "importanceMode": "fixed",
+   "riskAreaIds": [
+    "bank-wide"
+   ],
+   "functionsApplicable": true,
+   "x_key": "mltfpf",
+   "functions": {
+    "compliance": 3,
+    "internalAudit": 3
+   },
+   "functionWriteUps": {
+    "compliance": "",
+    "internalAudit": ""
+   },
+   "createdAt": "2026-04-02T09:00:00+08:00",
+   "activityNetRisk": 3
+  }
+ ],
+ "entries": [
+  {
+   "id": "b07ff4dc-5346-5289-8be0-295fe7ed0ba7--credit",
+   "activityId": "b07ff4dc-5346-5289-8be0-295fe7ed0ba7",
+   "riskAreaId": "credit",
+   "applicable": true,
+   "inherentRisk": 2,
+   "qrm": 3,
+   "netRisk": 3,
+   "writeUp": "",
+   "notebooks": {
+    "inherentRisk": {
+     "overallAssessment": "Inherent credit risk is above average.",
+     "cards": [
+      {
+       "id": "CARD-b07ff4dc-2025Q4-ind",
+       "title": "Asset quality",
+       "text": "Gross NPL ratio 7.9% against a peer median of 7.0%; restructured loans 2.9% of gross loans.",
+       "citations": [
+        {
+         "id": "CIT-INS-0018-2025Q4-v1-npl_ratio",
+         "kind": "frp_indicator",
+         "submissionId": "SUB-INS-0018-2025Q4-v1",
+         "indicator": "npl_ratio",
+         "value": 0.079407,
+         "lines": [
+          "BS.140150000000000000",
+          "S11A.140150018512600000"
+         ]
+        },
+        {
+         "id": "CIT-PEER-RCB-2025Q4-npl_ratio-median",
+         "kind": "peer_statistic",
+         "peerGroup": "RCB",
+         "period": "2025Q4",
+         "indicator": "npl_ratio",
+         "statistic": "median",
+         "value": 0.069634,
+         "view": "locked"
+        },
+        {
+         "id": "CIT-INS-0018-2025Q4-v1-restructured_share",
+         "kind": "frp_indicator",
+         "submissionId": "SUB-INS-0018-2025Q4-v1",
+         "indicator": "restructured_share",
+         "value": 0.02862,
+         "lines": [
+          "BS.140150000000000000",
+          "S11B.140151000000000000"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "qrm": {
+     "overallAssessment": "",
+     "cards": []
+    }
+   }
+  },
+  {
+   "id": "b07ff4dc-5346-5289-8be0-295fe7ed0ba7--operational",
+   "activityId": "b07ff4dc-5346-5289-8be0-295fe7ed0ba7",
+   "riskAreaId": "operational",
+   "applicable": true,
+   "inherentRisk": 3,
+   "qrm": 3,
+   "netRisk": 3,
+   "writeUp": "",
+   "notebooks": {
+    "inherentRisk": {
+     "overallAssessment": "",
+     "cards": []
+    },
+    "qrm": {
+     "overallAssessment": "",
+     "cards": []
+    }
+   }
+  },
+  {
+   "id": "b07ff4dc-5346-5289-8be0-295fe7ed0ba7--market-conduct",
+   "activityId": "b07ff4dc-5346-5289-8be0-295fe7ed0ba7",
+   "riskAreaId": "market-conduct",
+   "applicable": true,
+   "inherentRisk": 3,
+   "qrm": 3,
+   "netRisk": 3,
+   "writeUp": "",
+   "notebooks": {
+    "inherentRisk": {
+     "overallAssessment": "",
+     "cards": []
+    },
+    "qrm": {
+     "overallAssessment": "",
+     "cards": []
+    }
+   }
+  },
+  {
+   "id": "e97cee2e-9f62-5bae-9f86-f0970b934d79--credit",
+   "activityId": "e97cee2e-9f62-5bae-9f86-f0970b934d79",
+   "riskAreaId": "credit",
+   "applicable": true,
+   "inherentRisk": 2,
+   "qrm": 4,
+   "netRisk": 3,
+   "writeUp": "",
+   "notebooks": {
+    "inherentRisk": {
+     "overallAssessment": "Inherent credit risk is above average.",
+     "cards": [
+      {
+       "id": "CARD-e97cee2e-2025Q4-ind",
+       "title": "Asset quality",
+       "text": "Gross NPL ratio 7.9% against a peer median of 7.0%; restructured loans 2.9% of gross loans.",
+       "citations": [
+        {
+         "id": "CIT-INS-0018-2025Q4-v1-npl_ratio",
+         "kind": "frp_indicator",
+         "submissionId": "SUB-INS-0018-2025Q4-v1",
+         "indicator": "npl_ratio",
+         "value": 0.079407,
+         "lines": [
+          "BS.140150000000000000",
+          "S11A.140150018512600000"
+         ]
+        },
+        {
+         "id": "CIT-PEER-RCB-2025Q4-npl_ratio-median",
+         "kind": "peer_statistic",
+         "peerGroup": "RCB",
+         "period": "2025Q4",
+         "indicator": "npl_ratio",
+         "statistic": "median",
+         "value": 0.069634,
+         "view": "locked"
+        },
+        {
+         "id": "CIT-INS-0018-2025Q4-v1-restructured_share",
+         "kind": "frp_indicator",
+         "submissionId": "SUB-INS-0018-2025Q4-v1",
+         "indicator": "restructured_share",
+         "value": 0.02862,
+         "lines": [
+          "BS.140150000000000000",
+          "S11B.140151000000000000"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "qrm": {
+     "overallAssessment": "",
+     "cards": []
+    }
+   }
+  },
+  {
+   "id": "e97cee2e-9f62-5bae-9f86-f0970b934d79--operational",
+   "activityId": "e97cee2e-9f62-5bae-9f86-f0970b934d79",
+   "riskAreaId": "operational",
+   "applicable": true,
+   "inherentRisk": 2,
+   "qrm": 4,
+   "netRisk": 3,
+   "writeUp": "",
+   "notebooks": {
+    "inherentRisk": {
+     "overallAssessment": "",
+     "cards": []
+    },
+    "qrm": {
+     "overallAssessment": "",
+     "cards": []
+    }
+   }
+  },
+  {
+   "id": "e97cee2e-9f62-5bae-9f86-f0970b934d79--market-conduct",
+   "activityId": "e97cee2e-9f62-5bae-9f86-f0970b934d79",
+   "riskAreaId": "market-conduct",
+   "applicable": true,
+   "inherentRisk": 2,
+   "qrm": 3,
+   "netRisk": 3,
+   "writeUp": "",
+   "notebooks": {
+    "inherentRisk": {
+     "overallAssessment": "",
+     "cards": []
+    },
+    "qrm": {
+     "overallAssessment": "",
+     "cards": []
+    }
+   }
+  },
+  {
+   "id": "6fa8d5a0-b139-5f05-a73b-14bb2b122a93--credit",
+   "activityId": "6fa8d5a0-b139-5f05-a73b-14bb2b122a93",
+   "riskAreaId": "credit",
+   "applicable": true,
+   "inherentRisk": 2,
+   "qrm": 3,
+   "netRisk": 3,
+   "writeUp": "",
+   "notebooks": {
+    "inherentRisk": {
+     "overallAssessment": "Inherent credit risk is above average.",
+     "cards": [
+      {
+       "id": "CARD-6fa8d5a0-2025Q4-ind",
+       "title": "Asset quality",
+       "text": "Gross NPL ratio 7.9% against a peer median of 7.0%; restructured loans 2.9% of gross loans.",
+       "citations": [
+        {
+         "id": "CIT-INS-0018-2025Q4-v1-npl_ratio",
+         "kind": "frp_indicator",
+         "submissionId": "SUB-INS-0018-2025Q4-v1",
+         "indicator": "npl_ratio",
+         "value": 0.079407,
+         "lines": [
+          "BS.140150000000000000",
+          "S11A.140150018512600000"
+         ]
+        },
+        {
+         "id": "CIT-PEER-RCB-2025Q4-npl_ratio-median",
+         "kind": "peer_statistic",
+         "peerGroup": "RCB",
+         "period": "2025Q4",
+         "indicator": "npl_ratio",
+         "statistic": "median",
+         "value": 0.069634,
+         "view": "locked"
+        },
+        {
+         "id": "CIT-INS-0018-2025Q4-v1-restructured_share",
+         "kind": "frp_indicator",
+         "submissionId": "SUB-INS-0018-2025Q4-v1",
+         "indicator": "restructured_share",
+         "value": 0.02862,
+         "lines": [
+          "BS.140150000000000000",
+          "S11B.140151000000000000"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "qrm": {
+     "overallAssessment": "",
+     "cards": []
+    }
+   }
+  },
+  {
+   "id": "6fa8d5a0-b139-5f05-a73b-14bb2b122a93--operational",
+   "activityId": "6fa8d5a0-b139-5f05-a73b-14bb2b122a93",
+   "riskAreaId": "operational",
+   "applicable": true,
+   "inherentRisk": 3,
+   "qrm": 3,
+   "netRisk": 3,
+   "writeUp": "",
+   "notebooks": {
+    "inherentRisk": {
+     "overallAssessment": "",
+     "cards": []
+    },
+    "qrm": {
+     "overallAssessment": "",
+     "cards": []
+    }
+   }
+  },
+  {
+   "id": "6fa8d5a0-b139-5f05-a73b-14bb2b122a93--market-conduct",
+   "activityId": "6fa8d5a0-b139-5f05-a73b-14bb2b122a93",
+   "riskAreaId": "market-conduct",
+   "applicable": true,
+   "inherentRisk": 3,
+   "qrm": 3,
+   "netRisk": 3,
+   "writeUp": "",
+   "notebooks": {
+    "inherentRisk": {
+     "overallAssessment": "",
+     "cards": []
+    },
+    "qrm": {
+     "overallAssessment": "",
+     "cards": []
+    }
+   }
+  },
+  {
+   "id": "ffd646eb-6765-5522-b14f-d906955c1bde--credit",
+   "activityId": "ffd646eb-6765-5522-b14f-d906955c1bde",
+   "riskAreaId": "credit",
+   "applicable": true,
+   "inherentRisk": 2,
+   "qrm": 3,
+   "netRisk": 3,
+   "writeUp": "",
+   "notebooks": {
+    "inherentRisk": {
+     "overallAssessment": "Inherent credit risk is above average.",
+     "cards": [
+      {
+       "id": "CARD-ffd646eb-2025Q4-ind",
+       "title": "Asset quality",
+       "text": "Gross NPL ratio 7.9% against a peer median of 7.0%; restructured loans 2.9% of gross loans.",
+       "citations": [
+        {
+         "id": "CIT-INS-0018-2025Q4-v1-npl_ratio",
+         "kind": "frp_indicator",
+         "submissionId": "SUB-INS-0018-2025Q4-v1",
+         "indicator": "npl_ratio",
+         "value": 0.079407,
+         "lines": [
+          "BS.140150000000000000",
+          "S11A.140150018512600000"
+         ]
+        },
+        {
+         "id": "CIT-PEER-RCB-2025Q4-npl_ratio-median",
+         "kind": "peer_statistic",
+         "peerGroup": "RCB",
+         "period": "2025Q4",
+         "indicator": "npl_ratio",
+         "statistic": "median",
+         "value": 0.069634,
+         "view": "locked"
+        },
+        {
+         "id": "CIT-INS-0018-2025Q4-v1-restructured_share",
+         "kind": "frp_indicator",
+         "submissionId": "SUB-INS-0018-2025Q4-v1",
+         "indicator": "restructured_share",
+         "value": 0.02862,
+         "lines": [
+          "BS.140150000000000000",
+          "S11B.140151000000000000"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "qrm": {
+     "overallAssessment": "",
+     "cards": []
+    }
+   }
+  },
+  {
+   "id": "ffd646eb-6765-5522-b14f-d906955c1bde--operational",
+   "activityId": "ffd646eb-6765-5522-b14f-d906955c1bde",
+   "riskAreaId": "operational",
+   "applicable": true,
+   "inherentRisk": 3,
+   "qrm": 3,
+   "netRisk": 3,
+   "writeUp": "",
+   "notebooks": {
+    "inherentRisk": {
+     "overallAssessment": "",
+     "cards": []
+    },
+    "qrm": {
+     "overallAssessment": "",
+     "cards": []
+    }
+   }
+  },
+  {
+   "id": "ffd646eb-6765-5522-b14f-d906955c1bde--market-conduct",
+   "activityId": "ffd646eb-6765-5522-b14f-d906955c1bde",
+   "riskAreaId": "market-conduct",
+   "applicable": true,
+   "inherentRisk": 2,
+   "qrm": 3,
+   "netRisk": 3,
+   "writeUp": "",
+   "notebooks": {
+    "inherentRisk": {
+     "overallAssessment": "",
+     "cards": []
+    },
+    "qrm": {
+     "overallAssessment": "",
+     "cards": []
+    }
+   }
+  },
+  {
+   "id": "alm-liquidity--liquidity",
+   "activityId": "alm-liquidity",
+   "riskAreaId": "liquidity",
+   "applicable": true,
+   "inherentRisk": 3,
+   "qrm": 3,
+   "netRisk": 3,
+   "writeUp": "",
+   "notebooks": {
+    "inherentRisk": {
+     "overallAssessment": "",
+     "cards": []
+    },
+    "qrm": {
+     "overallAssessment": "",
+     "cards": []
+    }
+   }
+  },
+  {
+   "id": "alm-irrbb--irrbb",
+   "activityId": "alm-irrbb",
+   "riskAreaId": "irrbb",
+   "applicable": true,
+   "inherentRisk": 3,
+   "qrm": 3,
+   "netRisk": 3,
+   "writeUp": "",
+   "notebooks": {
+    "inherentRisk": {
+     "overallAssessment": "",
+     "cards": []
+    },
+    "qrm": {
+     "overallAssessment": "",
+     "cards": []
+    }
+   }
+  },
+  {
+   "id": "mltfpf--bank-wide",
+   "activityId": "mltfpf",
+   "riskAreaId": "bank-wide",
+   "applicable": true,
+   "inherentRisk": 3,
+   "qrm": 4,
+   "netRisk": 4,
+   "writeUp": "",
+   "notebooks": {
+    "inherentRisk": {
+     "overallAssessment": "",
+     "cards": []
+    },
+    "qrm": {
+     "overallAssessment": "",
+     "cards": []
+    }
+   }
+  }
+ ],
+ "institutionalSupport": {
+  "Earnings": 2,
+  "Capital": 4,
+  "Liquidity": 3,
+  "Governance": 4
+ },
+ "auditTrail": [],
+ "outputs": {
+  "calculatedAt": "2026-04-02T15:00:00+08:00",
+  "engineVersion": "ram-doc-adapter-0.1.0",
+  "overallNetRisk": 3,
+  "calculatedOverallSupport": 3,
+  "overallSupport": 3,
+  "overallSupportOverridden": false,
+  "compositeRating": "Robust",
+  "compositeRatingNumber": 4,
+  "compositeTier": "upper",
+  "parentAggregates": {
+   "type-institutional-commercial-banking": {
+    "credit": {
+     "inherentRisk": 2,
+     "qrm": 3,
+     "netRisk": 3,
+     "calculated": true
+    },
+    "operational": {
+     "inherentRisk": 3,
+     "qrm": 3,
+     "netRisk": 3,
+     "calculated": true
+    },
+    "market-conduct": {
+     "inherentRisk": 3,
+     "qrm": 3,
+     "netRisk": 3,
+     "calculated": true
+    }
+   },
+   "type-retail-banking": {
+    "credit": {
+     "inherentRisk": 2,
+     "qrm": 3,
+     "netRisk": 3,
+     "calculated": true
+    },
+    "operational": {
+     "inherentRisk": 3,
+     "qrm": 3,
+     "netRisk": 3,
+     "calculated": true
+    },
+    "market-conduct": {
+     "inherentRisk": 2,
+     "qrm": 3,
+     "netRisk": 3,
+     "calculated": true
+    }
+   },
+   "alm": {
+    "liquidity": {
+     "inherentRisk": 3,
+     "qrm": 3,
+     "netRisk": 3,
+     "calculated": true
+    },
+    "irrbb": {
+     "inherentRisk": 3,
+     "qrm": 3,
+     "netRisk": 3,
+     "calculated": true
+    }
+   },
+   "bank-wide-risks": {
+    "bank-wide": {
+     "inherentRisk": 3,
+     "qrm": 4,
+     "netRisk": 4,
+     "calculated": true
+    }
+   }
+  },
+  "scoringStatus": "hierarchical-provisional",
+  "methodology": {
+   "id": "bsp-ram-interim",
+   "version": "0.1.0",
+   "status": "interim_unvalidated",
+   "sha256": "d983cc653f9a042c6fdc817fad0532a82224926f0dc86f4cdae7843c675593f7"
+  }
+ },
+ "engineVersion": "ram-doc-adapter-0.1.0",
+ "assessmentRecords": [],
+ "ilsWriteUps": {
+  "Earnings": "ROA 0.56% against a peer median of 0.89%.",
+  "Capital": "",
+  "Liquidity": "",
+  "Governance": ""
+ },
+ "overallIlsOverride": null,
+ "compositeTier": "upper",
+ "x_prototype": {
+  "synthetic": true,
+  "institutionId": "INS-0018",
+  "period": "2025Q4",
+  "peerGroup": "RCB",
+  "basisSubmissions": [
+   "SUB-INS-0018-2025Q4-v1"
+  ],
+  "compositeTierCode": "upper",
+  "note": "Synthetic RAM. Ratings stand in for an examiner's judgment, generated from FRP indicators and a latent management-quality score; outputs are recomputed by tools/ram.",
+  "preparedBy": "U-RAMON",
+  "approvedBy": "U-TERESA",
+  "approvedAt": "2026-04-07T11:00:00+08:00"
+ }
+}

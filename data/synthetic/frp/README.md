@@ -33,7 +33,7 @@ The two differ only for INS-0007 in 2026Q3, where the amendment after lock (S2) 
 | Scenario | Bank | What is planted | What the data produces |
 |---|---|---|---|
 | S1 Hidden deterioration | INS-0007, thrift | The restructured-loan share rises from 1.9% to 6.0% over four quarters, concentrated in SME and personal loans. The NPL ratio stays flat and coverage drifts down | One signal in the locked view: restructured share is a persistent peer outlier, first in 2026Q3. No earlier signal |
-| S2 Amendment after lock | INS-0007, 2026Q3 | v2 (10 December, after the 7 December lock) reclassifies 40% of restructured loans as non-performing | 30 lines change: loan status, NPL memo, allowances, provisions, tax, profit, equity and the deferred tax asset. Liabilities are unchanged. In the latest view the NPL ratio jumps |
+| S2 Amendment after lock | INS-0007, 2026Q3 | v2 (16 December, after the 7 December lock and after the RAM review loop has started) reclassifies 40% of restructured loans as non-performing | 30 lines change: loan status, NPL memo, allowances, provisions, tax, profit, equity and the deferred tax asset. Liabilities are unchanged. In the latest view the NPL ratio jumps |
 | S3 Peer pair | INS-0002 and INS-0003, universal | Shared latent paths, with the second bank slightly larger and a little weaker on credit | Near-identical indicators. The RAM layer will give them different prior composites |
 | S6 Rejected return | INS-0015, rural, 2026Q2 | v1 counts an agricultural loan line twice | v1 fails the SCH 11A tie to the balance sheet and is rejected; v2 two working days later is accepted |
 | S7 Control bank | INS-0010, thrift | Peer-median profile with low noise | No signal in any quarter or view |

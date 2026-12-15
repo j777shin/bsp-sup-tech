@@ -1,0 +1,22 @@
+{
+  "version": "authority-v1",
+  "status": "assumed",
+  "note": "Assumed delegated authority and due-date rules for the prototype. BSP's delegated approval authority memo and the ROAM/AIM due-date table were not available; replace this file when they are. Due dates count working days (Monday to Friday; Philippine holidays are not modelled).",
+  "approvals": {
+    "ram_approval": {"UKB": "division_chief", "TB": "group_head", "RCB": "group_head"},
+    "directive_approval": {"UKB": "fss_director", "TB": "fss_director", "RCB": "group_head"},
+    "extension_approval": "same_as_directive_approval",
+    "closure_approval": {"UKB": "division_chief", "TB": "group_head", "RCB": "group_head"}
+  },
+  "due_dates": {
+    "information_request": {"working_days": 3},
+    "ram_review_round": {"working_days": 2},
+    "requirement_types": {
+      "board_resolution": {"working_days": 20},
+      "policy_update": {"working_days": 30},
+      "remediation_plan": {"working_days": 40},
+      "independent_validation": {"working_days": 55},
+      "monitoring_report": {"working_days": 20}
+    }
+  }
+}

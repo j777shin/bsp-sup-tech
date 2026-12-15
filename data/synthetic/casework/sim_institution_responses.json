@@ -1,0 +1,32 @@
+[
+ {
+  "institution_id": "INS-0007",
+  "requirement_type": "monitoring_report",
+  "respond_after_working_days": 12,
+  "documents": [
+   "DOC-INS-0007-SIM-MONITORING-REPORT"
+  ],
+  "expected_adequacy": "adequate",
+  "scenario": "S1"
+ },
+ {
+  "institution_id": "INS-0007",
+  "requirement_type": "policy_update",
+  "respond_after_working_days": 18,
+  "documents": [
+   "DOC-INS-0007-SIM-POLICY-UPDATE"
+  ],
+  "expected_adequacy": "adequate",
+  "scenario": "S1"
+ },
+ {
+  "institution_id": "INS-0007",
+  "requirement_type": "board_resolution",
+  "respond_after_working_days": 10,
+  "documents": [
+   "DOC-INS-0007-SIM-BOARD-RESOLUTION"
+  ],
+  "expected_adequacy": "adequate",
+  "scenario": "S1"
+ }
+]

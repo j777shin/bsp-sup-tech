@@ -1,0 +1,22 @@
+{
+  "version": "demo-users-v1",
+  "status": "synthetic",
+  "note": "Demo identities for the prototype. Names are the workshop personas from poster P02; they are roles, not real staff. Institution-side contacts are fictional positions at fictional banks.",
+  "users": [
+    {"id": "U-LARA", "name": "Lara", "role": "offsite_supervisor", "title": "Offsite supervisor", "side": "bsp", "unit": "Thrift Banks Group", "portfolio": ["INS-0005", "INS-0006", "INS-0007", "INS-0008"]},
+    {"id": "U-RAMON", "name": "Ramon", "role": "risk_specialist", "title": "Credit risk specialist", "side": "bsp", "unit": "Risk Specialist Group"},
+    {"id": "U-TERESA", "name": "Teresa", "role": "group_head", "title": "Group head, thrift banks", "side": "bsp", "unit": "Thrift Banks Group"},
+    {"id": "U-ISABEL", "name": "Isabel", "role": "division_chief", "title": "Division chief, universal and commercial banks", "side": "bsp", "unit": "UKB Division"},
+    {"id": "U-ANTONIO", "name": "Antonio", "role": "fss_director", "title": "Director, financial supervision", "side": "bsp", "unit": "FSS"},
+    {"id": "U-CAMILLE", "name": "Camille", "role": "institution_liaison", "title": "Institution liaison", "side": "bsp", "unit": "Thrift Banks Group"},
+    {"id": "U-CATHERINE", "name": "Catherine", "role": "methodology_owner", "title": "SAFr methodology owner", "side": "bsp", "unit": "SAFr"},
+    {"id": "U-NICOLAS", "name": "Nicolas", "role": "data_custodian", "title": "Data and analytics custodian", "side": "bsp", "unit": "DSA"},
+    {"id": "U-SOFIA", "name": "Sofia", "role": "records_custodian", "title": "Records custodian", "side": "bsp", "unit": "Records"},
+    {"id": "U-ELENA", "name": "Elena", "role": "ai_services", "title": "AI services owner", "side": "bsp", "unit": "ITSTI"},
+    {"id": "U-INS0005-CO", "name": "Compliance officer, Thrift Bank E", "role": "institution_contact", "title": "Compliance officer", "side": "institution", "institution_id": "INS-0005"},
+    {"id": "U-INS0007-CO", "name": "Compliance officer, Thrift Bank G", "role": "institution_contact", "title": "Compliance officer", "side": "institution", "institution_id": "INS-0007"},
+    {"id": "U-AGENT-A3", "name": "A3 assessment drafter", "role": "agent", "title": "AI-assisted draft (never rates)", "side": "system"},
+    {"id": "U-AGENT-CR", "name": "Comment-resolution agent", "role": "agent", "title": "Checks a revised RAM against each reviewer comment", "side": "system"},
+    {"id": "U-SYSTEM", "name": "Platform", "role": "system", "title": "Deterministic platform step", "side": "system"}
+  ]
+}

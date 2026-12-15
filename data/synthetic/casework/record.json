@@ -1,0 +1,832 @@
+{
+ "version": "casework-synthetic-0.1.0",
+ "demo_clock": "2026-12-16T09:00:00+08:00",
+ "synthetic": true,
+ "assessments": [
+  {
+   "assessment_id": "ASM-INS-0001-2025Q4",
+   "institution_id": "INS-0001",
+   "period": "2025Q4",
+   "status": "approved",
+   "preparer": "U-RAMON",
+   "approver": "U-ISABEL",
+   "versions": [
+    {
+     "version_id": "RAM-INS-0001-2025Q4-v1",
+     "version": 1,
+     "file": "rams/RAM-INS-0001-2025Q4-v1.json",
+     "status": "approved",
+     "submitted_at": "2026-04-14T15:00:00+08:00",
+     "decided_at": "2026-04-17T11:00:00+08:00",
+     "decided_by": "U-ISABEL",
+     "decision": "approved"
+    }
+   ]
+  },
+  {
+   "assessment_id": "ASM-INS-0002-2025Q4",
+   "institution_id": "INS-0002",
+   "period": "2025Q4",
+   "status": "approved",
+   "preparer": "U-RAMON",
+   "approver": "U-ISABEL",
+   "versions": [
+    {
+     "version_id": "RAM-INS-0002-2025Q4-v1",
+     "version": 1,
+     "file": "rams/RAM-INS-0002-2025Q4-v1.json",
+     "status": "approved",
+     "submitted_at": "2026-03-31T15:00:00+08:00",
+     "decided_at": "2026-04-03T11:00:00+08:00",
+     "decided_by": "U-ISABEL",
+     "decision": "approved"
+    }
+   ]
+  },
+  {
+   "assessment_id": "ASM-INS-0003-2025Q4",
+   "institution_id": "INS-0003",
+   "period": "2025Q4",
+   "status": "approved",
+   "preparer": "U-RAMON",
+   "approver": "U-ISABEL",
+   "versions": [
+    {
+     "version_id": "RAM-INS-0003-2025Q4-v1",
+     "version": 1,
+     "file": "rams/RAM-INS-0003-2025Q4-v1.json",
+     "status": "approved",
+     "submitted_at": "2026-04-14T15:00:00+08:00",
+     "decided_at": "2026-04-17T11:00:00+08:00",
+     "decided_by": "U-ISABEL",
+     "decision": "approved"
+    }
+   ]
+  },
+  {
+   "assessment_id": "ASM-INS-0004-2025Q4",
+   "institution_id": "INS-0004",
+   "period": "2025Q4",
+   "status": "approved",
+   "preparer": "U-RAMON",
+   "approver": "U-ISABEL",
+   "versions": [
+    {
+     "version_id": "RAM-INS-0004-2025Q4-v1",
+     "version": 1,
+     "file": "rams/RAM-INS-0004-2025Q4-v1.json",
+     "status": "approved",
+     "submitted_at": "2026-04-01T15:00:00+08:00",
+     "decided_at": "2026-04-06T11:00:00+08:00",
+     "decided_by": "U-ISABEL",
+     "decision": "approved"
+    }
+   ]
+  },
+  {
+   "assessment_id": "ASM-INS-0005-2025Q4",
+   "institution_id": "INS-0005",
+   "period": "2025Q4",
+   "status": "approved",
+   "preparer": "U-LARA",
+   "approver": "U-TERESA",
+   "versions": [
+    {
+     "version_id": "RAM-INS-0005-2025Q4-v1",
+     "version": 1,
+     "file": "rams/RAM-INS-0005-2025Q4-v1.json",
+     "status": "approved",
+     "submitted_at": "2026-03-24T15:00:00+08:00",
+     "decided_at": "2026-03-27T11:00:00+08:00",
+     "decided_by": "U-TERESA",
+     "decision": "approved"
+    }
+   ]
+  },
+  {
+   "assessment_id": "ASM-INS-0006-2025Q4",
+   "institution_id": "INS-0006",
+   "period": "2025Q4",
+   "status": "approved",
+   "preparer": "U-LARA",
+   "approver": "U-TERESA",
+   "versions": [
+    {
+     "version_id": "RAM-INS-0006-2025Q4-v1",
+     "version": 1,
+     "file": "rams/RAM-INS-0006-2025Q4-v1.json",
+     "status": "approved",
+     "submitted_at": "2026-03-25T15:00:00+08:00",
+     "decided_at": "2026-03-30T11:00:00+08:00",
+     "decided_by": "U-TERESA",
+     "decision": "approved"
+    }
+   ]
+  },
+  {
+   "assessment_id": "ASM-INS-0007-2025Q4",
+   "institution_id": "INS-0007",
+   "period": "2025Q4",
+   "status": "approved",
+   "preparer": "U-LARA",
+   "approver": "U-TERESA",
+   "versions": [
+    {
+     "version_id": "RAM-INS-0007-2025Q4-v1",
+     "version": 1,
+     "file": "rams/RAM-INS-0007-2025Q4-v1.json",
+     "status": "approved",
+     "submitted_at": "2026-04-14T15:00:00+08:00",
+     "decided_at": "2026-04-17T11:00:00+08:00",
+     "decided_by": "U-TERESA",
+     "decision": "approved"
+    }
+   ]
+  },
+  {
+   "assessment_id": "ASM-INS-0008-2025Q4",
+   "institution_id": "INS-0008",
+   "period": "2025Q4",
+   "status": "approved",
+   "preparer": "U-LARA",
+   "approver": "U-TERESA",
+   "versions": [
+    {
+     "version_id": "RAM-INS-0008-2025Q4-v1",
+     "version": 1,
+     "file": "rams/RAM-INS-0008-2025Q4-v1.json",
+     "status": "approved",
+     "submitted_at": "2026-04-10T15:00:00+08:00",
+     "decided_at": "2026-04-15T11:00:00+08:00",
+     "decided_by": "U-TERESA",
+     "decision": "approved"
+    }
+   ]
+  },
+  {
+   "assessment_id": "ASM-INS-0009-2025Q4",
+   "institution_id": "INS-0009",
+   "period": "2025Q4",
+   "status": "approved",
+   "preparer": "U-LARA",
+   "approver": "U-TERESA",
+   "versions": [
+    {
+     "version_id": "RAM-INS-0009-2025Q4-v1",
+     "version": 1,
+     "file": "rams/RAM-INS-0009-2025Q4-v1.json",
+     "status": "approved",
+     "submitted_at": "2026-03-18T15:00:00+08:00",
+     "decided_at": "2026-03-23T11:00:00+08:00",
+     "decided_by": "U-TERESA",
+     "decision": "approved"
+    }
+   ]
+  },
+  {
+   "assessment_id": "ASM-INS-0010-2025Q4",
+   "institution_id": "INS-0010",
+   "period": "2025Q4",
+   "status": "approved",
+   "preparer": "U-LARA",
+   "approver": "U-TERESA",
+   "versions": [
+    {
+     "version_id": "RAM-INS-0010-2025Q4-v1",
+     "version": 1,
+     "file": "rams/RAM-INS-0010-2025Q4-v1.json",
+     "status": "approved",
+     "submitted_at": "2026-03-20T15:00:00+08:00",
+     "decided_at": "2026-03-25T11:00:00+08:00",
+     "decided_by": "U-TERESA",
+     "decision": "approved"
+    }
+   ]
+  },
+  {
+   "assessment_id": "ASM-INS-0011-2025Q4",
+   "institution_id": "INS-0011",
+   "period": "2025Q4",
+   "status": "approved",
+   "preparer": "U-LARA",
+   "approver": "U-TERESA",
+   "versions": [
+    {
+     "version_id": "RAM-INS-0011-2025Q4-v1",
+     "version": 1,
+     "file": "rams/RAM-INS-0011-2025Q4-v1.json",
+     "status": "approved",
+     "submitted_at": "2026-04-03T15:00:00+08:00",
+     "decided_at": "2026-04-08T11:00:00+08:00",
+     "decided_by": "U-TERESA",
+     "decision": "approved"
+    }
+   ]
+  },
+  {
+   "assessment_id": "ASM-INS-0012-2025Q4",
+   "institution_id": "INS-0012",
+   "period": "2025Q4",
+   "status": "approved",
+   "preparer": "U-LARA",
+   "approver": "U-TERESA",
+   "versions": [
+    {
+     "version_id": "RAM-INS-0012-2025Q4-v1",
+     "version": 1,
+     "file": "rams/RAM-INS-0012-2025Q4-v1.json",
+     "status": "approved",
+     "submitted_at": "2026-03-31T15:00:00+08:00",
+     "decided_at": "2026-04-03T11:00:00+08:00",
+     "decided_by": "U-TERESA",
+     "decision": "approved"
+    }
+   ]
+  },
+  {
+   "assessment_id": "ASM-INS-0013-2025Q4",
+   "institution_id": "INS-0013",
+   "period": "2025Q4",
+   "status": "approved",
+   "preparer": "U-RAMON",
+   "approver": "U-TERESA",
+   "versions": [
+    {
+     "version_id": "RAM-INS-0013-2025Q4-v1",
+     "version": 1,
+     "file": "rams/RAM-INS-0013-2025Q4-v1.json",
+     "status": "approved",
+     "submitted_at": "2026-03-17T15:00:00+08:00",
+     "decided_at": "2026-03-20T11:00:00+08:00",
+     "decided_by": "U-TERESA",
+     "decision": "approved"
+    }
+   ]
+  },
+  {
+   "assessment_id": "ASM-INS-0014-2025Q4",
+   "institution_id": "INS-0014",
+   "period": "2025Q4",
+   "status": "approved",
+   "preparer": "U-RAMON",
+   "approver": "U-TERESA",
+   "versions": [
+    {
+     "version_id": "RAM-INS-0014-2025Q4-v1",
+     "version": 1,
+     "file": "rams/RAM-INS-0014-2025Q4-v1.json",
+     "status": "approved",
+     "submitted_at": "2026-03-18T15:00:00+08:00",
+     "decided_at": "2026-03-23T11:00:00+08:00",
+     "decided_by": "U-TERESA",
+     "decision": "approved"
+    }
+   ]
+  },
+  {
+   "assessment_id": "ASM-INS-0015-2025Q4",
+   "institution_id": "INS-0015",
+   "period": "2025Q4",
+   "status": "approved",
+   "preparer": "U-RAMON",
+   "approver": "U-TERESA",
+   "versions": [
+    {
+     "version_id": "RAM-INS-0015-2025Q4-v1",
+     "version": 1,
+     "file": "rams/RAM-INS-0015-2025Q4-v1.json",
+     "status": "approved",
+     "submitted_at": "2026-04-08T15:00:00+08:00",
+     "decided_at": "2026-04-13T11:00:00+08:00",
+     "decided_by": "U-TERESA",
+     "decision": "approved"
+    }
+   ]
+  },
+  {
+   "assessment_id": "ASM-INS-0016-2025Q4",
+   "institution_id": "INS-0016",
+   "period": "2025Q4",
+   "status": "approved",
+   "preparer": "U-RAMON",
+   "approver": "U-TERESA",
+   "versions": [
+    {
+     "version_id": "RAM-INS-0016-2025Q4-v1",
+     "version": 1,
+     "file": "rams/RAM-INS-0016-2025Q4-v1.json",
+     "status": "approved",
+     "submitted_at": "2026-03-26T15:00:00+08:00",
+     "decided_at": "2026-03-31T11:00:00+08:00",
+     "decided_by": "U-TERESA",
+     "decision": "approved"
+    }
+   ]
+  },
+  {
+   "assessment_id": "ASM-INS-0017-2025Q4",
+   "institution_id": "INS-0017",
+   "period": "2025Q4",
+   "status": "approved",
+   "preparer": "U-RAMON",
+   "approver": "U-TERESA",
+   "versions": [
+    {
+     "version_id": "RAM-INS-0017-2025Q4-v1",
+     "version": 1,
+     "file": "rams/RAM-INS-0017-2025Q4-v1.json",
+     "status": "approved",
+     "submitted_at": "2026-04-16T15:00:00+08:00",
+     "decided_at": "2026-04-21T11:00:00+08:00",
+     "decided_by": "U-TERESA",
+     "decision": "approved"
+    }
+   ]
+  },
+  {
+   "assessment_id": "ASM-INS-0018-2025Q4",
+   "institution_id": "INS-0018",
+   "period": "2025Q4",
+   "status": "approved",
+   "preparer": "U-RAMON",
+   "approver": "U-TERESA",
+   "versions": [
+    {
+     "version_id": "RAM-INS-0018-2025Q4-v1",
+     "version": 1,
+     "file": "rams/RAM-INS-0018-2025Q4-v1.json",
+     "status": "approved",
+     "submitted_at": "2026-04-02T15:00:00+08:00",
+     "decided_at": "2026-04-07T11:00:00+08:00",
+     "decided_by": "U-TERESA",
+     "decision": "approved"
+    }
+   ]
+  },
+  {
+   "assessment_id": "ASM-INS-0019-2025Q4",
+   "institution_id": "INS-0019",
+   "period": "2025Q4",
+   "status": "approved",
+   "preparer": "U-RAMON",
+   "approver": "U-TERESA",
+   "versions": [
+    {
+     "version_id": "RAM-INS-0019-2025Q4-v1",
+     "version": 1,
+     "file": "rams/RAM-INS-0019-2025Q4-v1.json",
+     "status": "approved",
+     "submitted_at": "2026-03-17T15:00:00+08:00",
+     "decided_at": "2026-03-20T11:00:00+08:00",
+     "decided_by": "U-TERESA",
+     "decision": "approved"
+    }
+   ]
+  },
+  {
+   "assessment_id": "ASM-INS-0020-2025Q4",
+   "institution_id": "INS-0020",
+   "period": "2025Q4",
+   "status": "approved",
+   "preparer": "U-RAMON",
+   "approver": "U-TERESA",
+   "versions": [
+    {
+     "version_id": "RAM-INS-0020-2025Q4-v1",
+     "version": 1,
+     "file": "rams/RAM-INS-0020-2025Q4-v1.json",
+     "status": "approved",
+     "submitted_at": "2026-03-25T15:00:00+08:00",
+     "decided_at": "2026-03-30T11:00:00+08:00",
+     "decided_by": "U-TERESA",
+     "decision": "approved"
+    }
+   ]
+  },
+  {
+   "assessment_id": "ASM-INS-0002-2026Q3",
+   "institution_id": "INS-0002",
+   "period": "2026Q3",
+   "status": "approved",
+   "preparer": "U-RAMON",
+   "approver": "U-ISABEL",
+   "versions": [
+    {
+     "version_id": "RAM-INS-0002-2026Q3-v1",
+     "version": 1,
+     "file": "rams/RAM-INS-0002-2026Q3-v1.json",
+     "status": "approved",
+     "submitted_at": "2026-12-09T14:00:00+08:00",
+     "decided_at": "2026-12-14T10:30:00+08:00",
+     "decided_by": "U-ISABEL",
+     "decision": "approved"
+    }
+   ]
+  },
+  {
+   "assessment_id": "ASM-INS-0003-2026Q3",
+   "institution_id": "INS-0003",
+   "period": "2026Q3",
+   "status": "awaiting_approval",
+   "preparer": "U-RAMON",
+   "approver": "U-ISABEL",
+   "versions": [
+    {
+     "version_id": "RAM-INS-0003-2026Q3-v1",
+     "version": 1,
+     "file": "rams/RAM-INS-0003-2026Q3-v1.json",
+     "status": "submitted",
+     "submitted_at": "2026-12-15T11:00:00+08:00",
+     "decided_at": "",
+     "decided_by": "",
+     "decision": ""
+    }
+   ]
+  },
+  {
+   "assessment_id": "ASM-INS-0007-2026Q3",
+   "institution_id": "INS-0007",
+   "period": "2026Q3",
+   "status": "in_review",
+   "preparer": "U-LARA",
+   "approver": "U-TERESA",
+   "concern_id": "CON-0001",
+   "prior_assessment_id": "ASM-INS-0007-2025Q4",
+   "versions": [
+    {
+     "version_id": "RAM-INS-0007-2026Q3-v1",
+     "version": 1,
+     "file": "rams/RAM-INS-0007-2026Q3-v1.json",
+     "status": "returned",
+     "submitted_at": "2026-12-11T11:30:00+08:00",
+     "decided_at": "2026-12-14T15:30:00+08:00",
+     "decided_by": "U-TERESA",
+     "decision": "returned"
+    },
+    {
+     "version_id": "RAM-INS-0007-2026Q3-v2",
+     "version": 2,
+     "file": "rams/RAM-INS-0007-2026Q3-v2.json",
+     "status": "submitted",
+     "submitted_at": "2026-12-15T17:10:00+08:00",
+     "decided_at": "",
+     "decided_by": "",
+     "decision": ""
+    }
+   ]
+  }
+ ],
+ "concerns": [
+  {
+   "concern_id": "CON-0001",
+   "institution_id": "INS-0007",
+   "title": "Rising restructured loans with flat NPL ratio",
+   "opened_at": "2026-12-08T09:20:00+08:00",
+   "opened_by": "U-LARA",
+   "owner": "U-LARA",
+   "materiality": "high",
+   "stage": "03",
+   "status": "in_assessment",
+   "trigger": {
+    "institution_id": "INS-0007",
+    "period": "2026Q3",
+    "indicator": "restructured_share",
+    "rule": "peer_outlier_persistent",
+    "view": "locked",
+    "submission_id": "SUB-INS-0007-2026Q3-v1"
+   },
+   "scenarios": [
+    "S1",
+    "S2",
+    "S4"
+   ],
+   "sources": [
+    "SUB-INS-0007-2026Q3-v1",
+    "SIG-INS-0007-2026Q3-restructured_share"
+   ]
+  },
+  {
+   "concern_id": "CON-0002",
+   "institution_id": "INS-0005",
+   "title": "Real-estate concentration without a Board-approved limit",
+   "opened_at": "2026-06-15T10:00:00+08:00",
+   "opened_by": "U-LARA",
+   "owner": "U-LARA",
+   "materiality": "medium",
+   "stage": "05",
+   "status": "verifying",
+   "trigger": {
+    "finding": "b7c96b2b-4471-5b7f-8e9b-048a90076565",
+    "ram_version_id": "RAM-INS-0005-2025Q4-v1"
+   },
+   "scenarios": [
+    "S5"
+   ],
+   "sources": [
+    "RAM-INS-0005-2025Q4-v1"
+   ]
+  }
+ ],
+ "requests": [
+  {
+   "request_id": "REQ-0001",
+   "concern_id": "CON-0001",
+   "institution_id": "INS-0007",
+   "sent_at": "2026-12-08T10:05:00+08:00",
+   "sent_by": "U-LARA",
+   "via": "U-CAMILLE",
+   "due_date": "2026-12-11",
+   "items": [
+    {
+     "item": 1,
+     "text": "The restructuring programme policy and the Board approval for it."
+    },
+    {
+     "item": 2,
+     "text": "Restructured loans by segment as at end-September 2026."
+    },
+    {
+     "item": 3,
+     "text": "The latest re-default monitoring report on restructured accounts."
+    }
+   ]
+  }
+ ],
+ "replies": [
+  {
+   "reply_id": "RPL-0001",
+   "request_id": "REQ-0001",
+   "received_at": "2026-12-10T14:40:00+08:00",
+   "from": "U-INS0007-CO",
+   "documents": [
+    "DOC-INS-0007-RPL-0001-L",
+    "DOC-INS-0007-RPL-0001-A1",
+    "DOC-INS-0007-RPL-0001-A2"
+   ]
+  }
+ ],
+ "review_rounds": [
+  {
+   "round_id": "RND-INS-0007-2026Q3-1",
+   "assessment_id": "ASM-INS-0007-2026Q3",
+   "ram_version_id": "RAM-INS-0007-2026Q3-v1",
+   "reviewer": "U-TERESA",
+   "returned_at": "2026-12-14T15:30:00+08:00",
+   "due_date": "2026-12-15",
+   "comments": [
+    {
+     "comment_id": "CMT-INS-0007-2026Q3-C1",
+     "label": "C1",
+     "ram_version_id": "RAM-INS-0007-2026Q3-v1",
+     "target": "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/inherentRisk",
+     "kind": "rating",
+     "author": "U-TERESA",
+     "created_at": "2026-12-14T15:30:00+08:00",
+     "text": "Inherent risk for SME lending looks understated. Restructured loans are 6.0% of gross loans, far above peers. Rate it Above average or explain why not."
+    },
+    {
+     "comment_id": "CMT-INS-0007-2026Q3-C2",
+     "label": "C2",
+     "ram_version_id": "RAM-INS-0007-2026Q3-v1",
+     "target": "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/notebooks/qrm",
+     "kind": "citation",
+     "author": "U-TERESA",
+     "created_at": "2026-12-14T15:30:00+08:00",
+     "text": "The QRM narrative cites no source on the restructuring programme. Cite the Board minutes that approved it."
+    },
+    {
+     "comment_id": "CMT-INS-0007-2026Q3-C3",
+     "label": "C3",
+     "ram_version_id": "RAM-INS-0007-2026Q3-v1",
+     "target": "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/notebooks/inherentRisk",
+     "kind": "prior_period",
+     "author": "U-TERESA",
+     "created_at": "2026-12-14T15:30:00+08:00",
+     "text": "Show how restructured loans moved since the last approved RAM (2025Q4), per R21."
+    },
+    {
+     "comment_id": "CMT-INS-0007-2026Q3-C4",
+     "label": "C4",
+     "ram_version_id": "RAM-INS-0007-2026Q3-v1",
+     "target": "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/notebooks/inherentRisk",
+     "kind": "peer",
+     "author": "U-TERESA",
+     "created_at": "2026-12-14T15:30:00+08:00",
+     "text": "Add the thrift-bank peer median for restructured share so the approver sees the outlier."
+    },
+    {
+     "comment_id": "CMT-INS-0007-2026Q3-C5",
+     "label": "C5",
+     "ram_version_id": "RAM-INS-0007-2026Q3-v1",
+     "target": "/institutionalSupport/Earnings",
+     "kind": "rating_or_explain",
+     "author": "U-TERESA",
+     "created_at": "2026-12-14T15:30:00+08:00",
+     "text": "Earnings is rated Acceptable. Say how the growth in restructured loans could affect earnings, or revisit the rating."
+    },
+    {
+     "comment_id": "CMT-INS-0007-2026Q3-C6",
+     "label": "C6",
+     "ram_version_id": "RAM-INS-0007-2026Q3-v1",
+     "target": "/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/notebooks/qrm",
+     "kind": "two_part",
+     "author": "U-TERESA",
+     "created_at": "2026-12-14T15:30:00+08:00",
+     "text": "NPL coverage fell from 92% to 83%. (a) Address provisioning adequacy in the QRM narrative, and (b) say whether the provisioning policy changed for restructured accounts."
+    },
+    {
+     "comment_id": "CMT-INS-0007-2026Q3-C7",
+     "label": "C7",
+     "ram_version_id": "RAM-INS-0007-2026Q3-v1",
+     "target": "/assessmentRecords",
+     "kind": "finding",
+     "author": "U-TERESA",
+     "created_at": "2026-12-14T15:30:00+08:00",
+     "text": "Add a finding on Board oversight of the programme, with a proposed action and a target date."
+    },
+    {
+     "comment_id": "CMT-INS-0007-2026Q3-C8",
+     "label": "C8",
+     "ram_version_id": "RAM-INS-0007-2026Q3-v1",
+     "target": "/entries/alm-liquidity--liquidity/notebooks/inherentRisk",
+     "kind": "narrative",
+     "author": "U-TERESA",
+     "created_at": "2026-12-14T15:30:00+08:00",
+     "text": "Liquid assets cover 28% of deposits, against a thrift median of 27%. Add a sentence on funding."
+    },
+    {
+     "comment_id": "CMT-INS-0007-2026Q3-C9",
+     "label": "C9",
+     "ram_version_id": "RAM-INS-0007-2026Q3-v1",
+     "target": "/",
+     "kind": "external",
+     "author": "U-TERESA",
+     "created_at": "2026-12-14T15:30:00+08:00",
+     "text": "Did the bank confirm at last week's meeting that second restructurings are reported as restructured? Reflect that."
+    }
+   ],
+   "resubmitted_version_id": "RAM-INS-0007-2026Q3-v2",
+   "resubmitted_at": "2026-12-15T17:10:00+08:00",
+   "responses": [
+    {
+     "comment_id": "CMT-INS-0007-2026Q3-C1",
+     "by": "U-LARA",
+     "text": "Changed to Above average."
+    },
+    {
+     "comment_id": "CMT-INS-0007-2026Q3-C2",
+     "by": "U-LARA",
+     "text": "Minutes cited."
+    },
+    {
+     "comment_id": "CMT-INS-0007-2026Q3-C3",
+     "by": "U-LARA",
+     "text": "Added the prior-period figure."
+    },
+    {
+     "comment_id": "CMT-INS-0007-2026Q3-C4",
+     "by": "U-LARA",
+     "text": "Added the peer median."
+    },
+    {
+     "comment_id": "CMT-INS-0007-2026Q3-C5",
+     "by": "U-LARA",
+     "text": "Explained in the Earnings write-up."
+    },
+    {
+     "comment_id": "CMT-INS-0007-2026Q3-C6",
+     "by": "U-LARA",
+     "text": "Added a provisioning paragraph."
+    },
+    {
+     "comment_id": "CMT-INS-0007-2026Q3-C7",
+     "by": "U-LARA",
+     "text": "Finding added."
+    },
+    {
+     "comment_id": "CMT-INS-0007-2026Q3-C8",
+     "by": "U-LARA",
+     "text": "Added."
+    },
+    {
+     "comment_id": "CMT-INS-0007-2026Q3-C9",
+     "by": "U-LARA",
+     "text": "Confirmed with the bank."
+    }
+   ],
+   "agent_check": {
+    "status": "pending",
+    "agent": "U-AGENT-CR",
+    "notify_on_block": "U-LARA"
+   }
+  }
+ ],
+ "actions": [
+  {
+   "action_id": "ACT-0001",
+   "concern_id": "CON-0002",
+   "institution_id": "INS-0005",
+   "type": "directive",
+   "title": "Directive on real-estate concentration and property-loan risk rating",
+   "drafted_at": "2026-09-17T14:00:00+08:00",
+   "drafted_by": "U-LARA",
+   "approved_at": "2026-09-24T16:30:00+08:00",
+   "approved_by": "U-ANTONIO",
+   "issued_at": "2026-09-25T10:00:00+08:00",
+   "delivery": {
+    "channel": "portal (SIM)",
+    "receipt": "RCPT-ACT-0001-2026-09-25",
+    "status": "recorded, not sent"
+   }
+  }
+ ],
+ "obligations": [
+  {
+   "obligation_id": "OBL-0001",
+   "action_id": "ACT-0001",
+   "institution_id": "INS-0005",
+   "requirement_type": "board_resolution",
+   "text": "Submit a Board resolution setting a real-estate concentration limit.",
+   "due_date": "2026-10-23",
+   "due_rule": "20 working days after issue"
+  },
+  {
+   "obligation_id": "OBL-0002",
+   "action_id": "ACT-0001",
+   "institution_id": "INS-0005",
+   "requirement_type": "policy_update",
+   "text": "Submit the revised credit risk-rating policy, covering property loans, as approved by the Board.",
+   "due_date": "2026-11-06",
+   "due_rule": "30 working days after issue"
+  },
+  {
+   "obligation_id": "OBL-0003",
+   "action_id": "ACT-0001",
+   "institution_id": "INS-0005",
+   "requirement_type": "remediation_plan",
+   "text": "Submit a Board-approved plan to bring real-estate exposure within the limit.",
+   "due_date": "2026-11-20",
+   "due_rule": "40 working days after issue"
+  },
+  {
+   "obligation_id": "OBL-0004",
+   "action_id": "ACT-0001",
+   "institution_id": "INS-0005",
+   "requirement_type": "independent_validation",
+   "text": "Submit Internal Audit's validation that the plan is being implemented.",
+   "due_date": "2026-12-11",
+   "due_rule": "55 working days after issue"
+  }
+ ],
+ "proofs": [
+  {
+   "proof_id": "PRF-0001",
+   "obligation_id": "OBL-0001",
+   "submitted_at": "2026-10-20T15:20:00+08:00",
+   "submitted_by": "U-INS0005-CO",
+   "documents": [
+    "DOC-INS-0005-PRF-0001"
+   ]
+  },
+  {
+   "proof_id": "PRF-0002",
+   "obligation_id": "OBL-0002",
+   "submitted_at": "2026-11-05T15:20:00+08:00",
+   "submitted_by": "U-INS0005-CO",
+   "documents": [
+    "DOC-INS-0005-PRF-0002"
+   ]
+  },
+  {
+   "proof_id": "PRF-0003",
+   "obligation_id": "OBL-0003",
+   "submitted_at": "2026-11-20T15:20:00+08:00",
+   "submitted_by": "U-INS0005-CO",
+   "documents": [
+    "DOC-INS-0005-PRF-0003"
+   ]
+  }
+ ],
+ "extension_requests": [
+  {
+   "extension_id": "EXT-0001",
+   "obligation_id": "OBL-0004",
+   "requested_at": "2026-12-14T10:00:00+08:00",
+   "requested_by": "U-INS0005-CO",
+   "current_due_date": "2026-12-11",
+   "requested_due_date": "2027-02-26",
+   "reason": "Internal Audit can validate only after the Board approves the remediation plan in January 2027.",
+   "routes_to": "U-ANTONIO",
+   "status": "pending"
+  }
+ ],
+ "scheduled_arrivals": [
+  {
+   "at": "2026-12-16T10:30:00+08:00",
+   "kind": "frp_amendment",
+   "submission_id": "SUB-INS-0007-2026Q3-v2",
+   "supersedes": "SUB-INS-0007-2026Q3-v1",
+   "scenario": "S2"
+  }
+ ]
+}

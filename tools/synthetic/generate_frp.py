@@ -70,8 +70,8 @@ S1_RESTRUCTURED = {"2025Q4": 0.021, "2026Q1": 0.034, "2026Q2": 0.047, "2026Q3": 
 S1_SECTOR_MULT = {"sme": 3.0, "personal": 2.0}
 S2_SHIFT_TO_NPL = 0.4      # share of restructured loans reclassified as non-performing in the amendment
 S2_COVERAGE = 0.75
-S2_AMENDED_AT = "2026-12-10T10:30:00" + TZ
-S2_RELOCKED_AT = "2026-12-11T16:00:00" + TZ
+S2_AMENDED_AT = "2026-12-16T10:30:00" + TZ
+S2_RELOCKED_AT = "2026-12-16T16:00:00" + TZ
 S6_PERIOD = "2026Q2"
 
 
