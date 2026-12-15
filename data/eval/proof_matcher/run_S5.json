@@ -1,0 +1,298 @@
+{
+ "agent": "PM",
+ "agent_version": "proof-matcher-0.1.0",
+ "card": "proof-matcher-card-v1",
+ "autonomy": "AI-assisted",
+ "run_at": "2026-12-16T09:00:00+08:00",
+ "inputs": {
+  "obligations": [
+   "OBL-0001",
+   "OBL-0002",
+   "OBL-0003",
+   "OBL-0004"
+  ],
+  "proofs": [
+   "PRF-0001",
+   "PRF-0002",
+   "PRF-0003"
+  ],
+  "extensions": [
+   "EXT-0001"
+  ],
+  "as_of": "2026-12-16T09:00:00+08:00",
+  "institution": "INS-0005",
+  "provider": "rules-v1",
+  "hash": "0b8fe3c22c48e79c89ad5d14c67f691d8b5795a9bdfdee33529235bed7b0b4bd"
+ },
+ "outcome": "GAPS",
+ "items": [
+  {
+   "obligation_id": "OBL-0001",
+   "status": "adequate",
+   "reason": "PSG-INS-0005-PRF-0001-01 records Board approval.",
+   "checks": [
+    {
+     "need": "Approved, or resolved, by the Board",
+     "met": true,
+     "why": "PSG-INS-0005-PRF-0001-01 records Board approval.",
+     "passages": [
+      "PSG-INS-0005-PRF-0001-01"
+     ],
+     "formal": true
+    },
+    {
+     "need": "Speaks to the requirement: real, estate, concentration, limit",
+     "met": true,
+     "passages": [
+      "PSG-INS-0005-PRF-0001-01"
+     ],
+     "formal": false,
+     "why": "4 of 4 key words appear: real, estate, concentration, limit."
+    }
+   ],
+   "evidence": [
+    "PSG-INS-0005-PRF-0001-01"
+   ],
+   "proofs": [
+    "PRF-0001"
+   ],
+   "warnings": []
+  },
+  {
+   "obligation_id": "OBL-0002",
+   "status": "adequate",
+   "reason": "PSG-INS-0005-PRF-0002-02 records Board approval.",
+   "checks": [
+    {
+     "need": "Approved, or resolved, by the Board",
+     "met": true,
+     "why": "PSG-INS-0005-PRF-0002-02 records Board approval.",
+     "passages": [
+      "PSG-INS-0005-PRF-0002-02"
+     ],
+     "formal": true
+    },
+    {
+     "need": "Speaks to the requirement: revised, credit, risk, rating, policy, covering, property, loans",
+     "met": true,
+     "passages": [
+      "PSG-INS-0005-PRF-0002-01"
+     ],
+     "formal": false,
+     "why": "8 of 8 key words appear: revised, credit, risk, rating, policy, covering, property, loans."
+    }
+   ],
+   "evidence": [
+    "PSG-INS-0005-PRF-0002-01",
+    "PSG-INS-0005-PRF-0002-02"
+   ],
+   "proofs": [
+    "PRF-0002"
+   ],
+   "warnings": []
+  },
+  {
+   "obligation_id": "OBL-0003",
+   "status": "inadequate",
+   "reason": "PSG-INS-0005-PRF-0003-02 says the Board has not approved it.",
+   "checks": [
+    {
+     "need": "Approved, or resolved, by the Board",
+     "met": false,
+     "why": "PSG-INS-0005-PRF-0003-02 says the Board has not approved it.",
+     "passages": [
+      "PSG-INS-0005-PRF-0003-02"
+     ],
+     "formal": true
+    },
+    {
+     "need": "Speaks to the requirement: plan, real, estate, exposure, limit",
+     "met": true,
+     "passages": [
+      "PSG-INS-0005-PRF-0003-01"
+     ],
+     "formal": false,
+     "why": "4 of 5 key words appear: plan, real, estate, exposure."
+    }
+   ],
+   "evidence": [
+    "PSG-INS-0005-PRF-0003-02"
+   ],
+   "proofs": [
+    "PRF-0003"
+   ],
+   "warnings": []
+  },
+  {
+   "obligation_id": "OBL-0004",
+   "status": "overdue",
+   "reason": "No proof by the due date 2026-12-11.",
+   "checks": [],
+   "evidence": [],
+   "proofs": [],
+   "warnings": [
+    "Extension EXT-0001 asks to move the due date from 2026-12-11 to 2027-02-26; it was requested 2026-12-14, after the due date. It routes to Antonio, who authorised the action."
+   ]
+  }
+ ],
+ "trace": [
+  {
+   "step": 1,
+   "action": "load_inputs",
+   "obligations": 4,
+   "proofs": 3
+  },
+  {
+   "step": 2,
+   "action": "check_timing",
+   "obligation": "OBL-0001",
+   "due": "2026-10-23",
+   "proofs": [
+    "PRF-0001"
+   ]
+  },
+  {
+   "step": 3,
+   "action": "resolve_documents",
+   "obligation": "OBL-0001",
+   "proof": "PRF-0001",
+   "passages": [
+    "PSG-INS-0005-PRF-0001-01"
+   ],
+   "problem": null
+  },
+  {
+   "step": 4,
+   "action": "judge_needs",
+   "obligation": "OBL-0001",
+   "checks": [
+    {
+     "need": "Approved, or resolved, by the Board",
+     "met": true
+    },
+    {
+     "need": "Speaks to the requirement: real, estate, concentration, limit",
+     "met": true
+    }
+   ]
+  },
+  {
+   "step": 5,
+   "action": "judged",
+   "obligation": "OBL-0001",
+   "status": "adequate"
+  },
+  {
+   "step": 6,
+   "action": "check_timing",
+   "obligation": "OBL-0002",
+   "due": "2026-11-06",
+   "proofs": [
+    "PRF-0002"
+   ]
+  },
+  {
+   "step": 7,
+   "action": "resolve_documents",
+   "obligation": "OBL-0002",
+   "proof": "PRF-0002",
+   "passages": [
+    "PSG-INS-0005-PRF-0002-01",
+    "PSG-INS-0005-PRF-0002-02"
+   ],
+   "problem": null
+  },
+  {
+   "step": 8,
+   "action": "judge_needs",
+   "obligation": "OBL-0002",
+   "checks": [
+    {
+     "need": "Approved, or resolved, by the Board",
+     "met": true
+    },
+    {
+     "need": "Speaks to the requirement: revised, credit, risk, rating, policy, covering, property, loans",
+     "met": true
+    }
+   ]
+  },
+  {
+   "step": 9,
+   "action": "judged",
+   "obligation": "OBL-0002",
+   "status": "adequate"
+  },
+  {
+   "step": 10,
+   "action": "check_timing",
+   "obligation": "OBL-0003",
+   "due": "2026-11-20",
+   "proofs": [
+    "PRF-0003"
+   ]
+  },
+  {
+   "step": 11,
+   "action": "resolve_documents",
+   "obligation": "OBL-0003",
+   "proof": "PRF-0003",
+   "passages": [
+    "PSG-INS-0005-PRF-0003-01",
+    "PSG-INS-0005-PRF-0003-02"
+   ],
+   "problem": null
+  },
+  {
+   "step": 12,
+   "action": "judge_needs",
+   "obligation": "OBL-0003",
+   "checks": [
+    {
+     "need": "Approved, or resolved, by the Board",
+     "met": false
+    },
+    {
+     "need": "Speaks to the requirement: plan, real, estate, exposure, limit",
+     "met": true
+    }
+   ]
+  },
+  {
+   "step": 13,
+   "action": "judged",
+   "obligation": "OBL-0003",
+   "status": "inadequate"
+  },
+  {
+   "step": 14,
+   "action": "check_timing",
+   "obligation": "OBL-0004",
+   "due": "2026-12-11",
+   "proofs": []
+  },
+  {
+   "step": 15,
+   "action": "judged",
+   "obligation": "OBL-0004",
+   "status": "overdue"
+  },
+  {
+   "step": 16,
+   "action": "finish",
+   "outcome": "GAPS"
+  }
+ ],
+ "notifications": [
+  {
+   "to": "U-LARA",
+   "outcome": "GAPS",
+   "obligations": [
+    "OBL-0003",
+    "OBL-0004"
+   ]
+  }
+ ],
+ "decides_nothing": "The verifier decides each obligation; this run only reports.",
+ "run_id": "RUN-PM-dad2a531423d"
+}

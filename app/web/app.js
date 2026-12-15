@@ -30,11 +30,21 @@ const FIELDS = {
 const AREAS = { credit: 'Credit', operational: 'Operational', 'market-conduct': 'Market conduct', market: 'Market',
   liquidity: 'Liquidity', irrbb: 'IRRBB', 'bank-wide': 'Bank-wide (MLTFPF)' };
 const CASE_TABS = [['signal', 'Signal'], ['request', 'Request and reply'], ['review', 'RAM review'],
-  ['approval', 'Approval'], ['action', 'Action'], ['record', 'Case record']];
+  ['approval', 'Approval'], ['action', 'Action'], ['verify', 'Verify'], ['record', 'Case record']];
 const ACTION_STATUS = {
   draft: ['Draft', 'status-neutral'], submitted: ['Awaiting authorisation', 'status-warning'],
   returned: ['Returned to the drafter', 'status-quality'], issued: ['Issued', 'status-positive'],
 };
+const OBLIGATION_STATUS = {
+  open: ['Awaiting proof', 'status-neutral'], proof_received: ['Proof received', 'status-warning'],
+  satisfied: ['Satisfied', 'status-positive'], correction_requested: ['Correction requested', 'status-quality'],
+};
+const AGENT_STATUS = {
+  adequate: ['Adequate', 'status-positive'], inadequate: ['Inadequate', 'status-danger'], overdue: ['Overdue', 'status-danger'],
+  awaiting: ['Awaiting proof', 'status-neutral'], cannot_judge: ['Cannot judge', 'status-warning'],
+};
+const PM_OUTCOME = { ALL_ADEQUATE: 'All adequate', GAPS: 'Gaps found', AWAITING: 'Some proof outstanding',
+  BLOCKED: 'Some proof could not be read', FAILED: 'Check failed' };
 const SUPPORT = ['Earnings', 'Capital', 'Liquidity', 'Governance'];
 const SPRITE = '/assets/icons/sprite.svg';
 
@@ -261,7 +271,7 @@ function shell(inst, period, crumbs) {
     ...cases.map(w => {
       const here = r.kind === 'case' && r.id === w.concernId;
       return el('div', { class: 'nav-group' },
-        el('a', { href: `#/case/${w.concernId}/review`, class: here ? 'active' : null },
+        el('a', { href: `#/case/${w.concernId}/${w.tab || 'review'}`, class: here ? 'active' : null },
           icon('concern'), el('span', { class: 'nav-text' }, el('span', {}, w.institution),
             el('small', {}, `${w.concernId} · ${quarter(w.period)}`))),
         here ? el('div', { class: 'case-nav' }, CASE_TABS.map(([t, name]) =>
@@ -284,7 +294,8 @@ function shell(inst, period, crumbs) {
       el('span', {}, el('span', { class: 'summary-label' }, 'Demo clock'), el('strong', {}, when(s.clock))),
       s.nextArrival ? el('button', { type: 'button', disabled: state.busy,
         onclick: () => command(() => api('POST', '/api/demo/clock', { to: s.nextArrival.at })) },
-      `Advance to ${s.nextArrival.at.slice(11, 16)} · amended return due`) : null));
+      `Advance to ${s.nextArrival.at.slice(0, 10) === s.clock.slice(0, 10) ? s.nextArrival.at.slice(11, 16) : when(s.nextArrival.at)}`,
+      ` · ${s.nextArrival.label}`) : null));
 
   document.getElementById('crumbs').replaceChildren(...crumbs.flatMap((c, i) =>
     (i ? [el('span', { 'aria-hidden': 'true' }, '/'), el('span', {}, c)] : [el('span', {}, c)])));
@@ -316,6 +327,7 @@ function caseScreen() {
   else if (r.tab === 'request') body = requestTab(cv);
   else if (r.tab === 'approval') body = approvalTab(cv);
   else if (r.tab === 'action') [body, action] = actionTab(cv);
+  else if (r.tab === 'verify') [body, action] = verifyTab(cv);
   else if (r.tab === 'record') body = recordTab(cv);
   else [body, action] = reviewTab(cv);
   return [
@@ -1184,8 +1196,9 @@ function issuedPanel(a, cv) {
       el('tbody', {}, a.obligations.map(o => el('tr', {}, el('th', { scope: 'row', class: 'nowrap' }, o.id), el('td', {}, o.text),
         el('td', {}, typeLabel(cv.stage04, o.requirement_type)),
         el('td', { class: 'nowrap' }, day(o.due_date), el('span', { class: 'cell-note' }, o.due_rule)),
-        el('td', {}, el('span', { class: 'status status-neutral' }, o.status === 'open' ? 'Awaiting proof' : o.status))))))),
-    el('p', { class: 'field-help' }, 'Stage 05, matching the bank\'s proof to each obligation, is not built yet.'));
+        el('td', {}, obligationPill(o.status))))))),
+    el('p', { class: 'field-help' }, 'The bank answers through the portal; ',
+      el('a', { href: `#/case/${cv.concern.id}/verify` }, 'verify its proof'), ' against each obligation.'));
 }
 
 function actionVersions(a) {
@@ -1200,8 +1213,141 @@ function actionVersions(a) {
           : el('span', { class: 'muted' }, 'Waiting'))))))));
 }
 
+const obligationPill = st => {
+  const [text, cls] = OBLIGATION_STATUS[st] || [st, 'status-neutral'];
+  return el('span', { class: `status ${cls}` }, text);
+};
+
+/* ---------- 05 verify and resolve ---------- */
+function verifyTab(cv) {
+  const v = cv.stage05;
+  if (!v) {
+    return [el('section', { class: 'panel' }, el('p', { class: 'muted flat' }, 'Proof is verified against an issued action. ',
+      el('a', { href: `#/case/${cv.concern.id}/action` }, 'See the action'))), null];
+  }
+  const proofs = v.obligations.filter(o => o.proof).length;
+  const stale = v.obligations.filter(o => o.proof && !o.checkedSinceProof).length;
+  const action = v.can.runCheck ? el('div', { class: 'heading-action' },
+    el('button', { type: 'button', class: v.run && !stale ? null : 'primary', disabled: state.busy, onclick: () => command(() =>
+      api('POST', `/api/actions/${v.actionId}/proof-checks`, null, { 'If-Match': String(v.revision) })) },
+    icon('check', 18), state.busy ? 'Working…' : v.run ? 'Run the proof check again' : 'Check the proof against each obligation')) : null;
+  return [[
+    el('div', { class: 'assessment-summary' },
+      el('div', {}, el('span', { class: 'summary-label' }, v.actionId), el('strong', {}, `${v.satisfied} of ${plural(v.obligations.length, 'obligation')} satisfied`),
+        el('span', {}, `${plural(proofs, 'obligation')} with proof · verifier ${v.verifier.name}`)),
+      el('div', {}, el('span', { class: 'summary-label' }, 'Proof check'),
+        el('strong', {}, v.run ? PM_OUTCOME[v.run.outcome] || v.run.outcome : 'Not run'),
+        el('span', {}, v.run ? `${when(v.run.run_at)} · ${v.run.agent_version}${stale ? ` · ${plural(stale, 'proof')} arrived since` : ''}`
+          : 'The agent reads each proof against its requirement')),
+      el('div', {}, el('span', { class: 'summary-label' }, 'The agent'), el('strong', {}, v.card.name),
+        el('span', {}, 'Reports only; the verifier decides each obligation'))),
+    v.extensions.map(e => extensionPanel(e, v)),
+    v.obligations.map(o => obligationPanel(o, v, cv)),
+  ], action];
+}
+
+function extensionPanel(e, v) {
+  const f = state.draft[e.id] || (state.draft[e.id] = { reason: '' });
+  const decided = e.status !== 'pending';
+  const late = e.requested_at.slice(0, 10) > e.current_due_date;
+  return el('section', { class: 'panel', 'aria-labelledby': `${e.id}-title` },
+    el('div', { class: 'section-heading' }, el('h2', { id: `${e.id}-title` }, `${e.id} · extension for ${e.obligation_id}`),
+      el('span', { class: `status ${decided ? (e.status === 'approved' ? 'status-positive' : 'status-quality') : 'status-warning'}` },
+        decided ? `${e.status[0].toUpperCase()}${e.status.slice(1)}` : `For ${e.routesTo?.name || 'the authority'}`)),
+    el('dl', { class: 'metadata' },
+      el('dt', {}, 'Asks'), el('dd', {}, `Move the due date from ${day(e.current_due_date)} to ${day(e.requested_due_date)}`),
+      el('dt', {}, 'Requested'), el('dd', {}, `${when(e.requested_at)} by ${e.requestedBy?.name || 'the bank'}`,
+        late ? el('span', { class: 'cell-note' }, 'After the due date had passed') : null),
+      el('dt', {}, 'Bank\'s reason'), el('dd', {}, e.reason),
+      el('dt', {}, 'Decided by'), el('dd', {}, decided
+        ? [`${nameOf(e.decision.by)}, ${when(e.decision.at)}`, el('span', { class: 'cell-note' }, e.decision.reason)]
+        : `${e.routesTo?.name}, who holds the directive authority for this bank's peer group`)),
+    !decided && e.can ? [
+      el('label', { class: 'edit-field' }, 'Reason (the bank receives it with the decision)',
+        el('textarea', { rows: 2, oninput: ev => { f.reason = ev.target.value; } }, f.reason)),
+      f.error ? el('p', { class: 'form-error', role: 'alert' }, f.error) : null,
+      el('div', { class: 'actions' }, ['approve', 'deny'].map(d => el('button', { type: 'button', class: d === 'approve' ? 'primary' : null,
+        disabled: state.busy, onclick: () => command(async () => {
+          await api('POST', `/api/extensions/${e.id}/decision`, { decision: d, reason: f.reason }, { 'If-Match': String(e.revision) });
+          delete state.draft[e.id];
+        }, msg => { f.error = msg; }) }, d === 'approve' ? `Approve to ${day(e.requested_due_date)}` : 'Deny')))]
+      : !decided ? el('p', { class: 'field-help' }, `Waiting for ${e.routesTo?.name}. ${v.verifier.name} sees it here; the decision is not theirs.`) : null);
+}
+
+function obligationPanel(o, v, cv) {
+  const ag = o.agent;
+  const evidence = new Set(o.checkedSinceProof ? ag?.evidence || [] : []);
+  const against = ag?.status !== 'adequate';
+  const f = state.draft[o.id] || (state.draft[o.id] = { reason: '' });
+  const [agText, agCls] = ag ? AGENT_STATUS[ag.status] || [ag.status, 'status-neutral'] : [];
+  const d = o.decision;
+  const current = d && (!o.proof || d.proof === o.proof.id);
+  return el('section', { class: 'panel', 'aria-labelledby': `${o.id}-title` },
+    el('div', { class: 'section-heading' },
+      el('h2', { id: `${o.id}-title` }, `${o.id} · ${typeLabel(cv.stage04, o.type)}`), obligationPill(o.status)),
+    el('p', { class: 'requirement-text' }, o.text),
+    el('dl', { class: 'metadata' },
+      el('dt', {}, 'Due'), el('dd', {}, day(o.due), el('span', { class: 'cell-note' }, o.dueRule)),
+      el('dt', {}, 'Proof'), el('dd', {}, o.proof
+        ? [`${o.proof.id}, ${when(o.proof.at)}`, el('span', { class: `cell-note${o.proof.onTime ? '' : ' text-danger'}` },
+          o.proof.onTime ? 'On time' : 'After the due date'),
+        o.proofHistory.length ? el('span', { class: 'cell-note' }, `Replaces ${o.proofHistory.map(p => p.id).join(', ')}`) : null]
+        : 'None yet')),
+    o.proof ? el('div', { class: 'verify-grid' },
+      el('div', {}, o.proof.documents.map(doc => el('div', { class: 'evidence-card' },
+        el('strong', {}, doc.title), el('span', { class: 'small muted' }, `${doc.id} · ${day(doc.date)}`),
+        doc.passages.map(p => el('blockquote', { class: `passage${evidence.has(p.id) ? (against ? ' passage-against' : ' passage-cited') : ''}` }, p.text,
+          el('span', { class: 'cell-note' }, `${p.id.split('-').slice(-2).join('-')}${evidence.has(p.id)
+            ? (against ? ' · the agent cites this against the requirement' : ' · the agent cites this as meeting it') : ''}`)))))),
+      agentFinding(o, ag, agText, agCls)) : agentFinding(o, ag, agText, agCls),
+    d ? el('div', { class: `decision-note${d.decision === 'correction' ? ' decision-correction' : ''}${current ? '' : ' decision-old'}` },
+      el('strong', {}, d.decision === 'satisfied' ? 'Satisfied' : 'Correction requested',
+        `, ${nameOf(d.by)}, ${when(d.at)}`, d.overrulesAgent ? ' · overrules the agent' : ''),
+      d.reason ? el('p', { class: 'flat' }, d.reason) : null,
+      current ? null : el('span', { class: 'cell-note' }, `Decided on ${d.proof || 'no proof'}; a newer proof has arrived.`)) : null,
+    v.can.decide && o.status !== 'satisfied' ? decisionForm(o, v, f, current) : null);
+}
+
+function agentFinding(o, ag, agText, agCls) {
+  if (!o.checkedSinceProof || !ag) {
+    return el('div', { class: 'agent-finding' }, el('span', { class: 'summary-label' }, 'Proof matcher'),
+      el('p', { class: 'muted flat' }, o.proof ? 'Not checked since this proof arrived.' : 'No proof to check.'));
+  }
+  return el('div', { class: 'agent-finding' },
+    el('div', { class: 'section-heading' }, el('span', { class: 'summary-label' }, 'Proof matcher'), el('span', { class: `status ${agCls}` }, agText)),
+    el('p', { class: 'flat' }, ag.reason),
+    ag.checks.length ? el('ul', { class: 'check-list' }, ag.checks.map(c => el('li', {},
+      el('span', { class: `status ${c.met ? 'status-positive' : c.formal ? 'status-danger' : 'status-warning'}` }, c.met ? 'Met' : 'Not met'),
+      el('div', {}, el('strong', {}, c.need), el('span', {}, c.why))))) : null,
+    ag.warnings.map(w => el('p', { class: 'notice notice-warning' }, w)));
+}
+
+function decisionForm(o, v, f, current) {
+  const ready = o.checkedSinceProof && o.agent;
+  if (!ready) return el('p', { class: 'field-help' }, 'Run the proof check first; decisions wait until it has seen the latest proof.');
+  if (current && o.decision.decision === 'correction' && !o.proof) return null;
+  const ag = o.agent.status;
+  const send = decision => command(async () => {
+    await api('POST', `/api/actions/${v.actionId}/verifications`, { obligationId: o.id, decision, reason: f.reason },
+      { 'If-Match': String(v.revision) });
+    delete state.draft[o.id];
+  }, msg => { f.error = msg; });
+  return el('div', { class: 'verify-form' },
+    el('label', { class: 'edit-field' }, ag === 'adequate' ? 'Reason (needed to request a correction)'
+      : 'Reason (needed either way: the agent did not find it adequate)',
+    el('textarea', { rows: 2, oninput: e => { f.reason = e.target.value; } }, f.reason)),
+    f.error ? el('p', { class: 'form-error', role: 'alert' }, f.error) : null,
+    el('div', { class: 'actions' },
+      o.proof ? el('button', { type: 'button', class: ag === 'adequate' ? 'primary' : null, disabled: state.busy,
+        onclick: () => send('satisfied') }, 'Mark satisfied') : null,
+      el('button', { type: 'button', class: ag === 'adequate' ? null : 'primary', disabled: state.busy,
+        onclick: () => send('correction') }, 'Request a correction')));
+}
+
 /* ---------- the case record ---------- */
 function recordTab(cv) {
+  const stageOf = a => STAGE_OF[a.action] || (/^(proof|obligation|extension)\./.test(a.action) || /^(PRF|EXT)-/.test(a.subject) ? '05'
+    : /^(ACT|OBL)-/.test(a.subject) ? '04' : '03');
   const STAGE_OF = { 'signal.raised': '01', 'frp.locked': '01', 'concern.opened': '01', 'request.sent': '02', 'reply.received': '02',
     'reply.item_matched': '02' };
   return el('section', { class: 'panel' },
@@ -1211,8 +1357,9 @@ function recordTab(cv) {
       el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, 'Stage'), el('th', { scope: 'col' }, 'When'), el('th', { scope: 'col' }, 'Who'),
         el('th', { scope: 'col' }, 'What'), el('th', { scope: 'col' }, 'Subject'), el('th', { scope: 'col' }, 'Reason'))),
       el('tbody', {}, cv.record.map(a => el('tr', {},
-        el('td', {}, STAGE_OF[a.action] || (/^(ACT|OBL)-/.test(a.subject) ? '04' : '03')), el('td', { class: 'nowrap' }, when(a.at)),
-        el('td', {}, a.actor_id === 'U-SYSTEM' ? 'System' : nameOf(a.actor_id)), el('td', {}, a.action.replace(/[._]/g, ' ')),
+        el('td', {}, stageOf(a)), el('td', { class: 'nowrap' }, when(a.at)),
+        el('td', {}, a.actor_id === 'U-SYSTEM' ? 'System' : /^U-INS\d+-CO$/.test(a.actor_id) ? `${cv.institution.name}, compliance officer`
+          : nameOf(a.actor_id)), el('td', {}, a.action.replace(/[._]/g, ' ')),
         el('td', { class: 'small' }, a.subject), el('td', {}, a.reason || '')))))));
 }
 

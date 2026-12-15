@@ -379,6 +379,130 @@ class ActionTests(unittest.TestCase):
         self.assertEqual(e.exception.code, "ACTION_EXISTS")
 
 
+class VerifyTests(unittest.TestCase):
+    """Stage 05: proof checked by the proof matcher, decided by the verifier; extensions by the authority."""
+
+    setUp, tearDown, key, approve_v3 = ActionTests.setUp, ActionTests.tearDown, ActionTests.key, ActionTests.approve_v3
+
+    def s5(self, user="U-LARA", case="CON-0002"):
+        return self.svc.case_view(case, user)["stage05"]
+
+    def check(self, aid="ACT-0001", case="CON-0002"):
+        return self.svc.run_proof_check(aid, "U-LARA", self.s5(case=case)["revision"], self.key())
+
+    def decide(self, oid, decision, reason="", aid="ACT-0001", case="CON-0002", user="U-LARA"):
+        return self.svc.decide_obligation(aid, user, self.s5(case=case)["revision"], self.key(),
+                                          {"obligationId": oid, "decision": decision, "reason": reason})
+
+    def test_s5_proofs_are_checked_against_gold_and_the_verifier_decides(self):
+        rows = {r["id"]: r for r in self.s5()["obligations"]}
+        self.assertEqual(rows["OBL-0003"]["proof"]["id"], "PRF-0003")
+        self.assertIsNone(rows["OBL-0003"]["agent"])
+        with self.assertRaises(DomainError) as e:  # no decision before a check has seen the proof
+            self.decide("OBL-0001", "satisfied")
+        self.assertEqual(e.exception.code, "CHECK_STALE")
+        with self.assertRaises(DomainError) as e:  # only the case owner runs the check
+            self.svc.run_proof_check("ACT-0001", "U-TERESA", self.s5()["revision"], self.key())
+        self.assertEqual(e.exception.status, 403)
+        self.assertEqual(self.check()["outcome"], "GAPS")
+        rows = {r["id"]: r for r in self.s5()["obligations"]}
+        self.assertEqual({k: r["agent"]["status"] for k, r in rows.items()},
+                         {"OBL-0001": "adequate", "OBL-0002": "adequate", "OBL-0003": "inadequate", "OBL-0004": "overdue"})
+        self.assertEqual(rows["OBL-0003"]["agent"]["evidence"], ["PSG-INS-0005-PRF-0003-02"])
+        self.assertIn("EXT-0001", " ".join(rows["OBL-0004"]["agent"]["warnings"]))
+
+        with self.assertRaises(DomainError) as e:  # accepting what the agent found inadequate needs a reason
+            self.decide("OBL-0003", "satisfied")
+        self.assertEqual(e.exception.code, "REASON_REQUIRED")
+        with self.assertRaises(DomainError) as e:
+            self.decide("OBL-0001", "satisfied", user="U-TERESA")
+        self.assertEqual(e.exception.status, 403)
+        self.decide("OBL-0001", "satisfied")
+        self.decide("OBL-0003", "correction", "The plan is signed by the President; the directive asks for Board approval.")
+        rows = {r["id"]: r for r in self.s5()["obligations"]}
+        self.assertEqual(rows["OBL-0001"]["status"], "satisfied")
+        self.assertFalse(rows["OBL-0001"]["decision"]["overrulesAgent"])
+        self.assertEqual(rows["OBL-0003"]["status"], "correction_requested")
+        self.assertEqual(rows["OBL-0003"]["decision"]["agentStatus"], "inadequate")
+        record = [r["action"] for r in self.svc.case_view("CON-0002", "U-LARA")["record"] if r["source"] == "app"]
+        self.assertEqual([a for a in record if a.startswith(("proof.", "obligation."))],
+                         ["proof.checked", "obligation.verified", "obligation.correction_requested"])
+
+    def test_the_extension_goes_to_the_directive_authority(self):
+        ext = self.s5()["extensions"][0]
+        self.assertEqual((ext["id"], ext["routesTo"]["name"], ext["can"]), ("EXT-0001", "Antonio", False))
+        rev = lambda: self.svc.store.get("ExtensionRequest", "EXT-0001")["revision"]  # noqa: E731
+        with self.assertRaises(DomainError) as e:
+            self.svc.decide_extension("EXT-0001", "U-LARA", rev(), self.key(), {"decision": "approve", "reason": "ok"})
+        self.assertEqual(e.exception.status, 403)
+        with self.assertRaises(DomainError) as e:
+            self.svc.decide_extension("EXT-0001", "U-ANTONIO", rev(), self.key(), {"decision": "approve"})
+        self.assertEqual(e.exception.code, "REASON_REQUIRED")
+        self.assertTrue(self.s5("U-ANTONIO")["extensions"][0]["can"])
+        self.svc.decide_extension("EXT-0001", "U-ANTONIO", rev(), self.key(), {
+            "decision": "approve", "reason": "Validation needs the Board-approved plan; the new date allows for it."})
+        row = next(r for r in self.s5()["obligations"] if r["id"] == "OBL-0004")
+        self.assertEqual((row["due"], row["dueRule"]), ("2027-02-26", "extended from 2026-12-11 by EXT-0001"))
+        with self.assertRaises(DomainError) as e:
+            self.svc.decide_extension("EXT-0001", "U-ANTONIO", rev(), self.key(), {"decision": "deny", "reason": "x"})
+        self.assertEqual(e.exception.code, "DECIDED")
+        self.check()
+        row = next(r for r in self.s5()["obligations"] if r["id"] == "OBL-0004")
+        self.assertEqual(row["agent"]["status"], "awaiting")  # no longer overdue once the date moved
+
+    def issue(self):
+        """Issue CON-0001's action with three requirements, as in ActionTests."""
+        case = self.approve_v3()
+        aid = self.svc.draft_action("CON-0001", "U-LARA", case["revision"], self.key())["action"]
+        finding = self.svc.case_view("CON-0001", "U-LARA")["stage04"]["action"]["basis"]["findings"][0]["id"]
+        for op in ({"op": "set_requirement", "requirementId": "R1", "type": "board_resolution",
+                    "text": "Submit a Board resolution approving a monitoring framework for restructured accounts."},
+                   {"op": "add_requirement"},
+                   {"op": "set_requirement", "requirementId": "R2", "type": "monitoring_report", "findingId": finding,
+                    "text": "Submit the re-default monitoring report on restructured accounts."},
+                   {"op": "add_requirement"},
+                   {"op": "set_requirement", "requirementId": "R3", "type": "policy_update", "findingId": finding,
+                    "text": "Submit the revised restructuring policy, approved by the Board."}):
+            ActionTests.edit(self, aid, op)
+        rev = self.svc.case_view("CON-0001", "U-LARA")["stage04"]["action"]["revision"]
+        self.svc.submit_action(aid, "U-LARA", rev, self.key())
+        act = self.svc.case_view("CON-0001", "U-ANTONIO")["stage04"]["action"]
+        self.svc.decide_action(aid, "U-ANTONIO", act["revision"], self.key(), {"decision": "authorise", "version": 1})
+        return aid
+
+    def advance(self, to):
+        return self.svc.advance_clock("U-LARA", to, self.key())
+
+    def test_simulated_proofs_arrive_on_the_clock_and_are_checked(self):
+        aid = self.issue()
+        arrivals = [a for a in self.store.setting("scheduled_arrivals") if a.get("kind") == "proof"]
+        self.assertEqual([(a["obligation_id"], a["at"]) for a in arrivals],
+                         [("OBL-0005", "2026-12-30T15:20:00+08:00"), ("OBL-0007", "2027-01-11T15:20:00+08:00"),
+                          ("OBL-0006", "2027-01-12T15:20:00+08:00")])
+        self.advance("2026-12-16T10:30:00+08:00")  # the amended return first
+        nxt = self.svc.session("U-LARA")["nextArrival"]
+        self.assertEqual((nxt["at"], nxt["label"]), ("2026-12-30T15:20:00+08:00",
+                                                     "bank's proof for OBL-0005 arrives (SIM)"))
+        self.advance(nxt["at"])
+        rows = {r["id"]: r for r in self.s5(case="CON-0001")["obligations"]}
+        self.assertEqual(rows["OBL-0005"]["proof"]["id"], "PRF-0004")
+        self.assertEqual(rows["OBL-0005"]["status"], "proof_received")
+        self.assertIsNone(rows["OBL-0006"]["proof"])
+        self.assertIn("PRF-0004", self.svc.notifications("U-LARA")[0]["text"])
+        self.assertEqual(self.check(aid, "CON-0001")["outcome"], "AWAITING")
+        self.advance("2027-01-12T15:20:00+08:00")
+        rows = {r["id"]: r for r in self.s5(case="CON-0001")["obligations"]}
+        self.assertTrue(rows["OBL-0005"]["checkedSinceProof"])
+        self.assertFalse(rows["OBL-0006"]["checkedSinceProof"])
+        self.assertEqual(self.check(aid, "CON-0001")["outcome"], "ALL_ADEQUATE")
+        for oid in ("OBL-0005", "OBL-0006", "OBL-0007"):
+            self.decide(oid, "satisfied", aid=aid, case="CON-0001")
+        case = self.svc.case_view("CON-0001", "U-LARA")
+        self.assertEqual(case["stage05"]["satisfied"], 3)
+        self.assertEqual(case["concern"]["status"], "verified")
+        self.assertIn("proof.submitted", [r["action"] for r in case["record"]])
+
+
 class HttpTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

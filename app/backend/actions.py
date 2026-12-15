@@ -327,6 +327,7 @@ class ActionsMixin:
         saved = self.store.save("Action", act["id"], act, act["revision"])
         self.store.audit(now, "U-SYSTEM", "action.issued", act["id"], iid, None,
                          {"version": version["version"], "obligations": ids, "receipt": receipt, "channel": "portal (SIM)"})
+        self._schedule_proofs(act, [self.store.get("Obligation", o) for o in ids])
         concern = self.store.get("Concern", act["concern_id"])
         concern.update({"stage": "05", "status": "awaiting_proof"})
         self.store.save("Concern", concern["id"], concern, concern["revision"])

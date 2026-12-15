@@ -1,0 +1,49 @@
+{
+  "id": "PM",
+  "version": "proof-matcher-card-v1",
+  "status": "proposed",
+  "name": "Proof matcher",
+  "note": "Written in the same terms as agent cards A1 to A6 (job, owner, limits, fallback). The workbook that holds A1 to A6 was not available, so field names are this prototype's.",
+  "stage": "05 Verify & resolve",
+  "step": "After the bank submits proof against the obligations of an issued action",
+  "autonomy": "AI-assisted",
+  "job": "For each obligation of an issued action, judge whether the proof the bank submitted satisfies it, not only whether it arrived on time, and show the passages behind it.",
+  "owner_role": "offsite_supervisor",
+  "accountable_role": "group_head",
+  "inputs": [
+    "The obligations of one issued action: requirement type, text and due date",
+    "The proofs submitted against them, and the documents and passages they carry",
+    "The facts each passage asserts, including whether the Board approved what it describes",
+    "Extension requests on record, and the demo clock"
+  ],
+  "outputs": [
+    "One status per obligation: adequate, inadequate, overdue, awaiting or cannot_judge",
+    "For each obligation, what the requirement needs, which needs the proof meets, and the passages that show it",
+    "Warnings for late proof, extension requests and proof that barely speaks to the requirement",
+    "A run trace of every step, and the run's outcome"
+  ],
+  "must": [
+    "Log every step and cite the passages behind each status",
+    "Judge only from the proof documents in the record",
+    "Count Board approval only where a passage records it, and count a passage saying the Board has not approved against the requirement",
+    "Stop with BLOCKED when a proof cannot be read or does not belong to the bank, and notify the owner"
+  ],
+  "must_not": [
+    "Mark an obligation satisfied, request a correction, or grant an extension",
+    "Treat arrival before the due date as adequacy",
+    "Change any obligation, proof or document"
+  ],
+  "stop_conditions": {
+    "BLOCKED": "A proof document is missing, belongs to another bank, or has no readable passages",
+    "FAILED": "The obligations and proofs do not belong to one action at one bank"
+  },
+  "fallback": "On BLOCKED or FAILED, the obligations go to the owner with a notification naming each one that needs a person. Nothing is decided for them.",
+  "outcomes": {
+    "ALL_ADEQUATE": "Every obligation has adequate proof; the verifier still decides",
+    "GAPS": "Some obligations are inadequate or overdue; they are listed for the verifier",
+    "AWAITING": "No gaps yet, but some obligations are not yet due and have no proof",
+    "BLOCKED": "See stop_conditions",
+    "FAILED": "See stop_conditions"
+  },
+  "evaluation": "Scored against gold labels: data/synthetic/casework/gold_labels.json (S5) and sim_institution_responses.json (S1), plus perturbation cases in tools/eval/eval_proof_matcher.py"
+}

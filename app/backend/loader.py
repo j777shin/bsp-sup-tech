@@ -32,6 +32,37 @@ def _json(path):
         return json.load(f)
 
 
+def _settle_seed_actions(store):
+    """Seed actions were issued before the app existed: give them the shape the app writes
+    (one authorised version of the terms, the obligation list, statuses), from what they record."""
+    users = store.list("User")
+    for act in store.list("Action"):
+        if "versions" in act:
+            continue
+        obligations = [o for o in store.list("Obligation") if o["action_id"] == act["id"]]
+        proved = {p["obligation_id"] for p in store.list("Proof")}
+        concern = store.get("Concern", act["concern_id"])
+        ram_id = (concern.get("trigger") or {}).get("ram_version_id")
+        ram = store.get("RamVersion", ram_id) if ram_id else None
+        finding = (concern.get("trigger") or {}).get("finding")
+        for i, o in enumerate(obligations):
+            store.save("Obligation", o["id"], {**o, "finding_id": finding, "requirement_id": f"R{i + 1}",
+                                               "status": o.get("status") or
+                                               ("proof_received" if o["id"] in proved else "open")}, o["revision"])
+        found = [{"id": r["id"], "title": r["title"]} for r in (ram or {}).get("assessmentRecords", []) if r["id"] == finding]
+        terms = {"title": act.get("title", act["id"]), "summary": "",
+                 "requirements": [{"id": f"R{i + 1}", "type": o["requirement_type"], "text": o["text"],
+                                   "findingId": finding} for i, o in enumerate(obligations)]}
+        contact = next((u["id"] for u in users if u.get("institution_id") == act["institutionId"]
+                        and u.get("role") == "institution_contact"), None)
+        store.save("Action", act["id"], {
+            **act, "status": "issued", "terms": terms, "authorised_version": 1, "obligations": [o["id"] for o in obligations],
+            "basis": {"assessmentId": None, "ramVersionId": ram_id, "findings": found},
+            "versions": [{"version": 1, "terms": terms, "hash": "seed", "status": "approved",
+                          "submitted_at": act["drafted_at"], "submitted_by": act["drafted_by"]}],
+            "delivery": {**act.get("delivery", {}), "to": contact}}, act["revision"])
+
+
 def build(db_path, frp_dir=FRP, casework_dir=CASEWORK):
     if db_path != ":memory:" and os.path.exists(db_path):
         for suffix in ("", "-wal", "-shm"):
@@ -66,7 +97,12 @@ def build(db_path, frp_dir=FRP, casework_dir=CASEWORK):
                 if kind == "ReviewRound":
                     inst = store.get("Assessment", row["assessment_id"])["institutionId"]
                     row = {**row, "agentRuns": [], "decisions": {}, "status": "awaiting_check"}
+                if kind in ("Proof", "ExtensionRequest"):
+                    inst = store.get("Obligation", row["obligation_id"])["institutionId"]
                 store.create(kind, row[id_field], inst, row)
+        for f in _json(os.path.join(casework_dir, "facts.json")):
+            store.create("Fact", f["fact_id"], f.get("institution_id"), f, immutable=True)
+        _settle_seed_actions(store)
         with open(os.path.join(casework_dir, "events.jsonl"), encoding="utf-8") as f:
             for e in map(json.loads, f):
                 store.audit(e["at"], e["actor"], e["type"], e["subject"], None, None, e.get("detail"), source="seed")

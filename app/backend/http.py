@@ -119,6 +119,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if what == "submit":
                 return svc.submit_action(aid, user, self.if_match(), key)
             return svc.decide_action(aid, user, self.if_match(), key, self.body())
+        m = re.fullmatch(r"/api/actions/([A-Za-z0-9\-]+)/(proof-checks|verifications)", path)
+        if m and method == "POST":
+            aid, what = m.groups()
+            if what == "proof-checks":
+                return svc.run_proof_check(aid, user, self.if_match(), key)
+            return svc.decide_obligation(aid, user, self.if_match(), key, self.body())
+        m = re.fullmatch(r"/api/extensions/([A-Za-z0-9\-]+)/decision", path)
+        if m and method == "POST":
+            return svc.decide_extension(m.group(1), user, self.if_match(), key, self.body())
         m = re.fullmatch(r"/api/requests/([A-Za-z0-9\-]+)/matches", path)
         if m and method == "POST":
             return svc.match_item(m.group(1), user, self.if_match(), key, self.body())

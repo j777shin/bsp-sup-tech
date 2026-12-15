@@ -2,7 +2,7 @@
  {
   "institution_id": "INS-0007",
   "requirement_type": "monitoring_report",
-  "respond_after_working_days": 12,
+  "respond_after_working_days": 19,
   "documents": [
    "DOC-INS-0007-SIM-MONITORING-REPORT"
   ],

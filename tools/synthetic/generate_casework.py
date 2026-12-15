@@ -870,11 +870,15 @@ def build_followup(fx, lib, rec, authority, users):
 
 
 def sim_responses(lib, fx):
-    """Institution responses the simulated adapter returns when the S1 directive is issued in the demo."""
+    """Institution responses the simulated adapter returns when the S1 directive is issued in the demo.
+
+    Each document is dated as if the directive were issued on the demo day; the app releases it
+    that many working days after the actual issue. Every response lands before its due date.
+    """
     iid, name = FEATURED, fx.insts[FEATURED]["name"]
     out = []
     spec = [
-        ("monitoring_report", 12, "Re-default monitoring report on restructured accounts",
+        ("monitoring_report", 19, "Re-default monitoring report on restructured accounts",
          "The Board noted the re-default monitoring report at its January 2027 meeting. The re-default rate on restructured "
          "accounts was 11% at end-December 2026, and the Board set a 10% trigger for corrective action.",
          [("monitoring-report-noted", "Board noted the re-default monitoring report; 10% trigger set", True)]),
@@ -889,7 +893,8 @@ def sim_responses(lib, fx):
     for rtype, after, title, text, facts in spec:
         doc_id = f"DOC-{iid}-SIM-{rtype.upper().replace('_', '-')}"
         fids = [lib.statement(iid, code, detail, approved_by_board=board) for code, detail, board in facts]
-        lib.doc(doc_id, iid, "proof", dt.date(2027, 1, 29), f"{name}: {title}", f"Compliance officer, {name}",
+        received = wd(day_of(DEMO_CLOCK), after)
+        lib.doc(doc_id, iid, "proof", received, f"{name}: {title}", f"Compliance officer, {name}",
                 [("proof", text, fids)], received_via="SIM adapter")
         out.append({"institution_id": iid, "requirement_type": rtype, "respond_after_working_days": after,
                     "documents": [doc_id], "expected_adequacy": "adequate", "scenario": "S1"})

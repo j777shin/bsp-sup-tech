@@ -23,6 +23,7 @@ import ram_engine  # noqa: E402
 
 from . import drafts  # noqa: E402
 from .actions import ActionsMixin  # noqa: E402
+from .verification import VerificationMixin  # noqa: E402
 
 CONTEXT_INDICATORS = ["restructured_share", "npl_ratio", "npl_coverage", "past_due_ratio", "credit_cost", "roa",
                       "liquid_assets_to_deposits"]
@@ -32,7 +33,8 @@ STAGES = [("01", "Sense & prioritise", ("signal.raised", "concern.opened")),
                                         "review.reopened", "review.comment_decided", "ram.draft_edited", "ram.approved")),
           ("04", "Authorise & issue", ("action.drafted", "action.submitted", "action.returned", "action.approved",
                                        "action.issued")),
-          ("05", "Verify & resolve", ("proof.submitted",)),
+          ("05", "Verify & resolve", ("proof.submitted", "proof.checked", "extension.requested", "extension.approved",
+                                      "extension.denied", "obligation.verified", "obligation.correction_requested")),
           ("06", "Close & learn", ("concern.closed",))]
 CLOSED_ROUND = ("returned", "approved")
 # The peer check compares banks on these, each scaled by its spread in the peer group.
@@ -56,7 +58,7 @@ def _pct(v):
     return f"{v * 100:.2f}%" if abs(v) < 0.02 else f"{v * 100:.1f}%"
 
 
-class Service(ActionsMixin):
+class Service(ActionsMixin, VerificationMixin):
     def __init__(self, store):
         self.store = store
         self.core = load_slice(os.path.join(ROOT, "config/frp/core_slice_v1.json"),
@@ -75,6 +77,7 @@ class Service(ActionsMixin):
         self.signal_rules_status = rules["status"]
         self.labels = {scale: {lvl["score"]: lvl["label"] for lvl in ram_engine._levels(method, scale)}
                        for scale in ("inherentRisk", "qrm", "composite")}
+        self._load_verification(ROOT)
         self._cache = {}
 
     _add_days = staticmethod(add_working_days)
@@ -91,8 +94,12 @@ class Service(ActionsMixin):
     def session(self, user_id):
         users = [u for u in self.store.list("User") if u["side"] == "bsp"]
         pending = [a for a in self.store.setting("scheduled_arrivals", []) if a["at"] > self.clock()]
+        nxt = pending[0] if pending else None
+        if nxt:
+            nxt = {**nxt, "label": "amended return due" if nxt.get("kind") == "frp_amendment" else
+                   f"bank's proof for {nxt['obligation_id']} arrives (SIM)"}
         return {"user": self.store.get("User", user_id) if user_id else None, "users": users, "clock": self.clock(),
-                "nextArrival": pending[0] if pending else None,
+                "nextArrival": nxt,
                 "notice": "Synthetic data. Every bank, figure and document is fictional."}
 
     # -- FRP views --------------------------------------------------------------------------
@@ -441,6 +448,17 @@ class Service(ActionsMixin):
             else:
                 item.update({"kind": "assessment", "id": asm["id"], "mine": user["id"] in (asm["approver"], asm["preparer"])})
             out.append(item)
+        listed = {i["concernId"] for i in out}
+        for c in self.store.list("Concern"):
+            if c["id"] in listed or c["status"] == "closed":
+                continue
+            asm = next((a for a in self.store.list("Assessment", c["institutionId"]) if a.get("concern_id") == c["id"]), None)
+            ram = (c.get("trigger") or {}).get("ram_version_id") or ""
+            out.append({"kind": "case", "id": c["id"], "concernId": c["id"], "title": c["title"], "status": c["status"],
+                        "institution": self.store.get("Institution", c["institutionId"])["name"],
+                        "period": asm["period"] if asm else ram.split("-")[3] if ram.count("-") >= 3 else None,
+                        "stage": c["stage"],
+                        "tab": "verify" if c["stage"] == "05" else "review", "mine": user["id"] == c["owner"]})
         return sorted(out, key=lambda i: (not i["mine"], i["institution"]))
 
     def round_view(self, round_id, user_id):
@@ -620,8 +638,13 @@ class Service(ActionsMixin):
             subjects |= {asm["id"]} | {r["id"] for r in rounds} | {v["version_id"] for v in asm["versions"]}
             subjects |= {r["draft_id"] for r in rounds if r.get("draft_id")}
         stage04 = self.action_view(concern, user)
+        stage05 = self.verification_view(concern, user, self._case_action(concern_id))
         if stage04["action"]:
             subjects |= {stage04["action"]["id"]} | {o["id"] for o in stage04["action"]["obligations"]}
+        if stage05:
+            subjects |= {r["proof"]["id"] for r in stage05["obligations"] if r["proof"]}
+            subjects |= {p["id"] for r in stage05["obligations"] for p in r["proofHistory"]}
+            subjects |= {e["id"] for e in stage05["extensions"]}
         record = [r for r in self.store.audit_rows(subjects) if r["at"] <= self.clock()]
         latest = asm and asm["versions"][-1]
         return {
@@ -629,7 +652,7 @@ class Service(ActionsMixin):
             "concern": {**{k: concern[k] for k in ("id", "title", "materiality", "stage", "status", "opened_at")},
                         "owner": users[concern["owner"]], "openedBy": users[concern["opened_by"]]},
             "stages": self._stages(subjects, concern.get("stage")),
-            "signal": self._signal(concern, inst) if concern.get("trigger") else None,
+            "signal": self._signal(concern, inst) if (concern.get("trigger") or {}).get("rule") else None,
             "requests": requests,
             "assessment": asm and {"id": asm["id"], "period": asm["period"], "status": asm["status"],
                                    "preparer": users[asm["preparer"]], "approver": users[asm["approver"]],
@@ -641,6 +664,7 @@ class Service(ActionsMixin):
             "approval": self._approval(asm, user) if latest and latest["status"] in ("submitted", "approved") else None,
             "record": record,
             "stage04": stage04,
+            "stage05": stage05,
             "can": {"matchItems": user["id"] == concern["owner"]},
         }
 
@@ -964,11 +988,16 @@ class Service(ActionsMixin):
             self.store.audit(to, user["id"], "demo.clock_advanced", "DEMO-CLOCK", None, None, {"from": clock, "to": to})
             released = self.store.setting("released", [])
             for a in self.store.setting("scheduled_arrivals", []):
-                if a["at"] <= to and a["submission_id"] not in released:
-                    released.append(a["submission_id"])
+                aid = a.get("submission_id") or a["id"]
+                if a["at"] > to or aid in released:
+                    continue
+                released.append(aid)
+                if a.get("kind") == "proof":
+                    self._receive_proof(a)
+                else:
                     sub = self.store.get("Submission", a["submission_id"])
-                    self.store.audit(a["at"], "U-SYSTEM", "frp.amendment_received", a["submission_id"], sub["institution_id"],
-                                     None, {"supersedes": a["supersedes"]})
+                    self.store.audit(a["at"], "U-SYSTEM", "frp.amendment_received", a["submission_id"],
+                                     sub["institution_id"], None, {"supersedes": a["supersedes"]})
                     self._reopen(a)
             self.store.set_setting("released", released)
             self._cache.clear()

@@ -26,7 +26,7 @@ The record stops at **16 December 2026, 09:00 (+08:00)**, the morning of the dem
 | `rams/*.json` | 24 RAM versions in the Sample RAM JSON 4.0 shape: a prior-period (2025Q4) approved RAM for every bank, INS-0007's 2026Q3 v1 and v2, and the 2026Q3 RAMs for the S3 pair. Prototype fields start with `x_` |
 | `record.json` | The supervisory record: assessments and their versions, concerns, the request and reply, the review round with 9 comments and the preparer's responses, the directive, obligations, proofs, the extension request, and scheduled arrivals |
 | `events.jsonl` | Append-only event log, in time order, with a sequence number. Every timestamp comes from the working-day calendar |
-| `sim_institution_responses.json` | What the simulated INS-0007 sends when the S1 directive is issued in the demo, keyed by requirement type, with its delay in working days |
+| `sim_institution_responses.json` | What the simulated INS-0007 sends when the S1 directive is issued in the demo, keyed by requirement type, with its delay in working days. Issued on the demo day (16 Dec 2026), the board resolution arrives 30 Dec, the policy update 11 Jan and the monitoring report 12 Jan, each before its due date; each proof document is dated the day it arrives |
 | `gold_labels.json` | What each scenario should produce. The same labels score the agent runs |
 | `generation_report.md` | Every check and its result, and the composite rating of each RAM |
 | `manifest.json` | Versions and hashes of the inputs, and a SHA-256 for each file |
