@@ -102,7 +102,7 @@ class Service(ActionsMixin, VerificationMixin, ClosureMixin):
             nxt = {**nxt, "label": "amended return due" if nxt.get("kind") == "frp_amendment" else
                    f"bank's proof for {nxt['obligation_id']} arrives (SIM)"}
         return {"user": self.store.get("User", user_id) if user_id else None, "users": users, "clock": self.clock(),
-                "nextArrival": nxt,
+                "nextArrival": nxt, "demoReset": self.store.setting("demo_reset"),
                 "notice": "Synthetic data. Every bank, figure and document is fictional."}
 
     # -- FRP views --------------------------------------------------------------------------

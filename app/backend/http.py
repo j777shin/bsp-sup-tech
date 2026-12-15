@@ -13,6 +13,7 @@ import sys
 import threading
 import urllib.parse
 
+from . import demo
 from .core import DomainError, require
 from .service import Service
 
@@ -98,7 +99,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
     def api(self, method, path, svc, user, key):
         if method == "GET" and path == "/api/session":
-            return svc.session(user)
+            return {**svc.session(user), "checkpoints": demo.CHECKPOINTS}
+        if method == "POST" and path == "/api/demo/reset":
+            cp = self.body().get("checkpoint")
+            self.server.service = demo.reset(svc, cp, user)
+            return {"checkpoint": cp, "clock": self.server.service.clock()}
         if method == "GET" and path == "/api/notifications":
             return svc.notifications(user)
         if method == "POST" and path == "/api/demo/clock":

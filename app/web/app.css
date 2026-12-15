@@ -231,6 +231,16 @@ table.compact td, table.compact th { padding-top: 7px; padding-bottom: 7px }
 .trigger-set { border: 0; margin: 0 0 12px; padding: 0 }
 .trigger-set legend { font-size: .875rem; font-weight: 600; margin-bottom: 8px; padding: 0 }
 
+/* demo settings: reset and checkpoints */
+.checkpoints { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border) }
+.checkpoints h3 { margin: 0 0 4px; font-size: .9375rem }
+.checkpoint-list { list-style: none; margin: 10px 0 0; padding: 0 }
+.checkpoint-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: start;
+  padding: 10px 0; border-top: 1px solid var(--border) }
+.checkpoint-list li > div { display: grid; gap: 2px; font-size: .8125rem }
+.checkpoint-list li > div > span:first-of-type { color: var(--secondary) }
+.checkpoint-list button { white-space: nowrap }
+
 @media (max-width: 1200px) {
   .review-grid { grid-template-columns: minmax(0, 1fr) }
   .comment-list { position: static; max-height: none }

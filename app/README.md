@@ -6,7 +6,9 @@ The P05 shape: one Python process (standard library only), a SQLite supervisory 
 python3 app/serve.py
 ```
 
-Then open http://127.0.0.1:8800/. Each start rebuilds the record from `data/synthetic` into `var/record.sqlite` (gitignored). Add `--keep` to reuse the existing record and its audit log.
+Then open http://127.0.0.1:8800/. Each start rebuilds the record from `data/synthetic` into `var/record.sqlite` (gitignored). Add `--keep` to reuse the existing record and its audit log. To present it, follow [the demo script](../docs/demo-script.md).
+
+**Resetting without a restart.** Demo settings has a **Reset the demo** list: back to the start, or to a checkpoint at stage 04 (RAM approved), 05 (action issued) or 06 (obligations verified). A checkpoint rebuilds the record, then replays the earlier steps through the same commands, as the same people (`backend/demo.py`). The case record keeps them as ordinary entries, followed by one "Demo" entry saying they were replayed, not done live. Each reset asks for a second click to confirm, and switches to the person the checkpoint opens as.
 
 ## What is here
 
@@ -20,6 +22,7 @@ Then open http://127.0.0.1:8800/. Each start rebuilds the record from `data/synt
 | Actions | `backend/actions.py` | Stage 04: the action drafted from the approved findings, its exact-version authorisation, and issue with system due dates |
 | Verification | `backend/verification.py` | Stage 05: simulated proofs released by the demo clock, the proof check, the verifier's decisions, and extension decisions |
 | Closure | `backend/closure.py` | Stage 06: the closure recommendation and its approval, the continuing record, and the records package with custody |
+| Demo | `backend/demo.py` | Reset in place, and the checkpoints replayed through the service. The tests reuse its steps |
 | Drafts | `backend/drafts.py` | Edits to a RAM draft, each checked against the editable paths and written to the draft's audit trail, then a full recompute with `tools/ram` |
 | Screen | `web/` | Plain HTML, CSS and JS, with no build step and no network calls beyond this server. It uses the main prototype's look: `web/bsp/` and `web/assets/` are copied from `main` (see `web/assets/README.md`), and `web/app.css` adds only this workspace's rules |
 
@@ -107,7 +110,7 @@ Approving CON-0001's RAM moves the case to stage 04.
 
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/api/session` | Users, demo clock, next scheduled arrival |
+| GET | `/api/session` | Users, demo clock, next scheduled arrival, demo checkpoints and the last reset |
 | GET | `/api/work` | The sidebar: cases and approvals for the current user |
 | GET | `/api/cases/{id}` | The case read model: concern, stages, signal, requests and replies, rounds, approval, action (`stage04`), verification (`stage05`), closure (`stage06`), record |
 | POST | `/api/requests/{id}/matches` | `{item, status: answered, partly, deferred or missing, passageIds, note}`; case owner only; `If-Match` is the request revision |
@@ -133,6 +136,7 @@ Approving CON-0001's RAM moves the case to stage 04.
 | GET | `/api/agent-runs/{id}` | A stored run record |
 | GET | `/api/notifications` | Notices for the current user, up to the demo clock |
 | POST | `/api/demo/clock` | `{to}`; moves the clock forward and releases scheduled arrivals |
+| POST | `/api/demo/reset` | `{checkpoint: start, 04, 05 or 06}`; rebuilds the record and replays to the checkpoint. Any demo user. The session lists the checkpoints and the last reset |
 
 Every request sends `X-Demo-User`. Every POST also sends an `Idempotency-Key`. A stale `If-Match` gets 412.
 
