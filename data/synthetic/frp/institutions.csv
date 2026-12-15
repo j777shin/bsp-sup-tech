@@ -1,0 +1,21 @@
+institution_id,name,type,peer_group,peer_group_label,scenario,synthetic
+INS-0001,Universal Bank A,UKB,UKB,Universal and commercial banks,,yes
+INS-0002,Universal Bank B,UKB,UKB,Universal and commercial banks,S3 peer pair,yes
+INS-0003,Universal Bank C,UKB,UKB,Universal and commercial banks,S3 peer pair,yes
+INS-0004,Universal Bank D,UKB,UKB,Universal and commercial banks,,yes
+INS-0005,Thrift Bank E,TB,TB,Thrift banks,,yes
+INS-0006,Thrift Bank F,TB,TB,Thrift banks,,yes
+INS-0007,Thrift Bank G,TB,TB,Thrift banks,S1 hidden deterioration; S2 amendment after lock,yes
+INS-0008,Thrift Bank H,TB,TB,Thrift banks,,yes
+INS-0009,Thrift Bank I,TB,TB,Thrift banks,,yes
+INS-0010,Thrift Bank J,TB,TB,Thrift banks,S7 control bank,yes
+INS-0011,Thrift Bank K,TB,TB,Thrift banks,,yes
+INS-0012,Thrift Bank L,TB,TB,Thrift banks,,yes
+INS-0013,Rural Bank M,RCB,RCB,Rural and cooperative banks,,yes
+INS-0014,Rural Bank N,RCB,RCB,Rural and cooperative banks,,yes
+INS-0015,Rural Bank O,RCB,RCB,Rural and cooperative banks,S6 rejected return,yes
+INS-0016,Rural Bank P,RCB,RCB,Rural and cooperative banks,,yes
+INS-0017,Rural Bank Q,RCB,RCB,Rural and cooperative banks,,yes
+INS-0018,Rural Bank R,RCB,RCB,Rural and cooperative banks,,yes
+INS-0019,Rural Bank S,RCB,RCB,Rural and cooperative banks,,yes
+INS-0020,Rural Bank T,RCB,RCB,Rural and cooperative banks,,yes

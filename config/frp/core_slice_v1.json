@@ -1,0 +1,159 @@
+{
+  "version": "frp-core-slice-v1",
+  "status": "provisional: authored from the DSA FRP data dictionary for synthetic data; not validated with BSP",
+  "line_id": "<schedule prefix>.<18-digit account code>; prefixes: BS, IS, S11A, S11B, S11C, S11D",
+  "conventions": {
+    "amounts": "Whole pesos. Contra lines (allowances, accumulated depreciation, unamortized discounts) are reported as positive amounts and subtracted in rules.",
+    "may_be_negative": "Only lines flagged may_be_negative can be below zero (gains and losses, OCI, undivided profits, profit lines).",
+    "income_statement": "IS lines are year-to-date cumulative at each quarter-end.",
+    "outside_slice": "A dictionary line outside the slice is treated as zero for every synthetic bank, so every rule below is complete within the slice.",
+    "special_identifiers": "Transaction Type (10, 77, 99, 0) and Status Code (1-9) are listed in the dictionary without meanings. The slice holds one value per line, read as amortized cost outstanding, and does not use SCH 11E (by Status Code).",
+    "solo_basis": "Solo returns: minority interest and share in profit of unconsolidated entities are zero."
+  },
+  "sections": [
+    {
+      "id": "assets",
+      "schedule": "BS",
+      "title": "Balance sheet: assets",
+      "lines": [
+        "105050000000000000", "105100000000000000", "105150000000000000", "105200000000000000",
+        "110000000000000000", "195200000000000000", "195250000000000000",
+        "140050000000000000",
+        "140100000000000000", "165100000000000000", "195401000000000000",
+        "140150000000000000", "170350000000000000", "140150300000000000", "165150000000000000", "140150500000000000",
+        "140200000000000000", "165180000000000000", "195402000000000000",
+        "175150000000000000", "195400000000000000",
+        "195452000000000000", "195500500000000000", "195501000000000000", "155050000000000000", "195551000000000000",
+        "100000000000000000"
+      ]
+    },
+    {
+      "id": "liabilities",
+      "schedule": "BS",
+      "title": "Balance sheet: liabilities",
+      "lines": [
+        "215000000000000000", "215050000000000000", "215100000000000000", "215200000000000000", "215150000000000000", "215250000000000000",
+        "220050000000000000", "220100000000000000", "295201500000000000", "295202000000000000",
+        "225200000000000000", "230500000000000000", "230600000000000000", "230800000000000000",
+        "200000000000000000"
+      ]
+    },
+    {
+      "id": "equity",
+      "schedule": "BS",
+      "title": "Balance sheet: equity",
+      "lines": [
+        "305000000000000000", "305050000000000000", "305100000000000000", "305150000000000000",
+        "305200000000000000",
+        "315000000000000000", "315050000000000000", "315100000000000000",
+        {"code": "315150000000000000", "may_be_negative": true},
+        {"code": "320000000000000000", "may_be_negative": true},
+        "300000000000000000",
+        "900000000000000000"
+      ]
+    },
+    {
+      "id": "income",
+      "schedule": "IS",
+      "title": "Income statement (year to date)",
+      "lines": [
+        "505050000000000000", "605100000000000000", "605150000000000000",
+        {"code": "505000000000000000", "may_be_negative": true},
+        "510050000000000000", "510100000000000000",
+        {"code": "510150000000000000", "may_be_negative": true},
+        {"code": "510200000000000000", "may_be_negative": true},
+        {"code": "510250000000000000", "may_be_negative": true},
+        {"code": "510300000000000000", "may_be_negative": true},
+        {"code": "510350000000000000", "may_be_negative": true},
+        {"code": "510400000000000000", "may_be_negative": true},
+        "510450000000000000",
+        {"code": "510000000000000000", "may_be_negative": true},
+        "610050000000000000", "610100000000000000", "610130000000000000", "610150000000000000",
+        "610200000000000000", "610250000000000000", "610300000000000000",
+        "610000000000000000",
+        "700050000000000000", "700100000000000000", "700150000000000000",
+        {"code": "700000000000000000", "may_be_negative": true},
+        {"code": "905000000000000000", "may_be_negative": true},
+        {"code": "805000000000000000", "may_be_negative": true},
+        {"code": "910000000000000000", "may_be_negative": true},
+        "615000000000000000",
+        {"code": "915000000000000000", "may_be_negative": true},
+        {"code": "810000000000000000", "may_be_negative": true},
+        {"code": "920000000000000000", "may_be_negative": true}
+      ]
+    },
+    {
+      "id": "loans_gross",
+      "schedule": "SCH 11A",
+      "title": "Loans and receivables - others, gross by counterparty",
+      "outline_tree": {"first_seq": 1174, "last_seq": 1209, "max_depth": 3},
+      "lines": [
+        "140150018512600000", "140150019000600000",
+        "140150013500600000", "140150013505640000", "140150013510640000", "140150013515640000"
+      ]
+    },
+    {
+      "id": "loans_restructured",
+      "schedule": "SCH 11B",
+      "title": "Restructured loans by counterparty",
+      "outline_tree": {"first_seq": 1246, "last_seq": 1281, "max_depth": 1}
+    },
+    {
+      "id": "loans_allowance",
+      "schedule": "SCH 11C",
+      "title": "Allowance for credit losses by counterparty",
+      "outline_tree": {"first_seq": 1284, "last_seq": 1319, "max_depth": 1}
+    },
+    {
+      "id": "loans_status",
+      "schedule": "SCH 11D",
+      "title": "Loans by status",
+      "lines": [
+        "140150018505600000", "140150018510600000", "140150018515600000", "140150018520600000",
+        "140150000000000000"
+      ]
+    }
+  ],
+  "rules": [
+    {"target": "BS.195401000000000000", "expr": "BS.140100000000000000 - BS.165100000000000000", "basis": "description: Interbank Loans Receivable less Allowance for Credit Losses"},
+    {"target": "BS.140150300000000000", "expr": "BS.140150000000000000 - BS.170350000000000000", "basis": "description: Loans and Receivables - Others less Amortization"},
+    {"target": "BS.140150500000000000", "expr": "BS.140150300000000000 - BS.165150000000000000", "basis": "description: difference between Loans and Receivables - Others and Allowance for Credit Losses; taken after amortization, in the order printed"},
+    {"target": "BS.195402000000000000", "expr": "BS.140200000000000000 - BS.165180000000000000", "basis": "printed order: gross, allowance, net"},
+    {"target": "BS.195400000000000000", "expr": "BS.140050000000000000 + BS.195401000000000000 + BS.140150500000000000 + BS.195402000000000000 - BS.175150000000000000", "basis": "description: Loan Portfolio less GLLP; Loan Portfolio read as the net lines of items (11) and (12)"},
+    {"target": "BS.100000000000000000", "expr": "BS.105050000000000000 + BS.105100000000000000 + BS.105150000000000000 + BS.105200000000000000 + BS.110000000000000000 + BS.195200000000000000 + BS.195250000000000000 + BS.195400000000000000 + BS.195452000000000000 + BS.195500500000000000 + BS.195501000000000000 + BS.155050000000000000 + BS.195551000000000000", "basis": "description: sum of all assets, each at its net line where the dictionary prints one"},
+    {"target": "BS.215000000000000000", "expr": "BS.215050000000000000 + BS.215100000000000000 + BS.215200000000000000 + BS.215150000000000000 + BS.215250000000000000", "basis": "outline: (a) to (e)"},
+    {"target": "BS.200000000000000000", "expr": "BS.215000000000000000 + BS.220050000000000000 + BS.220100000000000000 + BS.295201500000000000 + BS.295202000000000000 + BS.225200000000000000 + BS.230500000000000000 + BS.230600000000000000 + BS.230800000000000000", "basis": "description: sum of liabilities, bonds and subordinated debt at their net lines"},
+    {"target": "BS.305000000000000000", "expr": "BS.305050000000000000 + BS.305100000000000000 + BS.305150000000000000", "basis": "outline: (a) to (c)"},
+    {"target": "BS.315000000000000000", "expr": "BS.315050000000000000 + BS.315100000000000000", "basis": "outline: (a) reserve and (b) free; reserve sub-items outside the slice"},
+    {"target": "BS.300000000000000000", "expr": "BS.305000000000000000 + BS.305200000000000000 + BS.315000000000000000 + BS.315150000000000000 + BS.320000000000000000", "basis": "description: sum of equity accounts"},
+    {"target": "BS.900000000000000000", "expr": "BS.200000000000000000 + BS.300000000000000000", "basis": "description: liabilities, minority interest and equity; minority interest is zero on a solo basis"},
+    {"target": "IS.505000000000000000", "expr": "IS.505050000000000000 - IS.605100000000000000 - IS.605150000000000000", "basis": "description: Interest Income less Interest Expense and Provision for Losses on Accrued Interest Income"},
+    {"target": "IS.510000000000000000", "expr": "IS.510050000000000000 + IS.510100000000000000 + IS.510150000000000000 + IS.510200000000000000 + IS.510250000000000000 + IS.510300000000000000 + IS.510350000000000000 + IS.510400000000000000 + IS.510450000000000000", "basis": "description: items (4) to (12)"},
+    {"target": "IS.610000000000000000", "expr": "IS.610050000000000000 + IS.610100000000000000 + IS.610130000000000000 + IS.610150000000000000 + IS.610200000000000000 + IS.610250000000000000 + IS.610300000000000000", "basis": "description: items (13) to (19)"},
+    {"target": "IS.700000000000000000", "expr": "IS.700050000000000000 + IS.700100000000000000 - IS.700150000000000000", "basis": "assumption: provisions plus write-offs less recoveries, reported as a net loss"},
+    {"target": "IS.905000000000000000", "expr": "IS.505000000000000000 + IS.510000000000000000 - IS.610000000000000000 - IS.700000000000000000", "basis": "assumption: printed position after the three blocks; its dictionary description is a copy of the next line's"},
+    {"target": "IS.910000000000000000", "expr": "IS.905000000000000000 + IS.805000000000000000", "basis": "printed order"},
+    {"target": "IS.915000000000000000", "expr": "IS.910000000000000000 - IS.615000000000000000", "basis": "printed order"},
+    {"target": "IS.920000000000000000", "expr": "IS.915000000000000000 - IS.810000000000000000", "basis": "description: Total profit less income tax less minority interest"},
+    {"target": "S11A.140150000000000000", "expr": "S11A.140150000000100000 + S11A.140150000000200000", "basis": "description: loans to residents and non-residents"},
+    {"target": "S11A.140150013500600000", "expr": "S11A.140150013505640000 + S11A.140150013510640000 + S11A.140150013515640000", "basis": "outline: a. to c."},
+    {"target": "S11B.140151000000000000", "expr": "S11B.140151000000100000 + S11B.140151000000200000", "basis": "description: total restructured loans"},
+    {"target": "S11C.165150000000000000", "expr": "S11C.165150000000100000 + S11C.165150000000200000", "basis": "residents and non-residents"},
+    {"target": "S11D.140150000000000000", "expr": "S11D.140150018505600000 + S11D.140150018510600000 + S11D.140150018515600000 + S11D.140150018520600000", "basis": "assumption: the four status lines are exclusive and complete (current, past due, non-performing net of ITL, ITL)"}
+  ],
+  "ties": [
+    {"left": "BS.100000000000000000", "right": "BS.900000000000000000", "basis": "balance sheet identity"},
+    {"left": "S11A.140150000000000000", "right": "BS.140150000000000000", "basis": "SCH 11A total is the gross balance-sheet line"},
+    {"left": "S11D.140150000000000000", "right": "S11A.140150000000000000", "basis": "same code, same total"},
+    {"left": "S11C.165150000000000000", "right": "BS.165150000000000000", "basis": "SCH 11C total is the balance-sheet allowance"},
+    {"left": "S11A.140150019000600000", "right": "BS.165150000000000000", "basis": "SCH 11A memo allowance"},
+    {"left": "S11A.140150018512600000", "right": "S11D.140150018515600000 + S11D.140150018520600000", "basis": "description: gross NPL is past due and already non-performing plus items in litigation"}
+  ],
+  "bounds": [
+    {"expr": "S11A.140150018512600000 <= S11A.140150000000000000"},
+    {"expr": "S11A.140150013500600000 <= S11A.140150000000000000"},
+    {"expr": "S11B.140151000000000000 <= S11A.140150000000000000"},
+    {"family": "per counterparty", "small": "S11B", "large": "S11A", "code_map": ["140151", "140150"]},
+    {"family": "per counterparty", "small": "S11C", "large": "S11A", "code_map": ["165150", "140150"]}
+  ]
+}

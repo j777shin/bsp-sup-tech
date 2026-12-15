@@ -1,0 +1,82 @@
+{
+  "version": "frp-core-indicators-v1",
+  "slice": "frp-core-slice-v1",
+  "status": "provisional: prototype definitions over synthetic FRP data; not BSP or SAFr-QiT definitions",
+  "conventions": {
+    "period": "Quarter-end, written like 2026Q3.",
+    "expressions": "Signed sums of slice line ids, for example 'BS.105050000000000000 + BS.105100000000000000'.",
+    "annualise": "IS lines are year to date; an annualised term is multiplied by 4 / quarter number.",
+    "average": "An averaged term is the mean of this quarter-end and the previous quarter-end.",
+    "ratio_unit": "Ratios are stored as decimals (0.034) and shown as percentages."
+  },
+  "groups": {
+    "earning_assets": "BS.105150000000000000 + BS.105200000000000000 + BS.110000000000000000 + BS.195200000000000000 + BS.195250000000000000 + BS.195400000000000000",
+    "liquid_assets": "BS.105050000000000000 + BS.105100000000000000 + BS.105150000000000000 + BS.105200000000000000 + BS.110000000000000000 + BS.195200000000000000",
+    "resident_sectors": [
+      "S11A.140150000500120000", "S11A.140150001000100000", "S11A.140150002000100000",
+      "S11A.140150002500100000", "S11A.140150003000100000", "S11A.140150003500160000",
+      "S11A.140150004000100000", "S11A.140150004500100000", "S11A.140150005000100000"
+    ]
+  },
+  "indicators": [
+    {"id": "npl_ratio", "name": "Gross NPL ratio", "risk_area": "credit", "worse": "higher",
+     "calc": {"type": "ratio", "numerator": "S11A.140150018512600000", "denominator": "BS.140150000000000000"},
+     "explain": "Gross non-performing loans over gross loans and receivables - others."},
+    {"id": "npl_coverage", "name": "NPL coverage", "risk_area": "credit", "worse": "lower",
+     "calc": {"type": "ratio", "numerator": "BS.165150000000000000", "denominator": "S11A.140150018512600000"},
+     "explain": "Allowance for credit losses over gross non-performing loans."},
+    {"id": "restructured_share", "name": "Restructured-loan share", "risk_area": "credit", "worse": "higher",
+     "calc": {"type": "ratio", "numerator": "S11B.140151000000000000", "denominator": "BS.140150000000000000"},
+     "explain": "Restructured loans over gross loans. Rising restructuring can hide deterioration while the NPL ratio stays flat."},
+    {"id": "past_due_ratio", "name": "Past-due ratio", "risk_area": "credit", "worse": "higher",
+     "calc": {"type": "ratio", "numerator": "S11D.140150018510600000 + S11D.140150018515600000 + S11D.140150018520600000", "denominator": "S11D.140150000000000000"},
+     "explain": "Loans not current (past due, non-performing and in litigation) over total loans."},
+    {"id": "credit_cost", "name": "Credit cost", "risk_area": "credit", "worse": "higher",
+     "calc": {"type": "ratio", "numerator": "IS.700000000000000000", "denominator": "BS.140150000000000000", "annualise": ["numerator"], "average": ["denominator"]},
+     "explain": "Annualised provisions and write-offs net of recoveries over average gross loans."},
+    {"id": "largest_sector_share", "name": "Largest sector share", "risk_area": "credit", "worse": "higher",
+     "calc": {"type": "max_share", "parts": "resident_sectors", "total": "S11A.140150000000000000"},
+     "explain": "The largest resident counterparty sector's share of gross loans."},
+    {"id": "real_estate_share", "name": "Real estate exposure share", "risk_area": "credit", "worse": "higher",
+     "calc": {"type": "ratio", "numerator": "S11A.140150013500600000", "denominator": "S11A.140150000000000000"},
+     "explain": "Exposure to the real estate industry over gross loans."},
+    {"id": "loan_growth_yoy", "name": "Loan growth, year on year", "risk_area": "credit", "worse": "higher",
+     "calc": {"type": "growth", "value": "BS.140150000000000000", "lag_quarters": 4},
+     "explain": "Change in gross loans over the same quarter a year earlier. Very fast growth is a risk signal."},
+    {"id": "ropa_to_assets", "name": "Foreclosed assets share", "risk_area": "credit", "worse": "higher",
+     "calc": {"type": "ratio", "numerator": "BS.195501000000000000", "denominator": "BS.100000000000000000"},
+     "explain": "Real and other properties acquired, net, over total assets."},
+    {"id": "roa", "name": "Return on assets", "risk_area": "earnings", "worse": "lower",
+     "calc": {"type": "ratio", "numerator": "IS.920000000000000000", "denominator": "BS.100000000000000000", "annualise": ["numerator"], "average": ["denominator"]},
+     "explain": "Annualised net profit over average total assets."},
+    {"id": "nim", "name": "Net interest margin", "risk_area": "earnings", "worse": "lower",
+     "calc": {"type": "ratio", "numerator": "IS.505000000000000000", "denominator": "earning_assets", "annualise": ["numerator"], "average": ["denominator"]},
+     "explain": "Annualised net interest income over average earning assets."},
+    {"id": "cost_to_income", "name": "Cost-to-income", "risk_area": "earnings", "worse": "higher",
+     "calc": {"type": "ratio", "numerator": "IS.610000000000000000", "denominator": "IS.505000000000000000 + IS.510000000000000000"},
+     "explain": "Non-interest expense over net interest and non-interest income."},
+    {"id": "loans_to_deposits", "name": "Loans to deposits", "risk_area": "liquidity", "worse": "higher",
+     "calc": {"type": "ratio", "numerator": "BS.195400000000000000", "denominator": "BS.215000000000000000"},
+     "explain": "Net loan portfolio over deposit liabilities."},
+    {"id": "liquid_assets_to_deposits", "name": "Liquid assets to deposits", "risk_area": "liquidity", "worse": "lower",
+     "calc": {"type": "ratio", "numerator": "liquid_assets", "denominator": "BS.215000000000000000"},
+     "explain": "Cash, central bank and interbank placements, trading and AFS securities over deposits. Not the LCR, which comes from a separate report."},
+    {"id": "equity_to_assets", "name": "Equity to assets", "risk_area": "capital", "worse": "lower",
+     "calc": {"type": "ratio", "numerator": "BS.300000000000000000", "denominator": "BS.100000000000000000"},
+     "explain": "Total equity over total assets. A leverage proxy; CAR comes from a separate report."}
+  ],
+  "signal_rules": {
+    "status": "provisional settings for planted synthetic scenarios; not BSP thresholds",
+    "rules": [
+      {"id": "peer_outlier_persistent", "applies_to": "all", "method": "robust_z", "threshold": 3.0, "quarters": 3,
+       "min_peers": 3, "min_scale_share_of_median": 0.1,
+       "rule": "More than 3 robust standard deviations (1.4826 x median absolute deviation) worse than the median of the other banks in its peer group, for 3 consecutive quarters. The scale is at least 10% of the peer median, so a tightly bunched group does not flag small differences."},
+      {"id": "sharp_quarterly_change",
+       "rule": "Worsens by more than the step below against the previous quarter.",
+       "steps": {"npl_ratio": 0.01, "restructured_share": 0.015, "past_due_ratio": 0.015, "npl_coverage": 0.15, "roa": 0.005, "liquid_assets_to_deposits": 0.05}},
+      {"id": "floor",
+       "rule": "Crosses an absolute level.",
+       "levels": {"npl_coverage": {"below": 0.5}, "roa": {"below": 0.0}, "equity_to_assets": {"below": 0.08}, "loan_growth_yoy": {"above": 0.35}}}
+    ]
+  }
+}

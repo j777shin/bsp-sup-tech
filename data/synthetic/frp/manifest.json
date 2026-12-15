@@ -1,0 +1,22 @@
+{
+  "generator": "frp-synthetic-0.1.0",
+  "seed": 20261215,
+  "slice": "frp-core-slice-v1",
+  "indicators": "frp-core-indicators-v1",
+  "periods": [
+    "2024Q4",
+    "2026Q3"
+  ],
+  "institutions": 20,
+  "submissions": 162,
+  "synthetic": true,
+  "files": {
+    "generation_report.md": "88174a97d6e6fb715708009109824febcc23fe8a4f93c60abcf14d7c8e78a53a",
+    "gold_labels.json": "09bb2d612ddc8ea8586e7cc6e2770db6fc1ea8b61d71d66d8ee0b6e926df8cb6",
+    "institutions.csv": "325dc5787e2260d55b5dd6ef34ae24a2140fdbfb6d9146a779ccdae69099a79e",
+    "periods.csv": "d03539a5a5a34e0c5cc6f1abcf85264661e0f573144b75cb3c8a74d147700ecf",
+    "return_values.csv": "1024cd20a926a5b8852e2f35c0b4e9496e54a695f47d8960d58cdffcecd3f7f7",
+    "submissions.csv": "a17b0655b7fa215ac807b822af0678496e0a5744e22b492917e83012ee24d4b7",
+    "validation_results.csv": "d52a20d7e738a74a6b8de551b1432d4bca76dae18a492bd78819f8ce90ade800"
+  }
+}

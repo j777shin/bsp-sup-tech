@@ -1,0 +1,199 @@
+{
+  "generator": "frp-synthetic-0.1.0",
+  "seed": 20261215,
+  "scenarios": [
+    {
+      "id": "S1",
+      "title": "Hidden credit deterioration",
+      "institution": "INS-0007",
+      "planted": "Restructured loans rise for four quarters (SME and personal loans) while the NPL ratio stays flat; coverage drifts down.",
+      "expected_signals_locked_view": [
+        {
+          "institution": "INS-0007",
+          "period": "2026Q3",
+          "indicator": "restructured_share",
+          "rule": "peer_outlier_persistent",
+          "value": 0.06,
+          "reference": 0.019147,
+          "detail": "robust z 13.9; 3 consecutive quarters"
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "title": "Amendment after lock",
+      "institution": "INS-0007",
+      "period": "2026Q3",
+      "planted": "v2 reclassifies 40% of restructured loans as non-performing after the period lock.",
+      "superseded_submission": "SUB-INS-0007-2026Q3-v1",
+      "amendment": "SUB-INS-0007-2026Q3-v2",
+      "stale_lines": [
+        "BS.100000000000000000",
+        "BS.140150500000000000",
+        "BS.155050000000000000",
+        "BS.165150000000000000",
+        "BS.195400000000000000",
+        "BS.300000000000000000",
+        "BS.315150000000000000",
+        "BS.900000000000000000",
+        "IS.615000000000000000",
+        "IS.700000000000000000",
+        "IS.700050000000000000",
+        "IS.905000000000000000",
+        "IS.910000000000000000",
+        "IS.915000000000000000",
+        "IS.920000000000000000",
+        "S11A.140150018512600000",
+        "S11A.140150019000600000",
+        "S11C.165150000000000000",
+        "S11C.165150000000100000",
+        "S11C.165150000500120000",
+        "S11C.165150001000100000",
+        "S11C.165150002000100000",
+        "S11C.165150002500100000",
+        "S11C.165150003000100000",
+        "S11C.165150003500160000",
+        "S11C.165150004000100000",
+        "S11C.165150004500100000",
+        "S11C.165150005000100000",
+        "S11D.140150018505600000",
+        "S11D.140150018515600000"
+      ],
+      "expected_signals_latest_view": [
+        {
+          "institution": "INS-0007",
+          "period": "2026Q3",
+          "indicator": "npl_ratio",
+          "rule": "sharp_quarterly_change",
+          "value": 0.062779,
+          "reference": 0.038696,
+          "detail": "step 0.01"
+        },
+        {
+          "institution": "INS-0007",
+          "period": "2026Q3",
+          "indicator": "past_due_ratio",
+          "rule": "sharp_quarterly_change",
+          "value": 0.086047,
+          "reference": 0.061914,
+          "detail": "step 0.015"
+        },
+        {
+          "institution": "INS-0007",
+          "period": "2026Q3",
+          "indicator": "restructured_share",
+          "rule": "peer_outlier_persistent",
+          "value": 0.06,
+          "reference": 0.019147,
+          "detail": "robust z 13.9; 3 consecutive quarters"
+        },
+        {
+          "institution": "INS-0007",
+          "period": "2026Q3",
+          "indicator": "roa",
+          "rule": "sharp_quarterly_change",
+          "value": 0.000908,
+          "reference": 0.01097,
+          "detail": "step 0.005"
+        }
+      ]
+    },
+    {
+      "id": "S3",
+      "title": "Peer inconsistency",
+      "institutions": [
+        "INS-0002",
+        "INS-0003"
+      ],
+      "planted": "Two universal banks share latent paths, so their indicators nearly match; the RAM layer will give them different prior composites."
+    },
+    {
+      "id": "S4",
+      "title": "Review loop",
+      "status": "supervisory-record layer, not generated yet"
+    },
+    {
+      "id": "S5",
+      "title": "Follow-up on obligations",
+      "status": "supervisory-record layer, not generated yet"
+    },
+    {
+      "id": "S6",
+      "title": "Rejected return",
+      "institution": "INS-0015",
+      "period": "2026Q2",
+      "planted": "v1 counts one agricultural loan line twice, so SCH 11A no longer ties to the balance sheet; v2 corrects it.",
+      "rejected_submission": "SUB-INS-0015-2026Q2-v1",
+      "expected_failure": "tie S11A.140150000000000000 = BS.140150000000000000"
+    },
+    {
+      "id": "S7",
+      "title": "Control bank",
+      "institution": "INS-0010",
+      "planted": "Peer-median profile with low noise.",
+      "expected_signals": []
+    }
+  ],
+  "checks": [
+    {
+      "scenario": "ALL",
+      "expectation": "every accepted submission passes every rule, tie, bound and sign check",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "scenario": "S1",
+      "expectation": "INS-0007 restructured-loan share is a persistent peer outlier first in 2026Q3 (locked view)",
+      "passed": true,
+      "detail": "2026Q3"
+    },
+    {
+      "scenario": "S1",
+      "expectation": "INS-0007 raises no signal before 2026Q3",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "scenario": "S1",
+      "expectation": "INS-0007 NPL ratio raises no signal in the locked view",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "scenario": "S2",
+      "expectation": "INS-0007 2026Q3 v2 is accepted after the period lock",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "scenario": "S2",
+      "expectation": "the amendment makes the NPL ratio jump (sharp-change signal in the latest view, 2026Q3)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "scenario": "S2",
+      "expectation": "the amendment changes the NPL, allowance and profit lines",
+      "passed": true,
+      "detail": "30 lines changed"
+    },
+    {
+      "scenario": "S3",
+      "expectation": "INS-0002 and INS-0003 have near-identical indicators in 2026Q3",
+      "passed": true,
+      "detail": "npl_ratio gap 0.0015, restructured_share gap 0.0000, npl_coverage gap 0.0300, roa gap 0.0004, equity_to_assets gap 0.0006"
+    },
+    {
+      "scenario": "S6",
+      "expectation": "INS-0015 2026Q2 v1 is rejected for the SCH 11A tie and v2 is accepted",
+      "passed": true,
+      "detail": "tie S11A.140150000000000000 = BS.140150000000000000: 3573873594 != 3503797641; tie S11D.140150000000000000 = S11A.140150000000000000: 3503797641 != 3573873594"
+    },
+    {
+      "scenario": "S7",
+      "expectation": "INS-0010 raises no signal in any quarter or view",
+      "passed": true,
+      "detail": ""
+    }
+  ]
+}
