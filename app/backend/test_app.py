@@ -9,7 +9,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, ROOT)
-from app.backend import demo, loader  # noqa: E402
+from app.backend import loader  # noqa: E402
 from app.backend.core import DomainError  # noqa: E402
 from app.backend.http import serve  # noqa: E402
 from app.backend.service import Service  # noqa: E402
@@ -451,9 +451,24 @@ class VerifyTests(unittest.TestCase):
         self.assertEqual(row["agent"]["status"], "awaiting")  # no longer overdue once the date moved
 
     def issue(self):
-        """The short path to an approved v3, then the demo's issue step: three requirements, authorised by Antonio."""
-        self.approve_v3()
-        return demo.Replay(self.svc).issue_action()
+        """Issue CON-0001's action with three requirements, as in ActionTests."""
+        case = self.approve_v3()
+        aid = self.svc.draft_action("CON-0001", "U-LARA", case["revision"], self.key())["action"]
+        finding = self.svc.case_view("CON-0001", "U-LARA")["stage04"]["action"]["basis"]["findings"][0]["id"]
+        for op in ({"op": "set_requirement", "requirementId": "R1", "type": "board_resolution",
+                    "text": "Submit a Board resolution approving a monitoring framework for restructured accounts."},
+                   {"op": "add_requirement"},
+                   {"op": "set_requirement", "requirementId": "R2", "type": "monitoring_report", "findingId": finding,
+                    "text": "Submit the re-default monitoring report on restructured accounts."},
+                   {"op": "add_requirement"},
+                   {"op": "set_requirement", "requirementId": "R3", "type": "policy_update", "findingId": finding,
+                    "text": "Submit the revised restructuring policy, approved by the Board."}):
+            ActionTests.edit(self, aid, op)
+        rev = self.svc.case_view("CON-0001", "U-LARA")["stage04"]["action"]["revision"]
+        self.svc.submit_action(aid, "U-LARA", rev, self.key())
+        act = self.svc.case_view("CON-0001", "U-ANTONIO")["stage04"]["action"]
+        self.svc.decide_action(aid, "U-ANTONIO", act["revision"], self.key(), {"decision": "authorise", "version": 1})
+        return aid
 
     def advance(self, to):
         return self.svc.advance_clock("U-LARA", to, self.key())
@@ -500,7 +515,10 @@ class ClosureTests(unittest.TestCase):
 
     def verified(self):
         aid = self.issue()
-        demo.Replay(self.svc).verify_all()
+        self.advance("2027-01-12T15:20:00+08:00")
+        self.check(aid, "CON-0001")
+        for oid in ("OBL-0005", "OBL-0006", "OBL-0007"):
+            self.decide(oid, "satisfied", aid=aid, case="CON-0001")
         return aid
 
     def recommend(self, triggers=("T1", "T2"), extra=""):
@@ -587,57 +605,6 @@ class ClosureTests(unittest.TestCase):
         with self.assertRaises(DomainError) as e:
             self.svc.accept_package(pkg["id"], "U-SOFIA", pkg["revision"], self.key())
         self.assertEqual(e.exception.code, "PACKAGE_CHANGED")
-
-
-class DemoTests(unittest.TestCase):
-    """Demo plumbing: reset in place, and checkpoints replayed through the service."""
-
-    @classmethod
-    def setUpClass(cls):
-        cls.store = loader.build(":memory:")
-        cls.server = serve(cls.store, 0)
-        threading.Thread(target=cls.server.serve_forever, daemon=True).start()
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.server.shutdown()
-        cls.server.server_close()
-        cls.server.service.store.close()
-
-    def reset(self, checkpoint, user="U-TERESA"):
-        conn = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=20)
-        port = self.server.server_port
-        conn.request("POST", "/api/demo/reset", body=json.dumps({"checkpoint": checkpoint}).encode(), headers={
-            "Host": f"127.0.0.1:{port}", "X-Demo-User": user, "Content-Type": "application/json"})
-        r = conn.getresponse()
-        body = json.loads(r.read())
-        conn.close()
-        return r.status, body
-
-    def test_each_checkpoint_reaches_its_stage_through_the_service(self):
-        for cp in demo.CHECKPOINTS:
-            status, body = self.reset(cp["id"])
-            self.assertEqual(status, 200, body)
-            svc = self.server.service
-            case = svc.case_view("CON-0001", "U-LARA")
-            current = next(s["code"] for s in case["stages"] if s["state"] == "current")
-            self.assertEqual(current, cp["stage"], cp["id"])
-            marks = [r for r in case["record"] if r["action"] == "demo.checkpoint"]
-            self.assertEqual(len(marks), 0 if cp["id"] == "start" else 1)
-            self.assertEqual(svc.session("U-LARA")["demoReset"]["checkpoint"], cp["id"])
-        self.assertEqual(case["concern"]["status"], "verified")  # the last checkpoint, 06
-        self.assertTrue(case["stage06"]["can"]["recommend"])
-
-    def test_reset_returns_to_the_start_and_refuses_unknown_checkpoints(self):
-        self.reset("05")
-        self.assertEqual(self.reset("07")[0], 422)
-        self.assertEqual(self.reset("start", user="U-NOBODY")[0], 401)
-        self.assertEqual(self.server.service.clock(), "2026-12-16T10:45:00+08:00")  # refusals change nothing
-        status, body = self.reset("start")
-        self.assertEqual((status, body["clock"]), (200, "2026-12-16T09:00:00+08:00"))
-        self.assertIsNone(self.server.service.case_view("CON-0001", "U-LARA")["stage05"])
-        self.assertFalse([r for r in self.server.service.store.audit_rows() if r["source"] == "app"
-                          and r["action"] != "notification.sent"])
 
 
 class HttpTests(unittest.TestCase):

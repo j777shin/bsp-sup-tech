@@ -253,7 +253,6 @@ function shell(inst, period, crumbs) {
     load();
   };
   document.getElementById('clock').value = when(s.clock);
-  checkpointList(s);
 
   const count = document.getElementById('bell-count');
   count.textContent = state.notices.length ? String(state.notices.length) : '';
@@ -1494,7 +1493,7 @@ function closureVersions(clo) {
 
 /* ---------- the case record ---------- */
 function recordTab(cv) {
-  const stageOf = a => STAGE_OF[a.action] || (a.action.startsWith('demo.') ? 'Demo' : /^(closure|concern|record|records)\./.test(a.action) || /^(CLS|PKG)-/.test(a.subject) ? '06'
+  const stageOf = a => STAGE_OF[a.action] || (/^(closure|concern|record|records)\./.test(a.action) || /^(CLS|PKG)-/.test(a.subject) ? '06'
     : /^(proof|obligation|extension)\./.test(a.action) || /^(PRF|EXT)-/.test(a.subject) ? '05'
     : /^(ACT|OBL)-/.test(a.subject) ? '04' : '03');
   const STAGE_OF = { 'signal.raised': '01', 'frp.locked': '01', 'concern.opened': '01', 'request.sent': '02', 'reply.received': '02',
@@ -1598,31 +1597,6 @@ async function load() {
   render();
 }
 
-/* Demo settings: reset to the start, or to a checkpoint the server replays through its own commands. */
-function checkpointList(s) {
-  const last = s.demoReset;
-  document.getElementById('checkpoint-note').textContent = 'Rebuilds the record from the synthetic data; everything done since is discarded. '
-    + (last && last.checkpoint !== 'start' ? `This record started from the checkpoint “${last.label}”.` : 'The later checkpoints replay the earlier steps as the same people, and the case record says so.');
-  document.getElementById('checkpoints').replaceChildren(...s.checkpoints.map(cp => {
-    const confirming = state.confirmReset === cp.id;
-    return el('li', {},
-      el('div', {}, el('strong', {}, cp.label), el('span', {}, cp.detail),
-        el('span', { class: 'small muted' }, `Opens as ${nameOf(cp.user)}.`)),
-      el('button', { type: 'button', class: confirming ? 'primary' : null, disabled: state.busy, onclick: async () => {
-        if (!confirming) { state.confirmReset = cp.id; checkpointList(s); return; }
-        state.confirmReset = null;
-        await command(async () => {
-          await api('POST', '/api/demo/reset', { checkpoint: cp.id });
-          state.user = cp.user;
-          localStorage.setItem('demoUser', cp.user);
-          Object.assign(state, { draft: {}, returnForm: null, matchForm: null, approveForm: {}, selected: null });
-          document.getElementById('settings').close();
-          if (location.hash !== cp.route) { lastRoute = null; location.hash = cp.route; }
-        });
-      } }, confirming ? 'Confirm reset' : cp.id === 'start' ? 'Reset' : 'Reset to here'));
-  }));
-}
-
 function dialogs() {
   const open = id => () => { const d = document.getElementById(id); if (!d.open) d.showModal(); };
   document.getElementById('who').onclick = open('settings');
@@ -1631,9 +1605,6 @@ function dialogs() {
   for (const d of document.querySelectorAll('dialog')) {
     d.addEventListener('click', e => { if (e.target.closest('[data-close]') || e.target === d) d.close(); });
   }
-  document.getElementById('settings').addEventListener('close', () => {
-    if (state.confirmReset) { state.confirmReset = null; if (state.session) checkpointList(state.session); }
-  });
 }
 
 let lastRoute = routeKey(route());
