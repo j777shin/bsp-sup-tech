@@ -16,14 +16,17 @@ DEFAULT_DB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Synthetic supervision prototype (loopback only)")
+    ap = argparse.ArgumentParser(description="Synthetic supervision prototype")
     ap.add_argument("--port", type=int, default=8800)
+    ap.add_argument("--host", default="127.0.0.1", help="bind address (default: 127.0.0.1)")
+    ap.add_argument("--public-origin", help="additional exact origin allowed behind a trusted reverse proxy")
     ap.add_argument("--db", default=DEFAULT_DB)
     ap.add_argument("--keep", action="store_true", help="reuse the existing record instead of rebuilding it")
     args = ap.parse_args(argv)
     store = Store(args.db) if args.keep and os.path.exists(args.db) else loader.build(args.db)
-    server = serve(store, args.port)
-    print(f"Prototype on http://127.0.0.1:{args.port}/  (record: {os.path.relpath(args.db)}; synthetic data only)")
+    server = serve(store, args.port, args.host, args.public_origin)
+    print(f"Prototype on {args.public_origin or f'http://{args.host}:{args.port}'}/  "
+          f"(record: {os.path.relpath(args.db)}; synthetic data only)")
     server.serve_forever()
 
 

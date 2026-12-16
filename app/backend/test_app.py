@@ -697,6 +697,31 @@ class HttpTests(unittest.TestCase):
                                    {"If-Match": "1", "Idempotency-Key": "key-clock-0001"})[0], 404)  # no clock to move
         self.assertEqual(self.call("GET", f"/api/review-rounds/{ROUND}", headers={"X-Demo-User": "U-INS0007-CO"})[0], 401)
 
+    def test_public_origin_is_exact_and_host_restricted(self):
+        store = loader.build(":memory:")
+        server = serve(store, 0, public_origin="https://demo.example")
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+
+        def request(host, origin=None):
+            headers = {"Host": host, "X-Demo-User": "U-TERESA"}
+            if origin:
+                headers["Origin"] = origin
+            conn = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=10)
+            conn.request("GET", "/api/session", headers=headers)
+            response = conn.getresponse()
+            response.read()
+            conn.close()
+            return response.status
+
+        try:
+            self.assertEqual(request("demo.example", "https://demo.example"), 200)
+            self.assertEqual(request("demo.example", "https://evil.example"), 403)
+            self.assertEqual(request("evil.example"), 403)
+        finally:
+            server.shutdown()
+            server.server_close()
+            store.close()
+
     def test_static_screen(self):
         status, _, raw = self.call("GET", "/")
         self.assertEqual(status, 200)

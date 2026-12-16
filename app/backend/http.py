@@ -48,10 +48,17 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
     def checks(self):
         port = self.server.server_port
-        require(self.headers.get("Host", "") in {f"127.0.0.1:{port}", f"localhost:{port}"}, 403, "INVALID_HOST",
+        allowed_hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
+        public_origin = getattr(self.server, "public_origin", None)
+        if public_origin:
+            allowed_hosts.add(urllib.parse.urlsplit(public_origin).netloc)
+        require(self.headers.get("Host", "") in allowed_hosts, 403, "INVALID_HOST",
                 "This host may not reach the prototype.")
         origin = self.headers.get("Origin")
-        require(not origin or origin in {f"http://127.0.0.1:{port}", f"http://localhost:{port}"}, 403, "INVALID_ORIGIN",
+        allowed_origins = {f"http://127.0.0.1:{port}", f"http://localhost:{port}"}
+        if public_origin:
+            allowed_origins.add(public_origin)
+        require(not origin or origin in allowed_origins, 403, "INVALID_ORIGIN",
                 "Cross-origin requests are refused.")
 
     def body(self):
@@ -179,7 +186,17 @@ class Handler(http.server.BaseHTTPRequestHandler):
                       ("; charset=utf-8" if full.endswith((".html", ".css", ".js")) else ""))
 
 
-def serve(store, port):
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", port), Handler)
+def serve(store, port, host="127.0.0.1", public_origin=None):
+    if public_origin:
+        parsed = urllib.parse.urlsplit(public_origin)
+        require(
+            parsed.scheme in {"http", "https"} and parsed.netloc and
+            parsed.username is None and parsed.password is None and
+            parsed.path in {"", "/"} and not parsed.query and not parsed.fragment,
+            400, "INVALID_PUBLIC_ORIGIN", "Use an origin containing only an http(s) scheme and host."
+        )
+        public_origin = f"{parsed.scheme}://{parsed.netloc}"
+    server = http.server.ThreadingHTTPServer((host, port), Handler)
     server.service, server.lock = Service(store), threading.Lock()
+    server.public_origin = public_origin
     return server

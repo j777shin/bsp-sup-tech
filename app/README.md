@@ -8,6 +8,12 @@ python3 app/serve.py
 
 Then open http://127.0.0.1:8800/. Each start rebuilds the record from `data/synthetic` into `var/record.sqlite` (gitignored). Add `--keep` to reuse the existing record and its audit log.
 
+## Deployment
+
+The root `compose.yaml` deploys the demo at `https://172.172.232.44.nip.io/` behind nginx with the host's existing TLS certificate. Start or update it with `docker compose up -d --build`.
+
+This is an unauthenticated, writable demo. Its records are synthetic, but anyone with the URL can use demo identities and make changes. Do not use real supervisory data.
+
 ## What is here
 
 | Part | File | Notes |

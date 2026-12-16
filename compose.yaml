@@ -1,0 +1,30 @@
+name: bsp-sup-tech
+
+services:
+  backend:
+    build: .
+    restart: unless-stopped
+    volumes:
+      - demo-data:/srv/bsp/var
+
+  web:
+    image: bsp-sup-tech-web:latest
+    depends_on:
+      - backend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - letsencrypt:/etc/letsencrypt:ro
+      - certbot-webroot:/var/www/certbot:ro
+
+volumes:
+  demo-data:
+  letsencrypt:
+    external: true
+    name: bsp-sup-tech_letsencrypt
+  certbot-webroot:
+    external: true
+    name: bsp-sup-tech_certbot-webroot
