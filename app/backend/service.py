@@ -2,7 +2,8 @@
 
 Indicators are computed here from FRP account values in the record (tools/frp_core), never
 loaded as ready-made ratios. Commands check the caller's role, the record's revision
-(If-Match) and an idempotency key, and write the audit log. Times are the demo clock's.
+(If-Match) and an idempotency key, and write the audit log. Times are the record's own: it stays
+on the casework's date, 16 December 2026, and moves on only when the S2 amendment arrives.
 """
 import copy
 import datetime as dt
@@ -96,13 +97,7 @@ class Service(ActionsMixin, VerificationMixin, ClosureMixin):
 
     def session(self, user_id):
         users = [u for u in self.store.list("User") if u["side"] == "bsp"]
-        pending = [a for a in self.store.setting("scheduled_arrivals", []) if a["at"] > self.clock()]
-        nxt = pending[0] if pending else None
-        if nxt:
-            nxt = {**nxt, "label": "amended return due" if nxt.get("kind") == "frp_amendment" else
-                   f"bank's proof for {nxt['obligation_id']} arrives (SIM)"}
         return {"user": self.store.get("User", user_id) if user_id else None, "users": users, "clock": self.clock(),
-                "nextArrival": nxt,
                 "notice": "Synthetic data. Every bank, figure and document is fictional."}
 
     # -- FRP views --------------------------------------------------------------------------
@@ -431,6 +426,50 @@ class Service(ActionsMixin, VerificationMixin, ClosureMixin):
                     "by": latest.get("decided_by"), "at": latest.get("decided_at"), "reasons": latest.get("reasons")}}
 
     # -- views -----------------------------------------------------------------------------
+    def _holders(self, role):
+        return [u["id"] for u in self.store.list("User") if u.get("role") == role and u["side"] == "bsp"]
+
+    def _next_steps(self, concern):
+        """Who the case waits on, and for what: one entry per person or group with a step to take."""
+        owner, cid = concern["owner"], concern["id"]
+        asm = next((a for a in self.store.list("Assessment", concern["institutionId"]) if a.get("concern_id") == cid), None)
+        if asm and asm["status"] != "approved":
+            rounds = self._rounds(asm["id"])
+            if rounds and rounds[-1]["status"] == "with_preparer":
+                return [{"who": [asm["preparer"]], "what": "revise the RAM and resubmit it"}]
+            if rounds:
+                return [{"who": [rounds[-1]["reviewer"]], "what": "review the resubmitted RAM"}]
+            return [{"who": [asm["approver"]], "what": "approve the RAM"}]
+        act = self._case_action(cid)
+        if not act:
+            return [{"who": [owner], "what": "draft the action" if asm else "work the case"}]
+        if act["status"] in ("draft", "returned"):
+            return [{"who": [act["drafted_by"]], "what": "finish the directive and submit it"}]
+        if act["status"] == "submitted":
+            return [{"who": self._holders(self._authoriser_role(act["institutionId"])[1]), "what": "authorise the directive"}]
+        clo = self._case_closure(cid)
+        if concern["status"] == "closed":
+            pkg = self.store.get("RecordsPackage", clo["package_id"]) if clo and clo.get("package_id") else None
+            if pkg and pkg["status"] == "offered":
+                return [{"who": self._holders(self.closure_rules["records"]["custodian_role"]),
+                         "what": "take the records package into custody"}]
+            return []
+        obligations = self._obligations(act)
+        steps = []
+        if any(e["status"] == "pending" for e in self._extensions({o["id"] for o in obligations})):
+            steps.append({"who": [(self._directive_authority(act["institutionId"]) or {}).get("id")],
+                          "what": "decide the extension request"})
+        if any(o["status"] == "proof_received" for o in obligations):
+            steps.append({"who": [owner], "what": "check the proofs and decide each obligation"})
+        elif all(o["status"] == "satisfied" for o in obligations):
+            if clo and clo["status"] == "submitted":
+                steps.append({"who": self._holders(self._closure_role(act["institutionId"])[1]), "what": "approve the closure"})
+            else:
+                steps.append({"who": [owner], "what": "recommend closure"})
+        elif not steps:
+            steps.append({"who": [], "what": "waiting for the bank"})
+        return steps
+
     def work(self, user_id):
         user = self.user(user_id)
         users = {u["id"]: u for u in self.store.list("User")}
@@ -461,8 +500,17 @@ class Service(ActionsMixin, VerificationMixin, ClosureMixin):
                         "institution": self.store.get("Institution", c["institutionId"])["name"],
                         "period": asm["period"] if asm else ram.split("-")[3] if ram.count("-") >= 3 else None,
                         "stage": c["stage"],
-                        "tab": {"05": "verify", "06": "close"}.get(c["stage"], "review"), "mine": user["id"] == c["owner"]})
-        return sorted(out, key=lambda i: (not i["mine"], i["institution"]))
+                        "tab": {"04": "action", "05": "verify", "06": "close"}.get(c["stage"], "review"),
+                        "mine": user["id"] == c["owner"]})
+        for item in out:
+            concern = self.store.get("Concern", item["concernId"] or "")
+            steps = self._next_steps(concern) if concern else (
+                [{"who": [self.store.get("Assessment", item["assessmentId"])["approver"]], "what": "approve the RAM"}]
+                if item["status"] == "awaiting_approval" else [])
+            item["next"] = [{"who": [users[w]["name"] for w in s["who"] if w in users], "what": s["what"],
+                             "yours": user["id"] in s["who"]} for s in steps]
+            item["yourTurn"] = any(s["yours"] for s in item["next"])
+        return sorted(out, key=lambda i: (not i["yourTurn"], not i["mine"], i["institution"]))
 
     def round_view(self, round_id, user_id):
         user = self.user(user_id)
@@ -746,6 +794,7 @@ class Service(ActionsMixin, VerificationMixin, ClosureMixin):
                         "comments": n["comments"], "read": False})
                     self.store.audit(self.clock(), "U-AGENT-CR", "notification.sent", round_id, asm["institutionId"], None,
                                      {"to": n["to"], "notification": nid})
+            self._amendment_arrives(asm["institutionId"])
             return {"runId": run["id"], "outcome": run["outcome"], "revision": saved["revision"]}
 
         return self.store.command(user["id"], "run-check", round_id, key, {"ifMatch": if_match}, perform)
@@ -983,34 +1032,23 @@ class Service(ActionsMixin, VerificationMixin, ClosureMixin):
 
         return self.store.command(user["id"], "approve", asm_id, key, payload | {"ifMatch": if_match}, perform)
 
-    # -- the demo clock ----------------------------------------------------------------------
-    def advance_clock(self, user_id, to, key):
-        user = self.user(user_id)
-        clock = self.clock()
-        require(isinstance(to, str) and len(to) == 25 and to > clock, 422, "INVALID_TIME",
-                "Move the demo clock forward to a full timestamp, for example 2026-12-16T10:30:00+08:00.")
-
-        def perform():
-            self.store.set_setting("clock", to)
-            self.store.audit(to, user["id"], "demo.clock_advanced", "DEMO-CLOCK", None, None, {"from": clock, "to": to})
-            released = self.store.setting("released", [])
-            for a in self.store.setting("scheduled_arrivals", []):
-                aid = a.get("submission_id") or a["id"]
-                if a["at"] > to or aid in released:
-                    continue
-                released.append(aid)
-                if a.get("kind") == "proof":
-                    self._receive_proof(a)
-                else:
-                    sub = self.store.get("Submission", a["submission_id"])
-                    self.store.audit(a["at"], "U-SYSTEM", "frp.amendment_received", a["submission_id"],
-                                     sub["institution_id"], None, {"supersedes": a["supersedes"]})
-                    self._reopen(a)
-            self.store.set_setting("released", released)
-            self._cache.clear()
-            return {"clock": to, "released": released}
-
-        return self.store.command(user["id"], "clock", "DEMO-CLOCK", key, {"to": to}, perform)
+    # -- the S2 amendment ------------------------------------------------------------------------
+    def _amendment_arrives(self, iid):
+        """S2: the bank's amended return arrives once the first review check of its open RAM has run.
+        The record's time moves on to the amendment's own submission time, so the stale figures show."""
+        released = self.store.setting("released", [])
+        for a in self.store.setting("scheduled_arrivals", []):
+            sub = self.store.get("Submission", a["submission_id"])
+            if a.get("kind") != "frp_amendment" or sub["institution_id"] != iid or a["submission_id"] in released:
+                continue
+            released.append(a["submission_id"])
+            if a["at"] > self.clock():
+                self.store.set_setting("clock", a["at"])
+            self.store.audit(a["at"], "U-SYSTEM", "frp.amendment_received", a["submission_id"], iid, None,
+                             {"supersedes": a["supersedes"]})
+            self._reopen(a)
+        self.store.set_setting("released", released)
+        self._cache.clear()
 
     def _reopen(self, arrival):
         for rnd in self.store.list("ReviewRound"):

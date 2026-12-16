@@ -846,7 +846,52 @@
   }
  },
  "engineVersion": "ram-doc-adapter-0.1.0",
- "assessmentRecords": [],
+ "assessmentRecords": [
+  {
+   "id": "b4344a10-dc7a-5522-a21d-57030177415b",
+   "title": "Sector concentration without limits or Board reporting",
+   "details": "The largest lending sector is 30.7% of gross loans, against a peer median of 29.7%. The bank sets no sector limits, and the Board receives no concentration report.",
+   "reference": "",
+   "assignments": [
+    "355d04d4-0241-57c6-ba29-2f3e13a761ab|credit|qrm"
+   ],
+   "x_citations": [
+    {
+     "id": "CIT-INS-0008-2025Q4-v1-largest_sector_share",
+     "kind": "frp_indicator",
+     "submissionId": "SUB-INS-0008-2025Q4-v1",
+     "indicator": "largest_sector_share",
+     "value": 0.306715,
+     "lines": [
+      "S11A.140150000000000000",
+      "S11A.140150000500120000",
+      "S11A.140150001000100000",
+      "S11A.140150002000100000",
+      "S11A.140150002500100000",
+      "S11A.140150003000100000",
+      "S11A.140150003500160000",
+      "S11A.140150004000100000",
+      "S11A.140150004500100000",
+      "S11A.140150005000100000"
+     ]
+    },
+    {
+     "id": "CIT-PEER-TB-2025Q4-largest_sector_share-median",
+     "kind": "peer_statistic",
+     "peerGroup": "TB",
+     "period": "2025Q4",
+     "indicator": "largest_sector_share",
+     "statistic": "median",
+     "value": 0.29691,
+     "view": "locked"
+    }
+   ],
+   "x_proposedAction": {
+    "text": "Directive with 2 requirements.",
+    "targetDate": null
+   }
+  }
+ ],
  "ilsWriteUps": {
   "Earnings": "ROA 1.07% against a peer median of 1.09%.",
   "Capital": "",

@@ -2,7 +2,7 @@
  {
   "institution_id": "INS-0007",
   "requirement_type": "monitoring_report",
-  "respond_after_working_days": 19,
+  "responds": "at once, when the directive is issued",
   "documents": [
    "DOC-INS-0007-SIM-MONITORING-REPORT"
   ],
@@ -12,7 +12,7 @@
  {
   "institution_id": "INS-0007",
   "requirement_type": "policy_update",
-  "respond_after_working_days": 18,
+  "responds": "at once, when the directive is issued",
   "documents": [
    "DOC-INS-0007-SIM-POLICY-UPDATE"
   ],
@@ -22,11 +22,31 @@
  {
   "institution_id": "INS-0007",
   "requirement_type": "board_resolution",
-  "respond_after_working_days": 10,
+  "responds": "at once, when the directive is issued",
   "documents": [
    "DOC-INS-0007-SIM-BOARD-RESOLUTION"
   ],
   "expected_adequacy": "adequate",
   "scenario": "S1"
+ },
+ {
+  "institution_id": "INS-0008",
+  "requirement_type": "board_resolution",
+  "responds": "at once, when the directive is issued",
+  "documents": [
+   "DOC-INS-0008-SIM-BOARD-RESOLUTION"
+  ],
+  "expected_adequacy": "adequate",
+  "scenario": "S8"
+ },
+ {
+  "institution_id": "INS-0008",
+  "requirement_type": "monitoring_report",
+  "responds": "at once, when the directive is issued",
+  "documents": [
+   "DOC-INS-0008-SIM-MONITORING-REPORT"
+  ],
+  "expected_adequacy": "adequate",
+  "scenario": "S8"
  }
 ]

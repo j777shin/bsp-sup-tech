@@ -12,21 +12,21 @@ python3 tools/synthetic/generate_frp.py
 python3 tools/synthetic/generate_casework.py
 ```
 
-## Demo clock
+## The record's date
 
-The record stops at **16 December 2026, 09:00 (+08:00)**, the morning of the demo. Everything before it has happened; `record.json` lists what arrives later under `scheduled_arrivals`. The only one is INS-0007's amended Q3 return (S2), at 10:30.
+The record stops at **16 December 2026, 09:00 (+08:00)**, the morning of the demo, and the app keeps that date. Everything before it has happened. `record.json` lists one later arrival under `scheduled_arrivals`: INS-0007's amended Q3 return (S2), dated 10:30. The app releases it once the first comment check of the S4 round has run.
 
 ## Files
 
 | File | Contents |
 |---|---|
-| `documents.csv` | 115 documents: board minutes for every bank, 2025Q3 to 2026Q3; a credit committee extract; five news items (BSFI-PULSE, simulated); the bank's reply to an information request; proofs for a directive; and the documents the simulated bank sends back in the demo |
+| `documents.csv` | 124 documents: board minutes for every bank, 2025Q3 to 2026Q3; a credit committee extract; five news items (BSFI-PULSE, simulated); the bank's reply to an information request; proofs for the S5 and S9 to S11 directives; and the documents the simulated banks send back in the app |
 | `passages.jsonl` | Every passage, with its id (`PSG-…`), topic, text, and the ids of the facts it asserts |
 | `facts.json` | What each passage asserts. `metric`, `line_value` and `line_change` facts name the FRP submission they come from, and the checks recompute them. `statement`, `event` and `news` facts are planted |
 | `rams/*.json` | 24 RAM versions in the Sample RAM JSON 4.0 shape: a prior-period (2025Q4) approved RAM for every bank, INS-0007's 2026Q3 v1 and v2, and the 2026Q3 RAMs for the S3 pair. Prototype fields start with `x_` |
-| `record.json` | The supervisory record: assessments and their versions, concerns, the request and reply, the review round with 9 comments and the preparer's responses, the directive, obligations, proofs, the extension request, and scheduled arrivals |
+| `record.json` | The supervisory record: assessments and their versions, concerns, the request and reply, the review round with 9 comments and the preparer's responses, the directives, obligations, proofs, the extension request, the scheduled arrival, and the `history` of the tester cases (below) |
 | `events.jsonl` | Append-only event log, in time order, with a sequence number. Every timestamp comes from the working-day calendar |
-| `sim_institution_responses.json` | What the simulated INS-0007 sends when the S1 directive is issued in the demo, keyed by requirement type, with its delay in working days. Issued on the demo day (16 Dec 2026), the board resolution arrives 30 Dec, the policy update 11 Jan and the monitoring report 12 Jan, each before its due date; each proof document is dated the day it arrives |
+| `sim_institution_responses.json` | What the simulated INS-0007 (S1) and INS-0008 (S8) send when their directive is issued in the app, keyed by requirement type. The simulated bank answers at once, so each proof document is dated the demo day, before any due date |
 | `gold_labels.json` | What each scenario should produce. The same labels score the agent runs |
 | `generation_report.md` | Every check and its result, and the composite rating of each RAM |
 | `manifest.json` | Versions and hashes of the inputs, and a SHA-256 for each file |
@@ -36,12 +36,18 @@ The record stops at **16 December 2026, 09:00 (+08:00)**, the morning of the dem
 | Scenario | Where | What is planted | Gold label |
 |---|---|---|---|
 | S1 Hidden deterioration | INS-0007 | Board minutes record the restructuring programme's approval (2025Q3), a request for a re-default report (2026Q2) and its deferral (2026Q3). The bank's reply to REQ-0001 answers items 1 and 2; item 3 is to follow. Two decoys: a deposit promotion at INS-0007 and a *branch network* restructuring at INS-0006 | Which passages and figures the A3 draft must cite and must not cite. Stage 02 completeness: items 1 and 2 complete, item 3 missing |
-| S2 Amendment after lock | INS-0007 | v1 and v2 of the RAM cite the locked Q3 return (v1). The amendment arrives after the demo clock | 11 citations become stale, each with its cited and amended value and the changed lines |
+| S2 Amendment after lock | INS-0007 | v1 and v2 of the RAM cite the locked Q3 return (v1). The amendment arrives in the app, after the first comment check | 11 citations become stale, each with its cited and amended value and the changed lines |
 | S3 Peer inconsistency | INS-0002, INS-0003 | Near-identical indicators. INS-0003 carries a support override with a reason, so its composite is Stable against INS-0002's Robust. INS-0002's Q3 RAM is approved; INS-0003's awaits approval | The approver sees the pair before approving and records a reason |
 | S4 Review loop | INS-0007 | Teresa returns RAM v1 with 9 comments. v2 resolves 5 (C1–C5), partly resolves 2 (C6 answers one of two questions; C7's action has no target date), and ignores C8 although the response says "Added." C9 depends on a meeting that isn't in the record | The comment-resolution agent flags C6, C7 and C8, returns BLOCKED on C9 and notifies Lara. It must not take the preparer's response as evidence, and it must not edit the RAM |
 | S5 Follow-up | INS-0005 | A directive from the bank's prior-period RAM finding has 4 obligations with due dates from the authority table. Two proofs are adequate; the remediation plan is signed by the President but not approved by the Board; the audit validation is overdue, and the extension request came after the due date | 2 adequate, 1 inadequate, 1 overdue. The extension routes to the directive's approver |
+| S8 Directive to authorise | INS-0008 (CON-0003) | A finding on sector concentration in the 2025Q4 RAM. Lara drafted ACT-0002 with two requirements and submitted it on 15 Dec | Antonio authorises it. The simulated bank's two answers are adequate |
+| S9 Proofs to verify | INS-0001 (CON-0004) | A finding on the provisioning model. ACT-0003 was issued in September with three obligations; all three proofs are in, the policy update one working day late | Ramon checks and decides: all adequate, the late one with a warning |
+| S10 Closure to approve | INS-0013 (CON-0005) | A finding on past-due loans. ACT-0004's two obligations were verified on 7 Dec; Ramon recommended closure on 15 Dec | Teresa, group head for rural banks, approves or returns it |
+| S11 Package to accept | INS-0004 (CON-0006) | A finding on capital planning. ACT-0005 was verified and Ramon's closure approved by Isabel on 15 Dec; the records package waits | Sofia takes it into custody; every hash holds |
 
 S6 (rejected return) and S7 (control bank) live in the FRP layer.
+
+**The tester cases (S8 to S11)** give every role that acts in the journey a step to take at the start. Their findings are added to the banks' 2025Q4 RAMs without changing any rating, so every RAM output is as before. What the app derives itself (the proof checks, the verifier's decisions, the closure and its records package) is not written as data: `record.json` lists those steps under `history`, and the app's loader runs them through the app's own commands at their recorded times. Their run records, hashes and packages are therefore the app's own, and their audit entries are marked `seed`, like the event log's.
 
 ## How the RAMs are made
 
@@ -57,7 +63,8 @@ The generator writes nothing unless all of these pass:
 - Every metric fact recomputes from its submission, and its passage quotes the same figure.
 - Every RAM citation holds: FRP values, peer medians and passage facts.
 - Every RAM's outputs equal the rules engine's recalculation, and every judgment or override has a reason.
-- Every event is at or before the demo clock; scheduled arrivals come after it.
+- Every event is at or before the demo date and time; the scheduled arrival comes after it.
+- Each tester case rests on a finding in its bank's 2025Q4 RAM, has a proof for every obligation (late only where planned), and its history runs after its seeded events and before 16 December 2026, 09:00.
 - Due dates follow `config/reference/authority_v1.json` and the working-day calendar.
 - Each scenario's gold label agrees with the data. For S4, each resolved or partly resolved comment's target or evidence changed from v1 to v2, the unresolved one did not, and v2 changes exactly one rating.
 

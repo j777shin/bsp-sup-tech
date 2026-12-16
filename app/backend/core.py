@@ -77,6 +77,7 @@ class Store:
         if self.path != ":memory:":
             self.conn.execute("PRAGMA journal_mode=WAL")
         self.conn.executescript(SCHEMA)
+        self.audit_source = "app"  # "seed" while the loader replays the seeded history
 
     @contextlib.contextmanager
     def transaction(self):
@@ -129,7 +130,8 @@ class Store:
             raise DomainError(409, "IMMUTABLE_RESOURCE", "This record is immutable.") from exc
         return self.get(kind, resource_id)
 
-    def audit(self, at, actor_id, action, subject, institution_id=None, reason=None, details=None, source="app"):
+    def audit(self, at, actor_id, action, subject, institution_id=None, reason=None, details=None, source=None):
+        source = source or self.audit_source
         self.conn.execute(
             "INSERT INTO audit(at,wall_time,actor_id,action,subject,institution_id,reason,details,source) VALUES(?,?,?,?,?,?,?,?,?)",
             (at, wall_now() if source == "app" else None, actor_id, action, subject, institution_id, reason,

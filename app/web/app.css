@@ -12,15 +12,8 @@
 }
 .notice-count[hidden] { display: none }
 
-/* context bar: the demo clock sits beside the institution and period */
+/* context bar */
 .contextbar select:disabled { opacity: 1; color: var(--text); cursor: default; background-image: none }
-.clock-context {
-  display: flex; align-items: center; gap: 12px; margin-left: auto; padding-left: 20px;
-  border-left: 1px solid var(--border); color: var(--secondary)
-}
-.clock-context > span { display: grid; gap: 1px; font-size: .875rem }
-.clock-context strong { color: var(--text); font-weight: 600 }
-.clock-context button { min-height: 34px; font-size: .8125rem }
 
 .page-heading .heading-action { display: grid; justify-items: end; gap: 6px; max-width: 280px; text-align: right }
 
@@ -116,6 +109,8 @@ button.chosen { border-color: var(--brand); background: var(--active); color: va
 .nav-group > a.active { background: var(--active); color: var(--brand); box-shadow: inset 3px 0 var(--brand) }
 .nav-text { display: grid; min-width: 0 }
 .nav-text small { font-size: .75rem; font-weight: 400; color: var(--secondary) }
+.nav-text .nav-next { font-style: normal }
+.nav-text .nav-next-yours { color: var(--brand); font-weight: 600 }
 .case-nav { display: grid; margin: 4px 0 6px 44px; border-left: 1px solid var(--border) }
 .case-nav a { padding: 6px 12px; font-size: .8125rem; color: var(--secondary) }
 .case-nav a[aria-current=page] { color: var(--brand); font-weight: 600; box-shadow: inset 2px 0 var(--brand) }

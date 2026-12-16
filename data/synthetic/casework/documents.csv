@@ -4,6 +4,9 @@ DOC-INS-0001-BM-2025Q4,INS-0001,board_minutes,2026-02-23,"Universal Bank A: minu
 DOC-INS-0001-BM-2026Q1,INS-0001,board_minutes,2026-05-21,"Universal Bank A: minutes of the regular Board meeting, 21 May 2026 (extract)","Corporate Secretary, Universal Bank A",SReP (SIM),,4,yes
 DOC-INS-0001-BM-2026Q2,INS-0001,board_minutes,2026-08-17,"Universal Bank A: minutes of the regular Board meeting, 17 August 2026 (extract)","Corporate Secretary, Universal Bank A",SReP (SIM),,4,yes
 DOC-INS-0001-BM-2026Q3,INS-0001,board_minutes,2026-11-23,"Universal Bank A: minutes of the regular Board meeting, 23 November 2026 (extract)","Corporate Secretary, Universal Bank A",SReP (SIM),,4,yes
+DOC-INS-0001-PRF-0004,INS-0001,proof,2026-10-22,Universal Bank A: Board resolution 2026-58,"Corporate Secretary, Universal Bank A",SReP (SIM),OBL-0005,1,yes
+DOC-INS-0001-PRF-0005,INS-0001,proof,2026-11-10,"Universal Bank A: Provisioning Policy, revision 7","Credit Policy Unit, Universal Bank A",SReP (SIM),OBL-0006,2,yes
+DOC-INS-0001-PRF-0006,INS-0001,proof,2026-12-10,Universal Bank A: Validation of the expected-credit-loss model,"External auditor, Universal Bank A",SReP (SIM),OBL-0007,1,yes
 DOC-INS-0002-BM-2025Q3,INS-0002,board_minutes,2025-11-26,"Universal Bank B: minutes of the regular Board meeting, 26 November 2025 (extract)","Corporate Secretary, Universal Bank B",SReP (SIM),,4,yes
 DOC-INS-0002-BM-2025Q4,INS-0002,board_minutes,2026-02-18,"Universal Bank B: minutes of the regular Board meeting, 18 February 2026 (extract)","Corporate Secretary, Universal Bank B",SReP (SIM),,4,yes
 DOC-INS-0002-BM-2026Q1,INS-0002,board_minutes,2026-05-15,"Universal Bank B: minutes of the regular Board meeting, 15 May 2026 (extract)","Corporate Secretary, Universal Bank B",SReP (SIM),,4,yes
@@ -19,6 +22,8 @@ DOC-INS-0004-BM-2025Q4,INS-0004,board_minutes,2026-02-24,"Universal Bank D: minu
 DOC-INS-0004-BM-2026Q1,INS-0004,board_minutes,2026-05-20,"Universal Bank D: minutes of the regular Board meeting, 20 May 2026 (extract)","Corporate Secretary, Universal Bank D",SReP (SIM),,4,yes
 DOC-INS-0004-BM-2026Q2,INS-0004,board_minutes,2026-08-25,"Universal Bank D: minutes of the regular Board meeting, 25 August 2026 (extract)","Corporate Secretary, Universal Bank D",SReP (SIM),,4,yes
 DOC-INS-0004-BM-2026Q3,INS-0004,board_minutes,2026-11-25,"Universal Bank D: minutes of the regular Board meeting, 25 November 2026 (extract)","Corporate Secretary, Universal Bank D",SReP (SIM),,4,yes
+DOC-INS-0004-PRF-0009,INS-0004,proof,2026-11-11,Universal Bank D: Board resolution 2026-61,"Corporate Secretary, Universal Bank D",SReP (SIM),OBL-0010,1,yes
+DOC-INS-0004-PRF-0010,INS-0004,proof,2026-11-30,"Universal Bank D: Capital Management Policy, revision 3","Treasury and Capital Unit, Universal Bank D",SReP (SIM),OBL-0011,2,yes
 DOC-INS-0005-BM-2025Q3,INS-0005,board_minutes,2025-11-20,"Thrift Bank E: minutes of the regular Board meeting, 20 November 2025 (extract)","Corporate Secretary, Thrift Bank E",SReP (SIM),,4,yes
 DOC-INS-0005-BM-2025Q4,INS-0005,board_minutes,2026-02-20,"Thrift Bank E: minutes of the regular Board meeting, 20 February 2026 (extract)","Corporate Secretary, Thrift Bank E",SReP (SIM),,4,yes
 DOC-INS-0005-BM-2026Q1,INS-0005,board_minutes,2026-05-15,"Thrift Bank E: minutes of the regular Board meeting, 15 May 2026 (extract)","Corporate Secretary, Thrift Bank E",SReP (SIM),,4,yes
@@ -41,14 +46,16 @@ DOC-INS-0007-CC-2026Q3,INS-0007,credit_committee_minutes,2026-10-20,"Thrift Bank
 DOC-INS-0007-RPL-0001-A1,INS-0007,institution_reply,2026-12-10,Thrift Bank G: Borrower Relief and Restructuring Programme policy (extract),"Credit Policy Unit, Thrift Bank G",SReP (SIM),REQ-0001,3,yes
 DOC-INS-0007-RPL-0001-A2,INS-0007,institution_reply,2026-12-10,"Thrift Bank G: restructured loans by segment, end-September 2026","Controllership, Thrift Bank G",SReP (SIM),REQ-0001,1,yes
 DOC-INS-0007-RPL-0001-L,INS-0007,institution_reply,2026-12-10,Thrift Bank G: reply to REQ-0001,"Compliance officer, Thrift Bank G",SReP (SIM),REQ-0001,1,yes
-DOC-INS-0007-SIM-BOARD-RESOLUTION,INS-0007,proof,2026-12-30,Thrift Bank G: Board resolution on programme oversight,"Compliance officer, Thrift Bank G",SReP (SIM),SIM adapter,1,yes
-DOC-INS-0007-SIM-MONITORING-REPORT,INS-0007,proof,2027-01-12,Thrift Bank G: Re-default monitoring report on restructured accounts,"Compliance officer, Thrift Bank G",SReP (SIM),SIM adapter,1,yes
-DOC-INS-0007-SIM-POLICY-UPDATE,INS-0007,proof,2027-01-11,Thrift Bank G: Programme policy amendment: cure period,"Compliance officer, Thrift Bank G",SReP (SIM),SIM adapter,1,yes
+DOC-INS-0007-SIM-BOARD-RESOLUTION,INS-0007,proof,2026-12-16,Thrift Bank G: Board resolution on programme oversight,"Compliance officer, Thrift Bank G",SReP (SIM),SIM adapter,1,yes
+DOC-INS-0007-SIM-MONITORING-REPORT,INS-0007,proof,2026-12-16,Thrift Bank G: Re-default monitoring report on restructured accounts,"Compliance officer, Thrift Bank G",SReP (SIM),SIM adapter,1,yes
+DOC-INS-0007-SIM-POLICY-UPDATE,INS-0007,proof,2026-12-16,Thrift Bank G: Programme policy amendment: cure period,"Compliance officer, Thrift Bank G",SReP (SIM),SIM adapter,1,yes
 DOC-INS-0008-BM-2025Q3,INS-0008,board_minutes,2025-11-20,"Thrift Bank H: minutes of the regular Board meeting, 20 November 2025 (extract)","Corporate Secretary, Thrift Bank H",SReP (SIM),,4,yes
 DOC-INS-0008-BM-2025Q4,INS-0008,board_minutes,2026-02-25,"Thrift Bank H: minutes of the regular Board meeting, 25 February 2026 (extract)","Corporate Secretary, Thrift Bank H",SReP (SIM),,4,yes
 DOC-INS-0008-BM-2026Q1,INS-0008,board_minutes,2026-05-22,"Thrift Bank H: minutes of the regular Board meeting, 22 May 2026 (extract)","Corporate Secretary, Thrift Bank H",SReP (SIM),,4,yes
 DOC-INS-0008-BM-2026Q2,INS-0008,board_minutes,2026-08-25,"Thrift Bank H: minutes of the regular Board meeting, 25 August 2026 (extract)","Corporate Secretary, Thrift Bank H",SReP (SIM),,4,yes
 DOC-INS-0008-BM-2026Q3,INS-0008,board_minutes,2026-11-18,"Thrift Bank H: minutes of the regular Board meeting, 18 November 2026 (extract)","Corporate Secretary, Thrift Bank H",SReP (SIM),,4,yes
+DOC-INS-0008-SIM-BOARD-RESOLUTION,INS-0008,proof,2026-12-16,Thrift Bank H: Board resolution on sector concentration limits,"Compliance officer, Thrift Bank H",SReP (SIM),SIM adapter,1,yes
+DOC-INS-0008-SIM-MONITORING-REPORT,INS-0008,proof,2026-12-16,Thrift Bank H: First quarterly concentration report,"Compliance officer, Thrift Bank H",SReP (SIM),SIM adapter,1,yes
 DOC-INS-0009-BM-2025Q3,INS-0009,board_minutes,2025-11-25,"Thrift Bank I: minutes of the regular Board meeting, 25 November 2025 (extract)","Corporate Secretary, Thrift Bank I",SReP (SIM),,4,yes
 DOC-INS-0009-BM-2025Q4,INS-0009,board_minutes,2026-02-23,"Thrift Bank I: minutes of the regular Board meeting, 23 February 2026 (extract)","Corporate Secretary, Thrift Bank I",SReP (SIM),,4,yes
 DOC-INS-0009-BM-2026Q1,INS-0009,board_minutes,2026-05-20,"Thrift Bank I: minutes of the regular Board meeting, 20 May 2026 (extract)","Corporate Secretary, Thrift Bank I",SReP (SIM),,4,yes
@@ -74,6 +81,8 @@ DOC-INS-0013-BM-2025Q4,INS-0013,board_minutes,2026-02-20,"Rural Bank M: minutes 
 DOC-INS-0013-BM-2026Q1,INS-0013,board_minutes,2026-05-20,"Rural Bank M: minutes of the regular Board meeting, 20 May 2026 (extract)","Corporate Secretary, Rural Bank M",SReP (SIM),,4,yes
 DOC-INS-0013-BM-2026Q2,INS-0013,board_minutes,2026-08-24,"Rural Bank M: minutes of the regular Board meeting, 24 August 2026 (extract)","Corporate Secretary, Rural Bank M",SReP (SIM),,4,yes
 DOC-INS-0013-BM-2026Q3,INS-0013,board_minutes,2026-11-20,"Rural Bank M: minutes of the regular Board meeting, 20 November 2026 (extract)","Corporate Secretary, Rural Bank M",SReP (SIM),,4,yes
+DOC-INS-0013-PRF-0007,INS-0013,proof,2026-12-01,Rural Bank M: Collection plan 2027,"Office of the President, Rural Bank M",SReP (SIM),OBL-0008,2,yes
+DOC-INS-0013-PRF-0008,INS-0013,proof,2026-11-04,"Rural Bank M: Monthly past-due reports, September to November 2026","Risk Management Office, Rural Bank M",SReP (SIM),OBL-0009,1,yes
 DOC-INS-0014-BM-2025Q3,INS-0014,board_minutes,2025-11-17,"Rural Bank N: minutes of the regular Board meeting, 17 November 2025 (extract)","Corporate Secretary, Rural Bank N",SReP (SIM),,4,yes
 DOC-INS-0014-BM-2025Q4,INS-0014,board_minutes,2026-02-19,"Rural Bank N: minutes of the regular Board meeting, 19 February 2026 (extract)","Corporate Secretary, Rural Bank N",SReP (SIM),,4,yes
 DOC-INS-0014-BM-2026Q1,INS-0014,board_minutes,2026-05-18,"Rural Bank N: minutes of the regular Board meeting, 18 May 2026 (extract)","Corporate Secretary, Rural Bank N",SReP (SIM),,4,yes

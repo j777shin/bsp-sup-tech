@@ -31,7 +31,14 @@ class ServiceTests(unittest.TestCase):
     def test_load(self):
         self.assertEqual(len(self.store.list("RamVersion")), 24)
         self.assertEqual(len(self.store.list("Submission")), 162)
-        self.assertEqual(len([r for r in self.store.audit_rows() if r["source"] == "seed"]), 60)
+        rows = self.store.audit_rows()
+        with open(os.path.join(ROOT, "data/synthetic/casework/events.jsonl"), encoding="utf-8") as f:
+            events = sum(1 for _ in f)
+        self.assertEqual(events, 81)
+        # the event log, then the replayed tester history (S8-S11): all of it seed, none of it live
+        self.assertEqual({r["source"] for r in rows}, {"seed"})
+        self.assertEqual(len(rows), 98)
+        self.assertEqual(self.svc.clock(), "2026-12-16T09:00:00+08:00")
 
     def test_records_are_immutable_and_the_audit_append_only(self):
         with self.assertRaises(sqlite3.DatabaseError):
@@ -64,11 +71,14 @@ class ServiceTests(unittest.TestCase):
         v = self.view()
         self.assertEqual(v["runCount"], 1)
         self.assertEqual({c["label"]: c["agent"]["status"] for c in v["comments"]}["C9"], "cannot_judge")
-        self.assertEqual(len(self.svc.notifications("U-LARA")), 1)
-        self.assertEqual([r["action"] for r in self.svc.audit(ROUND)][-2:], ["agent.run", "notification.sent"])
+        # the first check also brings the amended return (S2), which reopens the round
+        self.assertEqual(len(self.svc.notifications("U-LARA")), 2)
+        self.assertEqual([r["action"] for r in self.svc.audit(ROUND)][-3:], ["agent.run", "notification.sent", "review.reopened"])
+        self.assertEqual(self.svc.clock(), "2026-12-16T10:30:00+08:00")
 
     def test_overruling_the_agent_needs_a_reason(self):
-        rev = self.svc.run_check(ROUND, "U-TERESA", self.view()["revision"], "key-run-0001")["revision"]
+        self.svc.run_check(ROUND, "U-TERESA", self.view()["revision"], "key-run-0001")
+        rev = self.view()["revision"]
         c8 = "CMT-INS-0007-2026Q3-C8"
         with self.assertRaises(DomainError) as e:
             self.svc.decide(ROUND, "U-LARA", rev, "key-dec-0001", {"commentId": c8, "decision": "close"})
@@ -80,10 +90,10 @@ class ServiceTests(unittest.TestCase):
         self.assertTrue(out["decision"]["overrulesAgent"])
         self.assertEqual(self.svc.audit(ROUND)[-1]["reason"], "Not needed.")
 
-    def test_amendment_reopens_review_and_marks_citations_stale(self):
+    def test_amendment_arrives_after_the_first_check_and_marks_citations_stale(self):
         before = self.view()
         self.assertFalse(any(c.get("stale") for c in before["citations"].values()))
-        self.svc.advance_clock("U-TERESA", "2026-12-16T10:45:00+08:00", "key-clock-01")
+        self.svc.run_check(ROUND, "U-TERESA", before["revision"], "key-run-0001")
         v = self.view()
         self.assertEqual(v["round"]["status"], "reopened")
         npl = v["citations"]["CIT-INS-0007-2026Q3-v1-npl_ratio"]
@@ -91,6 +101,7 @@ class ServiceTests(unittest.TestCase):
         row = next(r for r in v["context"]["rows"] if r["indicator"] == "npl_ratio")
         self.assertEqual((row["current"], row["latest"]), (0.038779, 0.062779))
         run = self.svc.run_check(ROUND, "U-LARA", v["revision"], "key-run-0003")
+        self.assertEqual(len([r for r in self.store.audit_rows() if r["action"] == "frp.amendment_received"]), 1)  # once
         warned = {i["comment_id"][-2:] for i in self.svc.agent_run(run["runId"])["items"]
                   if any("that changed in" in w for w in i["warnings"])}
         self.assertEqual(warned, {"C5", "C6"})  # only findings resting on a changed figure
@@ -155,8 +166,8 @@ class CaseTests(unittest.TestCase):
         with self.assertRaises(DomainError) as e:
             self.svc.approve(asm["id"], "U-TERESA", asm["revision"], self.key(), {"versionId": "RAM-INS-0007-2026Q3-v2"})
         self.assertEqual(e.exception.code, "GATE_FAILED")
-        self.svc.advance_clock("U-TERESA", "2026-12-16T10:45:00+08:00", self.key())
         v = self.round_view(ROUND)
+        self.assertEqual(v["round"]["status"], "reopened")  # the amended return arrived after the first check
         self.svc.run_check(ROUND, "U-TERESA", v["revision"], self.key())
         v = self.round_view(ROUND)
         with self.assertRaises(DomainError) as e:
@@ -290,7 +301,8 @@ class ActionTests(unittest.TestCase):
         svc.decide(r2, "U-TERESA", v["revision"], self.key(), {"commentIds": [c["comment_id"] for c in v["comments"]],
                                                               "decision": "close", "reason": "Accepted for this cycle."})
         asm = svc.case_view("CON-0001", "U-TERESA")["assessment"]
-        svc.approve(asm["id"], "U-TERESA", asm["revision"], self.key(), {"versionId": "RAM-INS-0007-2026Q3-v3"})
+        svc.approve(asm["id"], "U-TERESA", asm["revision"], self.key(), {
+            "versionId": "RAM-INS-0007-2026Q3-v3", "staleReason": "The figures the ratings rest on are unchanged."})
         return svc.case_view("CON-0001", "U-LARA")
 
     def edit(self, aid, op, user="U-LARA"):
@@ -314,7 +326,7 @@ class ActionTests(unittest.TestCase):
             self.svc.draft_action("CON-0001", "U-TERESA", case["revision"], self.key())
         self.assertEqual(e.exception.status, 403)
         aid = self.svc.draft_action("CON-0001", "U-LARA", case["revision"], self.key())["action"]
-        self.assertEqual(aid, "ACT-0002")  # ACT-0001 is S5's directive to INS-0005
+        self.assertEqual(aid, "ACT-0006")  # ACT-0001 to ACT-0005 are the seeded S5 and S8-S11 directives
         act = self.svc.case_view("CON-0001", "U-LARA")["stage04"]["action"]
         finding = act["basis"]["findings"][0]["id"]
         self.assertEqual(act["terms"]["requirements"][0]["text"],
@@ -356,7 +368,7 @@ class ActionTests(unittest.TestCase):
 
         act = self.svc.case_view("CON-0001", "U-ANTONIO")["stage04"]["action"]
         out = self.svc.decide_action(aid, "U-ANTONIO", act["revision"], self.key(), {"decision": "authorise", "version": 2})
-        self.assertEqual(out["obligations"], ["OBL-0005", "OBL-0006", "OBL-0007"])
+        self.assertEqual(out["obligations"], ["OBL-0012", "OBL-0013", "OBL-0014"])
         case = self.svc.case_view("CON-0001", "U-LARA")
         act = case["stage04"]["action"]
         self.assertEqual(act["status"], "issued")
@@ -365,7 +377,7 @@ class ActionTests(unittest.TestCase):
         self.assertEqual({o["requirement_type"]: o["due_date"] for o in act["obligations"]},
                          {"board_resolution": "2027-01-13", "monitoring_report": "2027-01-13", "policy_update": "2027-01-27"})
         self.assertEqual(act["delivery"], {"channel": "portal (SIM)", "to": "U-INS0007-CO",
-                                           "receipt": "RCPT-ACT-0002-2026-12-16", "status": "recorded, not sent"})
+                                           "receipt": "RCPT-ACT-0006-2026-12-16", "status": "recorded, not sent"})
         self.assertEqual(case["concern"]["stage"], "05")
         self.assertEqual([s["state"] for s in case["stages"]][3:5], ["done", "current"])
         actions = [r["action"] for r in case["record"] if r["subject"] == aid and r["action"].startswith("action.")]
@@ -470,33 +482,19 @@ class VerifyTests(unittest.TestCase):
         self.svc.decide_action(aid, "U-ANTONIO", act["revision"], self.key(), {"decision": "authorise", "version": 1})
         return aid
 
-    def advance(self, to):
-        return self.svc.advance_clock("U-LARA", to, self.key())
-
-    def test_simulated_proofs_arrive_on_the_clock_and_are_checked(self):
+    def test_the_simulated_bank_answers_at_once_and_the_proofs_are_checked(self):
         aid = self.issue()
-        arrivals = [a for a in self.store.setting("scheduled_arrivals") if a.get("kind") == "proof"]
-        self.assertEqual([(a["obligation_id"], a["at"]) for a in arrivals],
-                         [("OBL-0005", "2026-12-30T15:20:00+08:00"), ("OBL-0007", "2027-01-11T15:20:00+08:00"),
-                          ("OBL-0006", "2027-01-12T15:20:00+08:00")])
-        self.advance("2026-12-16T10:30:00+08:00")  # the amended return first
-        nxt = self.svc.session("U-LARA")["nextArrival"]
-        self.assertEqual((nxt["at"], nxt["label"]), ("2026-12-30T15:20:00+08:00",
-                                                     "bank's proof for OBL-0005 arrives (SIM)"))
-        self.advance(nxt["at"])
-        rows = {r["id"]: r for r in self.s5(case="CON-0001")["obligations"]}
-        self.assertEqual(rows["OBL-0005"]["proof"]["id"], "PRF-0004")
-        self.assertEqual(rows["OBL-0005"]["status"], "proof_received")
-        self.assertIsNone(rows["OBL-0006"]["proof"])
-        self.assertIn("PRF-0004", self.svc.notifications("U-LARA")[0]["text"])
-        self.assertEqual(self.check(aid, "CON-0001")["outcome"], "AWAITING")
-        self.advance("2027-01-12T15:20:00+08:00")
-        rows = {r["id"]: r for r in self.s5(case="CON-0001")["obligations"]}
-        self.assertTrue(rows["OBL-0005"]["checkedSinceProof"])
-        self.assertFalse(rows["OBL-0006"]["checkedSinceProof"])
+        rows = {r["type"]: r for r in self.s5(case="CON-0001")["obligations"]}
+        self.assertEqual({t: r["status"] for t, r in rows.items()},
+                         {"board_resolution": "proof_received", "monitoring_report": "proof_received",
+                          "policy_update": "proof_received"})
+        self.assertTrue(all(r["proof"]["at"] == "2026-12-16T10:30:00+08:00" and r["proof"]["onTime"] for r in rows.values()))
+        self.assertIn(rows["board_resolution"]["proof"]["id"], " ".join(n["text"] for n in self.svc.notifications("U-LARA")))
+        case = self.svc.case_view("CON-0001", "U-LARA")
+        self.assertEqual(case["concern"]["status"], "verifying")
         self.assertEqual(self.check(aid, "CON-0001")["outcome"], "ALL_ADEQUATE")
-        for oid in ("OBL-0005", "OBL-0006", "OBL-0007"):
-            self.decide(oid, "satisfied", aid=aid, case="CON-0001")
+        for r in rows.values():
+            self.decide(r["id"], "satisfied", aid=aid, case="CON-0001")
         case = self.svc.case_view("CON-0001", "U-LARA")
         self.assertEqual(case["stage05"]["satisfied"], 3)
         self.assertEqual(case["concern"]["status"], "verified")
@@ -507,17 +505,15 @@ class ClosureTests(unittest.TestCase):
     """Stage 06: closure recommended by the verifier, approved by the authority; record and package after."""
 
     setUp, tearDown, key, approve_v3 = ActionTests.setUp, ActionTests.tearDown, ActionTests.key, ActionTests.approve_v3
-    issue, advance, s5, check, decide = (VerifyTests.issue, VerifyTests.advance, VerifyTests.s5, VerifyTests.check,
-                                         VerifyTests.decide)
+    issue, s5, check, decide = VerifyTests.issue, VerifyTests.s5, VerifyTests.check, VerifyTests.decide
 
     def s6(self, user="U-LARA", case="CON-0001"):
         return self.svc.case_view(case, user)["stage06"]
 
     def verified(self):
         aid = self.issue()
-        self.advance("2027-01-12T15:20:00+08:00")
         self.check(aid, "CON-0001")
-        for oid in ("OBL-0005", "OBL-0006", "OBL-0007"):
+        for oid in self.store.get("Action", aid)["obligations"]:
             self.decide(oid, "satisfied", aid=aid, case="CON-0001")
         return aid
 
@@ -540,13 +536,13 @@ class ClosureTests(unittest.TestCase):
         self.assertIn("EXT-0001 is waiting for a decision.", s2["blockers"])
 
     def test_recommend_return_approve_record_and_custody(self):
-        self.verified()
+        aid = self.verified()
         case = self.svc.case_view("CON-0001", "U-LARA")
         self.assertEqual((case["concern"]["status"], case["concern"]["stage"]), ("verified", "06"))
         p = case["stage06"]["proposal"]
-        self.assertEqual(p["nextReview"]["date"], "2027-02-15")  # Q4 2026 release, the first after 12 Jan 2027
+        self.assertEqual(p["nextReview"]["date"], "2027-02-15")  # Q4 2026 release, the first after 16 Dec 2026
         self.assertEqual([t["kind"] for t in p["triggers"]], ["signal_watch", "ram_handback", "follow_up"])
-        self.assertIn("PRF-0004", p["outcome"])
+        self.assertIn(case["stage05"]["obligations"][0]["proof"]["id"], p["outcome"])
         with self.assertRaises(DomainError) as e:
             self.recommend(triggers=("T9",))
         self.assertEqual(e.exception.code, "UNKNOWN_TRIGGER")
@@ -588,23 +584,76 @@ class ClosureTests(unittest.TestCase):
             self.svc.accept_package(pkg["id"], "U-LARA", pkg["revision"], self.key())
         self.assertEqual(e.exception.status, 403)
         out = self.svc.accept_package(pkg["id"], "U-SOFIA", pkg["revision"], self.key())
-        self.assertEqual(out["retainUntil"], "2037-01-12")
+        self.assertEqual(out["retainUntil"], "2036-12-16")
         record = [r["action"] for r in self.svc.case_view("CON-0001", "U-LARA")["record"] if r["source"] == "app"]
         self.assertEqual([a for a in record if a.split(".")[0] in ("closure", "concern", "record", "records")],
                          ["closure.recommended", "closure.returned", "closure.recommended", "concern.closed",
                           "record.updated", "records.package_built", "records.accepted"])
 
     def test_custody_is_refused_if_a_record_changed_after_packaging(self):
-        self.verified()
+        aid = self.verified()
         cid = self.recommend()["closure"]
         self.svc.decide_closure(cid, "U-TERESA", self.s6("U-TERESA")["closure"]["revision"], self.key(),
                                 {"decision": "approve", "version": 1})
         pkg = self.s6("U-SOFIA")["package"]
-        act = self.store.get("Action", "ACT-0002")  # a write behind the service, which the hash catches
-        self.store.save("Action", "ACT-0002", {**act, "note": "edited"}, act["revision"])
+        act = self.store.get("Action", aid)  # a write behind the service, which the hash catches
+        self.store.save("Action", aid, {**act, "note": "edited"}, act["revision"])
         with self.assertRaises(DomainError) as e:
             self.svc.accept_package(pkg["id"], "U-SOFIA", pkg["revision"], self.key())
         self.assertEqual(e.exception.code, "PACKAGE_CHANGED")
+
+
+class TesterCaseTests(unittest.TestCase):
+    """S8-S11: at the start, each acting role has a case waiting on them, and each case runs on to custody."""
+
+    setUp, tearDown, key = ActionTests.setUp, ActionTests.tearDown, ActionTests.key
+
+    def turns(self, user):
+        return {w.get("concernId") or w["assessmentId"]: [n["what"] for n in w["next"] if n["yours"]]
+                for w in self.svc.work(user) if w["yourTurn"]}
+
+    def test_every_acting_role_starts_with_a_turn(self):
+        self.assertEqual(self.turns("U-LARA"), {"CON-0002": ["check the proofs and decide each obligation"]})
+        self.assertEqual(self.turns("U-TERESA"), {"CON-0001": ["review the resubmitted RAM"],
+                                                  "CON-0005": ["approve the closure"]})
+        self.assertEqual(self.turns("U-ISABEL"), {"ASM-INS-0003-2026Q3": ["approve the RAM"]})
+        self.assertEqual(self.turns("U-ANTONIO"), {"CON-0002": ["decide the extension request"],
+                                                   "CON-0003": ["authorise the directive"]})
+        self.assertEqual(self.turns("U-RAMON"), {"CON-0004": ["check the proofs and decide each obligation"]})
+        self.assertEqual(self.turns("U-SOFIA"), {"CON-0006": ["take the records package into custody"]})
+        self.assertEqual(self.svc.work("U-SOFIA")[0]["concernId"], "CON-0006")  # your turn sorts first
+
+    def test_s8_authorised_directive_is_answered_and_verified(self):
+        act = self.svc.case_view("CON-0003", "U-ANTONIO")["stage04"]["action"]
+        self.assertEqual({g["id"]: g["state"] for g in act["gates"]},
+                         {"authority": "pass", "version": "pass", "basis": "pass", "grounded": "pass", "due": "pass"})
+        self.svc.decide_action(act["id"], "U-ANTONIO", act["revision"], self.key(), {"decision": "authorise", "version": 1})
+        s5 = self.svc.case_view("CON-0003", "U-LARA")["stage05"]
+        self.assertEqual([r["status"] for r in s5["obligations"]], ["proof_received", "proof_received"])
+        run = self.svc.run_proof_check(act["id"], "U-LARA", s5["revision"], self.key())
+        self.assertEqual(run["outcome"], "ALL_ADEQUATE")
+
+    def test_s9_proofs_are_adequate_one_late(self):
+        s5 = self.svc.case_view("CON-0004", "U-RAMON")["stage05"]
+        self.assertEqual(self.svc.run_proof_check(s5["actionId"], "U-RAMON", s5["revision"], self.key())["outcome"],
+                         "ALL_ADEQUATE")
+        rows = self.svc.case_view("CON-0004", "U-RAMON")["stage05"]["obligations"]
+        self.assertEqual([r["proof"]["onTime"] for r in rows], [True, False, True])
+        self.assertTrue(any("after the due date" in w for w in rows[1]["agent"]["warnings"]))
+
+    def test_s10_closure_approved_then_s10_and_s11_packages_taken_into_custody(self):
+        s6 = self.svc.case_view("CON-0005", "U-TERESA")["stage06"]
+        self.assertTrue(s6["can"]["decide"])
+        self.assertEqual({g["state"] for g in s6["gates"]}, {"pass"})
+        out = self.svc.decide_closure(s6["closure"]["id"], "U-TERESA", s6["closure"]["revision"], self.key(),
+                                      {"decision": "approve", "version": 1})
+        self.assertEqual(out["package"], "PKG-CON-0005")
+        for case in ("CON-0006", "CON-0005"):  # the seeded package's hashes hold as well as a live one's
+            pkg = self.svc.case_view(case, "U-SOFIA")["stage06"]["package"]
+            self.assertEqual(self.svc.accept_package(pkg["id"], "U-SOFIA", pkg["revision"], self.key())["status"], "accepted")
+        record = self.svc.case_view("CON-0006", "U-SOFIA")["record"]
+        self.assertEqual([r["source"] for r in record if r["action"] == "concern.closed"], ["seed"])
+        self.assertEqual(record[-1]["action"], "records.accepted")
 
 
 class HttpTests(unittest.TestCase):
@@ -644,6 +693,8 @@ class HttpTests(unittest.TestCase):
         self.assertEqual(self.call("GET", "/api/session", headers={"Host": "evil.example"})[0], 403)
         self.assertEqual(self.call("POST", f"/api/review-rounds/{ROUND}/agent-runs", headers={"If-Match": "1"})[0], 428)
         self.assertEqual(self.call("GET", "/../serve.py")[0], 404)
+        self.assertEqual(self.call("POST", "/api/demo/clock", {"to": "2027-01-12T15:20:00+08:00"},
+                                   {"If-Match": "1", "Idempotency-Key": "key-clock-0001"})[0], 404)  # no clock to move
         self.assertEqual(self.call("GET", f"/api/review-rounds/{ROUND}", headers={"X-Demo-User": "U-INS0007-CO"})[0], 401)
 
     def test_static_screen(self):

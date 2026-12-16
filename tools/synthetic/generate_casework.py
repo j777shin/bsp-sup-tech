@@ -610,7 +610,7 @@ class Record:
     def __init__(self):
         self.events, self.data = [], {k: [] for k in (
             "assessments", "concerns", "requests", "replies", "review_rounds", "actions", "obligations", "proofs",
-            "extension_requests", "scheduled_arrivals")}
+            "extension_requests", "scheduled_arrivals", "history")}
 
     def event(self, at, actor, etype, subject, **detail):
         self.events.append({"at": at, "actor": actor, "type": etype, "subject": subject, **({"detail": detail} if detail else {})})
@@ -648,6 +648,8 @@ def build_record(fx, lib, named, rb, authority, users, rams):
                 "x_citations": [cite_frp(fx, "real_estate_share", sid)],
                 "x_proposedAction": {"text": "Directive with four requirements (limit, policy, remediation plan, audit validation).",
                                      "targetDate": None}})
+        if iid in TESTER_CASES:
+            doc["assessmentRecords"].append(tester_finding(fx, doc, iid, TESTER_CASES[iid]))
         if iid == PAIR[1]:
             doc["overallIlsOverride"] = {"rating": 2, "reason": "Supervisory overlay: unresolved related-party lending findings "
                                                                 "from the 2025 examination.", "by": approver, "at": approved}
@@ -780,6 +782,8 @@ def build_record(fx, lib, named, rb, authority, users, rams):
 
     # S5: directive follow-up at INS-0005
     s5 = build_followup(fx, lib, rec, authority, users)
+    # S8-S11: one case waiting on each remaining role, for user testing
+    s5["testers"] = build_tester_cases(fx, lib, rec, authority, users)
     return rec, times, s4_gold, s5
 
 
@@ -869,35 +873,247 @@ def build_followup(fx, lib, rec, authority, users):
     return {"issued": issued_day, "gold": gold, "approver": approver}
 
 
-def sim_responses(lib, fx):
-    """Institution responses the simulated adapter returns when the S1 directive is issued in the demo.
+# -- tester cases (S8-S11) ---------------------------------------------------------------------
+# One case waiting on each role the S1-S5 story leaves idle at the demo clock, so a tester can
+# start as anyone. Each has the S5 shape: a finding in the bank's prior-period RAM, a concern
+# opened from it, and an action. What the app itself derives (proof checks, verification
+# decisions, the closure and its records package) is listed under record.json "history" and
+# replayed through the app's own commands when the record is built, so run records, hashes and
+# packages are the app's own. Proof passages are written to meet the proof matcher's needs:
+# Board approval where the requirement asks for it, an independent party for a validation, and
+# the requirement's key words.
+TESTER_CASES = {
+    "INS-0008": {
+        "scenario": "S8", "concern": "CON-0003", "owner": "U-LARA", "activity": "corporate", "materiality": "medium",
+        "indicator": "largest_sector_share", "title": "Sector concentration without limits or Board reporting",
+        "details": "The largest lending sector is {value} of gross loans, against a peer median of {median}. The bank sets no "
+                   "sector limits, and the Board receives no concentration report.",
+        "action": "Directive on sector concentration limits and Board reporting",
+        "requirements": [("board_resolution", "Submit a Board resolution setting sector concentration limits."),
+                         ("monitoring_report", "Submit the first quarterly concentration report noted by the Board.")],
+        "drafted": ts(dt.date(2026, 12, 14), "10:15"),
+        "history": [(ts(dt.date(2026, 12, 15), "16:40"), "U-LARA", "submit_action", {})],
+        "starts_with": "U-ANTONIO", "next": "authorise the directive (stage 04)",
+    },
+    "INS-0001": {
+        "scenario": "S9", "concern": "CON-0004", "owner": "U-RAMON", "activity": "corporate", "materiality": "medium",
+        "indicator": "npl_coverage", "title": "Provisioning model not independently validated",
+        "details": "NPL coverage is {value}, against a peer median of {median}. The bank's expected-credit-loss model has not "
+                   "been independently validated since it was adopted in 2023, and the provisioning policy sets no overlay "
+                   "for restructured accounts.",
+        "action": "Directive on loan-loss provisioning and model validation",
+        "requirements": [
+            ("board_resolution", "Submit a Board resolution adopting the revised provisioning framework."),
+            ("policy_update", "Submit the revised provisioning policy, with overlays for restructured accounts, as approved "
+                              "by the Board."),
+            ("independent_validation", "Submit an independent validation of the expected-credit-loss model.")],
+        "last_due": dt.date(2026, 12, 14),
+        "proofs": [
+            (-2, "Board resolution 2026-58", "Corporate Secretary", [
+                ("resolution", "RESOLVED, that the Board adopts the revised provisioning framework, including management "
+                               "overlays for restructured accounts, effective 1 November 2026.",
+                 [("provisioning-framework-adopted", "Board adopted the revised provisioning framework", True)])]),
+            (1, "Provisioning Policy, revision 7", "Credit Policy Unit", [
+                ("scope", "Section 4 of the revised provisioning policy sets management overlays for restructured accounts, "
+                          "reviewed each quarter.",
+                 [("provisioning-policy-overlays", "Provisioning policy sets overlays for restructured accounts", None)]),
+                ("approval", "The Board of Directors approved this revision of the policy at its regular meeting.",
+                 [("provisioning-policy-board-approved", "Revised provisioning policy approved by the Board", True)])]),
+            (-2, "Validation of the expected-credit-loss model", "External auditor", [
+                ("validation", "The external auditor validated the expected-credit-loss model's staging, loss-given-default "
+                               "and forward-looking inputs. The model is fit for use, with two minor recommendations due by "
+                               "March 2027.",
+                 [("ecl-model-validated", "External auditor validated the expected-credit-loss model", None)])]),
+        ],
+        "history": [],
+        "starts_with": "U-RAMON", "next": "check the three proofs and decide each obligation (stage 05)",
+    },
+    "INS-0013": {
+        "scenario": "S10", "concern": "CON-0005", "owner": "U-RAMON", "activity": "agri", "materiality": "medium",
+        "indicator": "past_due_ratio", "title": "Past-due loans above peers without a collection plan",
+        "details": "Past-due loans are {value} of gross loans, against a peer median of {median}. The bank has no "
+                   "Board-approved collection plan, and management reports past-due loans to the Board once a year.",
+        "action": "Directive on past-due loans and Board reporting",
+        "requirements": [("remediation_plan", "Submit a Board-approved plan to reduce past-due loans."),
+                         ("monitoring_report", "Submit the monthly past-due report to the Board for three months.")],
+        "last_due": dt.date(2026, 12, 4),
+        "proofs": [
+            (-3, "Collection plan 2027", "Office of the President", [
+                ("plan", "The plan reduces past-due loans to the peer median by September 2027, through a dedicated "
+                         "collection unit and restructuring limits for agricultural borrowers.",
+                 [("collection-plan-content", "Plan to bring past-due loans to the peer median by September 2027", None)]),
+                ("approval", "The Board of Directors approved this plan on 26 November 2026.",
+                 [("collection-plan-board-approved", "Collection plan approved by the Board", True)])]),
+            (-2, "Monthly past-due reports, September to November 2026", "Risk Management Office", [
+                ("report", "The Board noted the monthly past-due report for each of the three months from September to "
+                           "November 2026. Past-due loans fell in each month.",
+                 [("past-due-reports-noted", "Board noted three monthly past-due reports", True)])]),
+        ],
+        "history": [(ts(dt.date(2026, 12, 7), "10:00"), "U-RAMON", "proof_check", {}),
+                    (ts(dt.date(2026, 12, 7), "10:20"), "U-RAMON", "decide_obligation", {"requirement": 0}),
+                    (ts(dt.date(2026, 12, 7), "10:25"), "U-RAMON", "decide_obligation", {"requirement": 1}),
+                    (ts(dt.date(2026, 12, 15), "15:30"), "U-RAMON", "recommend_closure", {
+                        "outcome": "Rural Bank M met both requirements: its Board approved a plan to reduce past-due loans, "
+                                   "and noted the monthly past-due report for three months. The next RAM checks that "
+                                   "past-due loans keep falling.",
+                        "triggerIds": ["T1", "T2"]})],
+        "starts_with": "U-TERESA", "next": "approve or return the closure (stage 06)",
+    },
+    "INS-0004": {
+        "scenario": "S11", "concern": "CON-0006", "owner": "U-RAMON", "activity": "corporate", "materiality": "medium",
+        "indicator": "equity_to_assets", "title": "Capital plan not approved by the Board",
+        "details": "Equity is {value} of total assets, against a peer median of {median}, and the bank has no Board-approved "
+                   "capital plan to rebuild it as loans grow.",
+        "action": "Directive on capital planning",
+        "requirements": [("board_resolution", "Submit a Board resolution approving a three-year capital plan."),
+                         ("policy_update", "Submit the revised capital management policy, with internal capital targets, "
+                                           "as approved by the Board.")],
+        "last_due": dt.date(2026, 12, 1),
+        "proofs": [
+            (-4, "Board resolution 2026-61", "Corporate Secretary", [
+                ("resolution", "RESOLVED, that the Board approves the three-year capital plan for 2027 to 2029, which keeps "
+                               "equity above 13% of total assets.",
+                 [("capital-plan-approved", "Board approved a three-year capital plan", True)])]),
+            (-1, "Capital Management Policy, revision 3", "Treasury and Capital Unit", [
+                ("targets", "The revised capital management policy sets internal capital targets above the regulatory "
+                            "minimum, with a trigger for escalation to the Board.",
+                 [("capital-policy-targets", "Capital policy sets internal capital targets", None)]),
+                ("approval", "Approved by the Board of Directors on 20 November 2026.",
+                 [("capital-policy-board-approved", "Revised capital policy approved by the Board", True)])]),
+        ],
+        "history": [(ts(dt.date(2026, 12, 2), "10:00"), "U-RAMON", "proof_check", {}),
+                    (ts(dt.date(2026, 12, 2), "10:30"), "U-RAMON", "decide_obligation", {"requirement": 0}),
+                    (ts(dt.date(2026, 12, 2), "10:35"), "U-RAMON", "decide_obligation", {"requirement": 1}),
+                    (ts(dt.date(2026, 12, 3), "15:00"), "U-RAMON", "recommend_closure", {
+                        "outcome": "Universal Bank D met both requirements: its Board approved a three-year capital plan "
+                                   "and a capital management policy with internal targets. The next RAM checks equity "
+                                   "against the plan.",
+                        "triggerIds": ["T1"]}),
+                    (ts(dt.date(2026, 12, 15), "11:00"), "U-ISABEL", "decide_closure", {"decision": "approve"})],
+        "starts_with": "U-SOFIA", "next": "take the records package into custody (stage 06)",
+    },
+}
 
-    Each document is dated as if the directive were issued on the demo day; the app releases it
-    that many working days after the actual issue. Every response lands before its due date.
+
+def tester_finding(fx, doc, iid, spec):
+    """The prior-period RAM finding a tester case acts on. Ratings are left as recorded."""
+    sid, group = fx.sid(iid, PRIOR), fx.insts[iid]["peer_group"]
+    ind = spec["indicator"]
+    e = entry(doc, spec["activity"], "credit")
+    return {"id": uid(iid, PRIOR, "finding-tester"), "title": spec["title"],
+            "details": spec["details"].format(value=pct(ind, fx.ind(ind, sid)),
+                                              median=pct(ind, fx.peer_median(group, PRIOR, ind))),
+            "reference": "", "assignments": [f"{e['activityId']}|credit|qrm"],
+            "x_citations": [cite_frp(fx, ind, sid), cite_peer(fx, group, PRIOR, ind)],
+            "x_proposedAction": {"text": f"Directive with {len(spec['requirements'])} requirements.", "targetDate": None}}
+
+
+def build_tester_cases(fx, lib, rec, authority, users):
+    types = authority["due_dates"]["requirement_types"]
+    out = {}
+    for iid, spec in TESTER_CASES.items():
+        group, name, cid = fx.insts[iid]["peer_group"], fx.insts[iid]["name"], spec["concern"]
+        contact, owner = f"U-{iid.replace('-', '')}-CO", spec["owner"]
+        aid = f"ACT-{len(rec.data['actions']) + 1:04d}"
+        approver = authority_user(authority, users, "directive_approval", group)
+        if "last_due" in spec:
+            longest = max(types[t]["working_days"] for t, _ in spec["requirements"])
+            issued_day = wd(spec["last_due"], -longest)
+            drafted, approved_at, issued_at = (ts(wd(issued_day, -6), "14:00"), ts(wd(issued_day, -1), "16:30"),
+                                               ts(issued_day, "10:00"))
+        else:
+            issued_day, drafted = None, spec["drafted"]
+        opened = ts(wd(day_of(drafted), -10), "09:30")
+        finding = uid(iid, PRIOR, "finding-tester")
+        rec.data["concerns"].append({
+            "concern_id": cid, "institution_id": iid, "title": spec["title"], "opened_at": opened, "opened_by": owner,
+            "owner": owner, "materiality": spec["materiality"], "stage": "05" if issued_day else "04",
+            "status": "verifying" if issued_day else "assessment_approved",
+            "trigger": {"finding": finding, "ram_version_id": f"RAM-{iid}-{PRIOR}-v1"},
+            "scenarios": [spec["scenario"]], "sources": [f"RAM-{iid}-{PRIOR}-v1"]})
+        rec.event(opened, owner, "concern.opened", cid, route="directive")
+        rec.event(drafted, owner, "action.drafted", aid)
+        act = {"action_id": aid, "concern_id": cid, "institution_id": iid, "type": "directive", "title": spec["action"],
+               "drafted_at": drafted, "drafted_by": owner}
+        oids = []
+        if not issued_day:
+            act.update({"status": "draft", "basis_assessment_id": f"ASM-{iid}-{PRIOR}",
+                        "requirements": [{"type": t, "text": text} for t, text in spec["requirements"]]})
+        else:
+            act.update({"approved_at": approved_at, "approved_by": approver, "issued_at": issued_at,
+                        "delivery": {"channel": "portal (SIM)", "receipt": f"RCPT-{aid}-{issued_day.isoformat()}",
+                                     "status": "recorded, not sent"}})
+            rec.event(approved_at, approver, "action.approved", aid)
+            rec.event(issued_at, "U-SYSTEM", "action.issued", aid)
+            for (rtype, text), (offset, title, author, passages) in zip(spec["requirements"], spec["proofs"]):
+                oid = f"OBL-{len(rec.data['obligations']) + 1:04d}"
+                due = wd(issued_day, types[rtype]["working_days"])
+                rec.data["obligations"].append({"obligation_id": oid, "action_id": aid, "institution_id": iid,
+                                                "requirement_type": rtype, "text": text, "due_date": due.isoformat(),
+                                                "due_rule": f"{types[rtype]['working_days']} working days after issue"})
+                oids.append(oid)
+                pid = f"PRF-{len(rec.data['proofs']) + 1:04d}"
+                day, doc_id = wd(due, offset), f"DOC-{iid}-{pid}"
+                lib.doc(doc_id, iid, "proof", day, f"{name}: {title}", f"{author}, {name}", [
+                    (topic, text, [lib.statement(iid, code, detail, **({} if board is None else {"approved_by_board": board}))
+                                   for code, detail, board in facts]) for topic, text, facts in passages], received_via=oid)
+                at = ts(day, "15:20")
+                rec.data["proofs"].append({"proof_id": pid, "obligation_id": oid, "submitted_at": at, "submitted_by": contact,
+                                           "documents": [doc_id]})
+                rec.event(at, contact, "proof.submitted", pid, obligation=oid)
+        rec.data["actions"].append(act)
+        for at, actor, op, payload in spec["history"]:
+            payload = dict(payload)
+            if "requirement" in payload:
+                payload = {"obligationId": oids[payload.pop("requirement")], "decision": "satisfied", **payload}
+            rec.data["history"].append({"at": at, "actor": actor, "op": op, "concern": cid, "scenario": spec["scenario"],
+                                        **({"payload": payload} if payload else {})})
+        out[spec["scenario"]] = {"institution": iid, "concern": cid, "action": aid, "obligations": oids,
+                                 "issued": issued_day, "starts_with": spec["starts_with"], "next": spec["next"],
+                                 "late": [o for o, p in zip(oids, spec.get("proofs", [])) if p[0] > 0]}
+    rec.data["history"].sort(key=lambda h: h["at"])
+    return out
+
+
+def sim_responses(lib, fx):
+    """Institution responses the simulated adapter returns when the S1 or S8 directive is issued in the app.
+
+    The simulated bank answers at once, so each document is dated the demo day, well before any due date.
     """
     iid, name = FEATURED, fx.insts[FEATURED]["name"]
     out = []
     spec = [
-        ("monitoring_report", 19, "Re-default monitoring report on restructured accounts",
-         "The Board noted the re-default monitoring report at its January 2027 meeting. The re-default rate on restructured "
-         "accounts was 11% at end-December 2026, and the Board set a 10% trigger for corrective action.",
+        ("monitoring_report", "Re-default monitoring report on restructured accounts",
+         "The Board noted the re-default monitoring report at a special meeting. The re-default rate on restructured "
+         "accounts was 11% at end-November 2026, and the Board set a 10% trigger for corrective action.",
          [("monitoring-report-noted", "Board noted the re-default monitoring report; 10% trigger set", True)]),
-        ("policy_update", 18, "Programme policy amendment: cure period",
+        ("policy_update", "Programme policy amendment: cure period",
          "The cure period for restructured accounts is extended from three to six consecutive scheduled payments. The "
          "amendment was approved by the Board of Directors.",
          [("cure-period-six-payments", "Cure period extended to six payments; Board approved", True)]),
-        ("board_resolution", 10, "Board resolution on programme oversight",
+        ("board_resolution", "Board resolution on programme oversight",
          "RESOLVED, that the Risk Oversight Committee shall review programme volumes and re-default rates monthly and report "
          "to the Board quarterly.", [("programme-oversight-resolution", "Board resolution on monthly committee oversight", True)]),
     ]
-    for rtype, after, title, text, facts in spec:
-        doc_id = f"DOC-{iid}-SIM-{rtype.upper().replace('_', '-')}"
-        fids = [lib.statement(iid, code, detail, approved_by_board=board) for code, detail, board in facts]
-        received = wd(day_of(DEMO_CLOCK), after)
-        lib.doc(doc_id, iid, "proof", received, f"{name}: {title}", f"Compliance officer, {name}",
+    s8 = "INS-0008"
+    spec = [(iid, "S1", *row) for row in spec] + [(s8, "S8", *row) for row in [
+        ("board_resolution", "Board resolution on sector concentration limits",
+         "RESOLVED, that the Board sets sector concentration limits of 30% of gross loans for any one sector, monitored by "
+         "the Risk Oversight Committee each quarter.",
+         [("sector-limits-resolution", "Board resolution setting sector concentration limits", True)]),
+        ("monitoring_report", "First quarterly concentration report",
+         "The Board noted the first quarterly concentration report at a special meeting. Every sector was within its "
+         "limit.", [("concentration-report-noted", "Board noted the first quarterly concentration report", True)]),
+    ]]
+    for bank, scenario, rtype, title, text, facts in spec:
+        bank_name = fx.insts[bank]["name"]
+        doc_id = f"DOC-{bank}-SIM-{rtype.upper().replace('_', '-')}"
+        fids = [lib.statement(bank, code, detail, approved_by_board=board) for code, detail, board in facts]
+        received = day_of(DEMO_CLOCK)
+        lib.doc(doc_id, bank, "proof", received, f"{bank_name}: {title}", f"Compliance officer, {bank_name}",
                 [("proof", text, fids)], received_via="SIM adapter")
-        out.append({"institution_id": iid, "requirement_type": rtype, "respond_after_working_days": after,
-                    "documents": [doc_id], "expected_adequacy": "adequate", "scenario": "S1"})
+        out.append({"institution_id": bank, "requirement_type": rtype, "responds": "at once, when the directive is issued",
+                    "documents": [doc_id], "expected_adequacy": "adequate", "scenario": scenario})
     return out
 
 
@@ -977,8 +1193,10 @@ def run_checks(fx, lib, rams, rec, methodology, s4_gold, s5, authority, times):
            all(a["at"] > DEMO_CLOCK for a in rec.data["scheduled_arrivals"]),
            ", ".join(a["at"] for a in rec.data["scheduled_arrivals"]))
     types = authority["due_dates"]["requirement_types"]
-    due_ok = all(o["due_date"] == wd(s5["issued"], types[o["requirement_type"]]["working_days"]).isoformat()
-                 for o in rec.data["obligations"])
+    issued = {a["action_id"]: day_of(a["issued_at"]) for a in rec.data["actions"] if a.get("issued_at")}
+    due_ok = issued["ACT-0001"] == s5["issued"]
+    due_ok &= all(o["due_date"] == wd(issued[o["action_id"]], types[o["requirement_type"]]["working_days"]).isoformat()
+                  for o in rec.data["obligations"])
     due_ok &= rec.data["requests"][0]["due_date"] == wd(day_of(rec.data["requests"][0]["sent_at"]), 3).isoformat()
     expect("ALL", "Due dates follow the assumed authority table and the working-day calendar", due_ok)
 
@@ -1051,8 +1269,8 @@ def run_checks(fx, lib, rams, rec, methodology, s4_gold, s5, authority, times):
            f"{moved}; composite {v1['outputs']['compositeRating']} -> {v2['outputs']['compositeRating']}")
 
     # S5
-    proofs = {p["obligation_id"]: p for p in rec.data["proofs"]}
-    obl = {o["obligation_id"]: o for o in rec.data["obligations"]}
+    obl = {o["obligation_id"]: o for o in rec.data["obligations"] if o["action_id"] == "ACT-0001"}
+    proofs = {p["obligation_id"]: p for p in rec.data["proofs"] if p["obligation_id"] in obl}
     late = [o for o in obl if o not in proofs and obl[o]["due_date"] < DEMO_CLOCK[:10]]
     on_time = all(p["submitted_at"][:10] <= obl[o]["due_date"] for o, p in proofs.items())
     expect("S5", "Three proofs arrive on time; the fourth obligation is overdue with an extension request",
@@ -1062,6 +1280,27 @@ def run_checks(fx, lib, rams, rec, methodology, s4_gold, s5, authority, times):
     expect("S5", "The remediation plan lacks Board approval; the other proofs record it",
            board.get(f"FACT-{FOLLOWUP}-plan-not-board-approved") is False
            and board.get(f"FACT-{FOLLOWUP}-board-approved-re-limit") and board.get(f"FACT-{FOLLOWUP}-policy-board-approved"))
+
+    # S8-S11: tester cases
+    all_obl = {o["obligation_id"]: o for o in rec.data["obligations"]}
+    for sid, t in s5["testers"].items():
+        acts = [a for a in rec.data["actions"] if a["action_id"] == t["action"]]
+        finding = uid(t["institution"], PRIOR, "finding-tester")
+        prior = rams[f"RAM-{t['institution']}-{PRIOR}-v1"]
+        grounded = (len(acts) == 1 and any(r["id"] == finding for r in prior["assessmentRecords"])
+                    and any(c["concern_id"] == t["concern"] and c["trigger"]["finding"] == finding for c in rec.data["concerns"]))
+        mine = [p for p in rec.data["proofs"] if p["obligation_id"] in t["obligations"]]
+        timing = sorted(o for o in t["obligations"]
+                        if next(p for p in mine if p["obligation_id"] == o)["submitted_at"][:10] > all_obl[o]["due_date"])
+        steps = [h for h in rec.data["history"] if h["concern"] == t["concern"]]
+        seeded = max(e["at"] for e in rec.events if e["subject"] in {t["concern"], t["action"], *[p["proof_id"] for p in mine]})
+        has = (f"every obligation has a proof ({len(t['late'])} late by design)" if t["obligations"]
+               else "its directive is drafted, not yet issued")
+        expect(sid, f"{t['concern']} rests on a finding in the bank's {PRIOR} RAM, {has}, and its history runs after the "
+                    f"seeded record, before the demo clock",
+               grounded and len(mine) == len(t["obligations"]) and timing == t["late"]
+               and all(seeded < h["at"] <= DEMO_CLOCK for h in steps),
+               f"starts with {t['starts_with']}: {t['next']}; {len(steps)} history steps")
     return results, stale
 
 
@@ -1114,7 +1353,15 @@ def gold_document(lib, named, s4_gold, rec, stale, s5, rams, fx):
              "obligations": s5["gold"],
              "expected": "The matcher marks 2 adequate, 1 inadequate and 1 overdue; the extension routes to the directive's "
                          "approving authority."},
-        ],
+        ] + [{"id": sid, "title": f"Tester case: {t['next']}", "institution": t["institution"], "concern_id": t["concern"],
+              "action_id": t["action"], "starts_with": t["starts_with"],
+              "history": [h["op"] for h in rec.data["history"] if h["concern"] == t["concern"]],
+              "obligations": {o: {"status": "adequate", "late": o in t["late"]} for o in t["obligations"]},
+              "expected": ("Every proof is adequate, so the case can run to closure and custody"
+                           + (" (the late proof carries a warning, not a failure)." if t["late"] else "."))
+              if t["obligations"] else "Once authorised, the simulated bank's two answers are adequate, so the case can run "
+                                       "to closure and custody."}
+             for sid, t in s5["testers"].items()],
     }
 
 

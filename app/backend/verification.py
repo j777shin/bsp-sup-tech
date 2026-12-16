@@ -1,9 +1,8 @@
 """Stage 05, verify and resolve: the bank's proof against each obligation, judged by the proof
 matcher and decided by the verifier; extension requests decided by the action's authority.
 
-When an action is issued, the simulated bank's answers (data/synthetic/casework/
-sim_institution_responses.json) are scheduled as arrivals; the demo clock releases them as
-proofs. The case owner verifies (an assumption: the design puts the verifier in the
+When an action is issued, the simulated bank answers at once: each answer in
+data/synthetic/casework/sim_institution_responses.json becomes a proof. The case owner verifies (an assumption: the design puts the verifier in the
 supervisory team). Each decision needs a proof check that has seen the obligation's latest
 proof, and overruling the agent needs a reason. An extension request routes to the holder of
 the directive authority for the bank's peer group, as the assumed authority table says.
@@ -14,8 +13,6 @@ import os
 from app.agents import proof_matcher as pm
 
 from .core import require
-
-PROOF_TIME = "T15:20:00+08:00"  # simulated responses arrive mid-afternoon, as the S5 proofs did
 
 
 class VerificationMixin:
@@ -28,18 +25,14 @@ class VerificationMixin:
             self.sim_responses = json.load(f)
 
     # -- the simulated bank ------------------------------------------------------------------------
-    def _schedule_proofs(self, act, obligations):
-        """Called at issue: the simulated bank answers the requirement types it knows, after its delay."""
-        arrivals = self.store.setting("scheduled_arrivals", [])
+    def _bank_answers(self, act, obligations):
+        """Called at issue: the simulated bank answers at once each requirement type it knows."""
         for o in obligations:
             sim = next((r for r in self.sim_responses if r["institution_id"] == o["institution_id"]
                         and r["requirement_type"] == o["requirement_type"]), None)
-            if not sim:
-                continue
-            arrivals.append({"kind": "proof", "id": f"ARR-{o['obligation_id']}", "obligation_id": o["obligation_id"],
-                             "institution_id": o["institution_id"], "documents": sim["documents"],
-                             "at": self._add_days(self._today(), sim["respond_after_working_days"]) + PROOF_TIME})
-        self.store.set_setting("scheduled_arrivals", sorted(arrivals, key=lambda a: a["at"]))
+            if sim:
+                self._receive_proof({"obligation_id": o["obligation_id"], "institution_id": o["institution_id"],
+                                     "documents": sim["documents"], "at": self.clock()})
 
     def _receive_proof(self, arrival):
         n = len(self.store.list("Proof")) + 1

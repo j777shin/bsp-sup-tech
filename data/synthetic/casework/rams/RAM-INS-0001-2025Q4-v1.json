@@ -820,7 +820,44 @@
   }
  },
  "engineVersion": "ram-doc-adapter-0.1.0",
- "assessmentRecords": [],
+ "assessmentRecords": [
+  {
+   "id": "a9b6e87c-fd99-5dc2-85d7-8e5ce8755619",
+   "title": "Provisioning model not independently validated",
+   "details": "NPL coverage is 104%, against a peer median of 117%. The bank's expected-credit-loss model has not been independently validated since it was adopted in 2023, and the provisioning policy sets no overlay for restructured accounts.",
+   "reference": "",
+   "assignments": [
+    "a72139e9-9aa8-5965-901b-8c8d7f48f032|credit|qrm"
+   ],
+   "x_citations": [
+    {
+     "id": "CIT-INS-0001-2025Q4-v1-npl_coverage",
+     "kind": "frp_indicator",
+     "submissionId": "SUB-INS-0001-2025Q4-v1",
+     "indicator": "npl_coverage",
+     "value": 1.042858,
+     "lines": [
+      "BS.165150000000000000",
+      "S11A.140150018512600000"
+     ]
+    },
+    {
+     "id": "CIT-PEER-UKB-2025Q4-npl_coverage-median",
+     "kind": "peer_statistic",
+     "peerGroup": "UKB",
+     "period": "2025Q4",
+     "indicator": "npl_coverage",
+     "statistic": "median",
+     "value": 1.169329,
+     "view": "locked"
+    }
+   ],
+   "x_proposedAction": {
+    "text": "Directive with 3 requirements.",
+    "targetDate": null
+   }
+  }
+ ],
  "ilsWriteUps": {
   "Earnings": "ROA 1.49% against a peer median of 1.42%.",
   "Capital": "",

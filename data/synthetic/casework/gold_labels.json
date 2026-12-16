@@ -337,6 +337,94 @@
         }
       },
       "expected": "The matcher marks 2 adequate, 1 inadequate and 1 overdue; the extension routes to the directive's approving authority."
+    },
+    {
+      "id": "S8",
+      "title": "Tester case: authorise the directive (stage 04)",
+      "institution": "INS-0008",
+      "concern_id": "CON-0003",
+      "action_id": "ACT-0002",
+      "starts_with": "U-ANTONIO",
+      "history": [
+        "submit_action"
+      ],
+      "obligations": {},
+      "expected": "Once authorised, the simulated bank's two answers are adequate, so the case can run to closure and custody."
+    },
+    {
+      "id": "S9",
+      "title": "Tester case: check the three proofs and decide each obligation (stage 05)",
+      "institution": "INS-0001",
+      "concern_id": "CON-0004",
+      "action_id": "ACT-0003",
+      "starts_with": "U-RAMON",
+      "history": [],
+      "obligations": {
+        "OBL-0005": {
+          "status": "adequate",
+          "late": false
+        },
+        "OBL-0006": {
+          "status": "adequate",
+          "late": true
+        },
+        "OBL-0007": {
+          "status": "adequate",
+          "late": false
+        }
+      },
+      "expected": "Every proof is adequate, so the case can run to closure and custody (the late proof carries a warning, not a failure)."
+    },
+    {
+      "id": "S10",
+      "title": "Tester case: approve or return the closure (stage 06)",
+      "institution": "INS-0013",
+      "concern_id": "CON-0005",
+      "action_id": "ACT-0004",
+      "starts_with": "U-TERESA",
+      "history": [
+        "proof_check",
+        "decide_obligation",
+        "decide_obligation",
+        "recommend_closure"
+      ],
+      "obligations": {
+        "OBL-0008": {
+          "status": "adequate",
+          "late": false
+        },
+        "OBL-0009": {
+          "status": "adequate",
+          "late": false
+        }
+      },
+      "expected": "Every proof is adequate, so the case can run to closure and custody."
+    },
+    {
+      "id": "S11",
+      "title": "Tester case: take the records package into custody (stage 06)",
+      "institution": "INS-0004",
+      "concern_id": "CON-0006",
+      "action_id": "ACT-0005",
+      "starts_with": "U-SOFIA",
+      "history": [
+        "proof_check",
+        "decide_obligation",
+        "decide_obligation",
+        "recommend_closure",
+        "decide_closure"
+      ],
+      "obligations": {
+        "OBL-0010": {
+          "status": "adequate",
+          "late": false
+        },
+        "OBL-0011": {
+          "status": "adequate",
+          "late": false
+        }
+      },
+      "expected": "Every proof is adequate, so the case can run to closure and custody."
     }
   ]
 }

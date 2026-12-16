@@ -101,8 +101,6 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return svc.session(user)
         if method == "GET" and path == "/api/notifications":
             return svc.notifications(user)
-        if method == "POST" and path == "/api/demo/clock":
-            return svc.advance_clock(user, self.body().get("to"), key)
         if method == "GET" and path == "/api/work":
             return svc.work(user)
         m = re.fullmatch(r"/api/cases/([A-Za-z0-9\-]+)", path)

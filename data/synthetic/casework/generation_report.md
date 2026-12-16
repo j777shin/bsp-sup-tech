@@ -2,16 +2,16 @@
 
 casework-synthetic-0.1.0, seed 20261215, demo clock 2026-12-16T09:00:00+08:00. Everything here is synthetic.
 
-- 115 documents, 425 passages, 1047 facts
+- 124 documents, 437 passages, 1059 facts
 - 24 RAM versions (20 prior-period approved)
-- 60 events; 2 concerns, 4 obligations, 3 proofs
+- 81 events; 6 concerns, 11 obligations, 10 proofs
 
 ## Checks and gold expectations
 
 | Scenario | Expectation | Result | Detail |
 |---|---|---|---|
 | ALL | Every fact recomputes from the FRP fixtures and each passage quotes it | pass |  |
-| ALL | Every document is marked synthetic and every passage belongs to a document | pass | 115 documents, 425 passages |
+| ALL | Every document is marked synthetic and every passage belongs to a document | pass | 124 documents, 437 passages |
 | ALL | Every RAM citation exists and holds: FRP values, peer medians and passage facts | pass |  |
 | ALL | Every RAM's outputs equal the rules engine's recalculation, with no unexplained difference | pass | 24 RAM versions;  |
 | ALL | Every recorded event is at or before the demo clock | pass | latest 2026-12-15T17:10:00+08:00 |
@@ -24,6 +24,10 @@ casework-synthetic-0.1.0, seed 20261215, demo clock 2026-12-16T09:00:00+08:00. E
 | S4 | v2 changes exactly one rating, the one comment C1 asked for | pass | ['/entries/6c945c82-c770-58d8-99d0-ccd47474bba1--credit/inherentRisk']; composite Robust -> Robust |
 | S5 | Three proofs arrive on time; the fourth obligation is overdue with an extension request | pass | overdue: ['OBL-0004'] |
 | S5 | The remediation plan lacks Board approval; the other proofs record it | pass |  |
+| S8 | CON-0003 rests on a finding in the bank's 2025Q4 RAM, its directive is drafted, not yet issued, and its history runs after the seeded record, before the demo clock | pass | starts with U-ANTONIO: authorise the directive (stage 04); 1 history steps |
+| S9 | CON-0004 rests on a finding in the bank's 2025Q4 RAM, every obligation has a proof (1 late by design), and its history runs after the seeded record, before the demo clock | pass | starts with U-RAMON: check the three proofs and decide each obligation (stage 05); 0 history steps |
+| S10 | CON-0005 rests on a finding in the bank's 2025Q4 RAM, every obligation has a proof (0 late by design), and its history runs after the seeded record, before the demo clock | pass | starts with U-TERESA: approve or return the closure (stage 06); 4 history steps |
+| S11 | CON-0006 rests on a finding in the bank's 2025Q4 RAM, every obligation has a proof (0 late by design), and its history runs after the seeded record, before the demo clock | pass | starts with U-SOFIA: take the records package into custody (stage 06); 5 history steps |
 
 ## Composite ratings, prior period (2025Q4) and current drafts
 

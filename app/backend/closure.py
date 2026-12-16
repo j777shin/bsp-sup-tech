@@ -117,7 +117,7 @@ class ClosureMixin:
         monitoring = [o["id"] for o in obligations if o["requirement_type"] == "monitoring_report"]
         if monitoring:
             triggers.append({"id": f"T{len(triggers) + 1}", "kind": "follow_up",
-                             "text": f"Ask for the next re-default monitoring report ({', '.join(monitoring)}) with the "
+                             "text": f"Ask for the next monitoring report ({', '.join(monitoring)}) with the "
                                      f"Q{nxt['period'][-1]} {nxt['period'][:4]} return."})
         return {"outcome": outcome, "nextReview": nxt, "triggers": triggers}
 

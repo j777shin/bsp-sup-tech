@@ -525,6 +525,90 @@
    "sources": [
     "RAM-INS-0005-2025Q4-v1"
    ]
+  },
+  {
+   "concern_id": "CON-0003",
+   "institution_id": "INS-0008",
+   "title": "Sector concentration without limits or Board reporting",
+   "opened_at": "2026-11-30T09:30:00+08:00",
+   "opened_by": "U-LARA",
+   "owner": "U-LARA",
+   "materiality": "medium",
+   "stage": "04",
+   "status": "assessment_approved",
+   "trigger": {
+    "finding": "b4344a10-dc7a-5522-a21d-57030177415b",
+    "ram_version_id": "RAM-INS-0008-2025Q4-v1"
+   },
+   "scenarios": [
+    "S8"
+   ],
+   "sources": [
+    "RAM-INS-0008-2025Q4-v1"
+   ]
+  },
+  {
+   "concern_id": "CON-0004",
+   "institution_id": "INS-0001",
+   "title": "Provisioning model not independently validated",
+   "opened_at": "2026-09-04T09:30:00+08:00",
+   "opened_by": "U-RAMON",
+   "owner": "U-RAMON",
+   "materiality": "medium",
+   "stage": "05",
+   "status": "verifying",
+   "trigger": {
+    "finding": "a9b6e87c-fd99-5dc2-85d7-8e5ce8755619",
+    "ram_version_id": "RAM-INS-0001-2025Q4-v1"
+   },
+   "scenarios": [
+    "S9"
+   ],
+   "sources": [
+    "RAM-INS-0001-2025Q4-v1"
+   ]
+  },
+  {
+   "concern_id": "CON-0005",
+   "institution_id": "INS-0013",
+   "title": "Past-due loans above peers without a collection plan",
+   "opened_at": "2026-09-17T09:30:00+08:00",
+   "opened_by": "U-RAMON",
+   "owner": "U-RAMON",
+   "materiality": "medium",
+   "stage": "05",
+   "status": "verifying",
+   "trigger": {
+    "finding": "1e5124e8-fc56-5416-b167-ef284df01a59",
+    "ram_version_id": "RAM-INS-0013-2025Q4-v1"
+   },
+   "scenarios": [
+    "S10"
+   ],
+   "sources": [
+    "RAM-INS-0013-2025Q4-v1"
+   ]
+  },
+  {
+   "concern_id": "CON-0006",
+   "institution_id": "INS-0004",
+   "title": "Capital plan not approved by the Board",
+   "opened_at": "2026-09-28T09:30:00+08:00",
+   "opened_by": "U-RAMON",
+   "owner": "U-RAMON",
+   "materiality": "medium",
+   "stage": "05",
+   "status": "verifying",
+   "trigger": {
+    "finding": "5d3d2b1b-7246-5d12-a65a-03757eff3926",
+    "ram_version_id": "RAM-INS-0004-2025Q4-v1"
+   },
+   "scenarios": [
+    "S11"
+   ],
+   "sources": [
+    "RAM-INS-0004-2025Q4-v1"
+   ]
   }
  ],
  "requests": [
@@ -738,6 +822,78 @@
     "receipt": "RCPT-ACT-0001-2026-09-25",
     "status": "recorded, not sent"
    }
+  },
+  {
+   "action_id": "ACT-0002",
+   "concern_id": "CON-0003",
+   "institution_id": "INS-0008",
+   "type": "directive",
+   "title": "Directive on sector concentration limits and Board reporting",
+   "drafted_at": "2026-12-14T10:15:00+08:00",
+   "drafted_by": "U-LARA",
+   "status": "draft",
+   "basis_assessment_id": "ASM-INS-0008-2025Q4",
+   "requirements": [
+    {
+     "type": "board_resolution",
+     "text": "Submit a Board resolution setting sector concentration limits."
+    },
+    {
+     "type": "monitoring_report",
+     "text": "Submit the first quarterly concentration report noted by the Board."
+    }
+   ]
+  },
+  {
+   "action_id": "ACT-0003",
+   "concern_id": "CON-0004",
+   "institution_id": "INS-0001",
+   "type": "directive",
+   "title": "Directive on loan-loss provisioning and model validation",
+   "drafted_at": "2026-09-18T14:00:00+08:00",
+   "drafted_by": "U-RAMON",
+   "approved_at": "2026-09-25T16:30:00+08:00",
+   "approved_by": "U-ANTONIO",
+   "issued_at": "2026-09-28T10:00:00+08:00",
+   "delivery": {
+    "channel": "portal (SIM)",
+    "receipt": "RCPT-ACT-0003-2026-09-28",
+    "status": "recorded, not sent"
+   }
+  },
+  {
+   "action_id": "ACT-0004",
+   "concern_id": "CON-0005",
+   "institution_id": "INS-0013",
+   "type": "directive",
+   "title": "Directive on past-due loans and Board reporting",
+   "drafted_at": "2026-10-01T14:00:00+08:00",
+   "drafted_by": "U-RAMON",
+   "approved_at": "2026-10-08T16:30:00+08:00",
+   "approved_by": "U-TERESA",
+   "issued_at": "2026-10-09T10:00:00+08:00",
+   "delivery": {
+    "channel": "portal (SIM)",
+    "receipt": "RCPT-ACT-0004-2026-10-09",
+    "status": "recorded, not sent"
+   }
+  },
+  {
+   "action_id": "ACT-0005",
+   "concern_id": "CON-0006",
+   "institution_id": "INS-0004",
+   "type": "directive",
+   "title": "Directive on capital planning",
+   "drafted_at": "2026-10-12T14:00:00+08:00",
+   "drafted_by": "U-RAMON",
+   "approved_at": "2026-10-19T16:30:00+08:00",
+   "approved_by": "U-ANTONIO",
+   "issued_at": "2026-10-20T10:00:00+08:00",
+   "delivery": {
+    "channel": "portal (SIM)",
+    "receipt": "RCPT-ACT-0005-2026-10-20",
+    "status": "recorded, not sent"
+   }
   }
  ],
  "obligations": [
@@ -776,6 +932,69 @@
    "text": "Submit Internal Audit's validation that the plan is being implemented.",
    "due_date": "2026-12-11",
    "due_rule": "55 working days after issue"
+  },
+  {
+   "obligation_id": "OBL-0005",
+   "action_id": "ACT-0003",
+   "institution_id": "INS-0001",
+   "requirement_type": "board_resolution",
+   "text": "Submit a Board resolution adopting the revised provisioning framework.",
+   "due_date": "2026-10-26",
+   "due_rule": "20 working days after issue"
+  },
+  {
+   "obligation_id": "OBL-0006",
+   "action_id": "ACT-0003",
+   "institution_id": "INS-0001",
+   "requirement_type": "policy_update",
+   "text": "Submit the revised provisioning policy, with overlays for restructured accounts, as approved by the Board.",
+   "due_date": "2026-11-09",
+   "due_rule": "30 working days after issue"
+  },
+  {
+   "obligation_id": "OBL-0007",
+   "action_id": "ACT-0003",
+   "institution_id": "INS-0001",
+   "requirement_type": "independent_validation",
+   "text": "Submit an independent validation of the expected-credit-loss model.",
+   "due_date": "2026-12-14",
+   "due_rule": "55 working days after issue"
+  },
+  {
+   "obligation_id": "OBL-0008",
+   "action_id": "ACT-0004",
+   "institution_id": "INS-0013",
+   "requirement_type": "remediation_plan",
+   "text": "Submit a Board-approved plan to reduce past-due loans.",
+   "due_date": "2026-12-04",
+   "due_rule": "40 working days after issue"
+  },
+  {
+   "obligation_id": "OBL-0009",
+   "action_id": "ACT-0004",
+   "institution_id": "INS-0013",
+   "requirement_type": "monitoring_report",
+   "text": "Submit the monthly past-due report to the Board for three months.",
+   "due_date": "2026-11-06",
+   "due_rule": "20 working days after issue"
+  },
+  {
+   "obligation_id": "OBL-0010",
+   "action_id": "ACT-0005",
+   "institution_id": "INS-0004",
+   "requirement_type": "board_resolution",
+   "text": "Submit a Board resolution approving a three-year capital plan.",
+   "due_date": "2026-11-17",
+   "due_rule": "20 working days after issue"
+  },
+  {
+   "obligation_id": "OBL-0011",
+   "action_id": "ACT-0005",
+   "institution_id": "INS-0004",
+   "requirement_type": "policy_update",
+   "text": "Submit the revised capital management policy, with internal capital targets, as approved by the Board.",
+   "due_date": "2026-12-01",
+   "due_rule": "30 working days after issue"
   }
  ],
  "proofs": [
@@ -805,6 +1024,69 @@
    "documents": [
     "DOC-INS-0005-PRF-0003"
    ]
+  },
+  {
+   "proof_id": "PRF-0004",
+   "obligation_id": "OBL-0005",
+   "submitted_at": "2026-10-22T15:20:00+08:00",
+   "submitted_by": "U-INS0001-CO",
+   "documents": [
+    "DOC-INS-0001-PRF-0004"
+   ]
+  },
+  {
+   "proof_id": "PRF-0005",
+   "obligation_id": "OBL-0006",
+   "submitted_at": "2026-11-10T15:20:00+08:00",
+   "submitted_by": "U-INS0001-CO",
+   "documents": [
+    "DOC-INS-0001-PRF-0005"
+   ]
+  },
+  {
+   "proof_id": "PRF-0006",
+   "obligation_id": "OBL-0007",
+   "submitted_at": "2026-12-10T15:20:00+08:00",
+   "submitted_by": "U-INS0001-CO",
+   "documents": [
+    "DOC-INS-0001-PRF-0006"
+   ]
+  },
+  {
+   "proof_id": "PRF-0007",
+   "obligation_id": "OBL-0008",
+   "submitted_at": "2026-12-01T15:20:00+08:00",
+   "submitted_by": "U-INS0013-CO",
+   "documents": [
+    "DOC-INS-0013-PRF-0007"
+   ]
+  },
+  {
+   "proof_id": "PRF-0008",
+   "obligation_id": "OBL-0009",
+   "submitted_at": "2026-11-04T15:20:00+08:00",
+   "submitted_by": "U-INS0013-CO",
+   "documents": [
+    "DOC-INS-0013-PRF-0008"
+   ]
+  },
+  {
+   "proof_id": "PRF-0009",
+   "obligation_id": "OBL-0010",
+   "submitted_at": "2026-11-11T15:20:00+08:00",
+   "submitted_by": "U-INS0004-CO",
+   "documents": [
+    "DOC-INS-0004-PRF-0009"
+   ]
+  },
+  {
+   "proof_id": "PRF-0010",
+   "obligation_id": "OBL-0011",
+   "submitted_at": "2026-11-30T15:20:00+08:00",
+   "submitted_by": "U-INS0004-CO",
+   "documents": [
+    "DOC-INS-0004-PRF-0010"
+   ]
   }
  ],
  "extension_requests": [
@@ -827,6 +1109,110 @@
    "submission_id": "SUB-INS-0007-2026Q3-v2",
    "supersedes": "SUB-INS-0007-2026Q3-v1",
    "scenario": "S2"
+  }
+ ],
+ "history": [
+  {
+   "at": "2026-12-02T10:00:00+08:00",
+   "actor": "U-RAMON",
+   "op": "proof_check",
+   "concern": "CON-0006",
+   "scenario": "S11"
+  },
+  {
+   "at": "2026-12-02T10:30:00+08:00",
+   "actor": "U-RAMON",
+   "op": "decide_obligation",
+   "concern": "CON-0006",
+   "scenario": "S11",
+   "payload": {
+    "obligationId": "OBL-0010",
+    "decision": "satisfied"
+   }
+  },
+  {
+   "at": "2026-12-02T10:35:00+08:00",
+   "actor": "U-RAMON",
+   "op": "decide_obligation",
+   "concern": "CON-0006",
+   "scenario": "S11",
+   "payload": {
+    "obligationId": "OBL-0011",
+    "decision": "satisfied"
+   }
+  },
+  {
+   "at": "2026-12-03T15:00:00+08:00",
+   "actor": "U-RAMON",
+   "op": "recommend_closure",
+   "concern": "CON-0006",
+   "scenario": "S11",
+   "payload": {
+    "outcome": "Universal Bank D met both requirements: its Board approved a three-year capital plan and a capital management policy with internal targets. The next RAM checks equity against the plan.",
+    "triggerIds": [
+     "T1"
+    ]
+   }
+  },
+  {
+   "at": "2026-12-07T10:00:00+08:00",
+   "actor": "U-RAMON",
+   "op": "proof_check",
+   "concern": "CON-0005",
+   "scenario": "S10"
+  },
+  {
+   "at": "2026-12-07T10:20:00+08:00",
+   "actor": "U-RAMON",
+   "op": "decide_obligation",
+   "concern": "CON-0005",
+   "scenario": "S10",
+   "payload": {
+    "obligationId": "OBL-0008",
+    "decision": "satisfied"
+   }
+  },
+  {
+   "at": "2026-12-07T10:25:00+08:00",
+   "actor": "U-RAMON",
+   "op": "decide_obligation",
+   "concern": "CON-0005",
+   "scenario": "S10",
+   "payload": {
+    "obligationId": "OBL-0009",
+    "decision": "satisfied"
+   }
+  },
+  {
+   "at": "2026-12-15T11:00:00+08:00",
+   "actor": "U-ISABEL",
+   "op": "decide_closure",
+   "concern": "CON-0006",
+   "scenario": "S11",
+   "payload": {
+    "decision": "approve"
+   }
+  },
+  {
+   "at": "2026-12-15T15:30:00+08:00",
+   "actor": "U-RAMON",
+   "op": "recommend_closure",
+   "concern": "CON-0005",
+   "scenario": "S10",
+   "payload": {
+    "outcome": "Rural Bank M met both requirements: its Board approved a plan to reduce past-due loans, and noted the monthly past-due report for three months. The next RAM checks that past-due loans keep falling.",
+    "triggerIds": [
+     "T1",
+     "T2"
+    ]
+   }
+  },
+  {
+   "at": "2026-12-15T16:40:00+08:00",
+   "actor": "U-LARA",
+   "op": "submit_action",
+   "concern": "CON-0003",
+   "scenario": "S8"
   }
  ]
 }

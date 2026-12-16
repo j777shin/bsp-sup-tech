@@ -820,7 +820,44 @@
   }
  },
  "engineVersion": "ram-doc-adapter-0.1.0",
- "assessmentRecords": [],
+ "assessmentRecords": [
+  {
+   "id": "5d3d2b1b-7246-5d12-a65a-03757eff3926",
+   "title": "Capital plan not approved by the Board",
+   "details": "Equity is 12.7% of total assets, against a peer median of 13.7%, and the bank has no Board-approved capital plan to rebuild it as loans grow.",
+   "reference": "",
+   "assignments": [
+    "c3de9cc1-e422-5746-b013-076631158258|credit|qrm"
+   ],
+   "x_citations": [
+    {
+     "id": "CIT-INS-0004-2025Q4-v1-equity_to_assets",
+     "kind": "frp_indicator",
+     "submissionId": "SUB-INS-0004-2025Q4-v1",
+     "indicator": "equity_to_assets",
+     "value": 0.127053,
+     "lines": [
+      "BS.100000000000000000",
+      "BS.300000000000000000"
+     ]
+    },
+    {
+     "id": "CIT-PEER-UKB-2025Q4-equity_to_assets-median",
+     "kind": "peer_statistic",
+     "peerGroup": "UKB",
+     "period": "2025Q4",
+     "indicator": "equity_to_assets",
+     "statistic": "median",
+     "value": 0.137206,
+     "view": "locked"
+    }
+   ],
+   "x_proposedAction": {
+    "text": "Directive with 2 requirements.",
+    "targetDate": null
+   }
+  }
+ ],
  "ilsWriteUps": {
   "Earnings": "ROA 1.22% against a peer median of 1.42%.",
   "Capital": "",

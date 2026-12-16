@@ -2,7 +2,7 @@
 
 proof-matcher-0.1.0, provider `rules-v1`, run RUN-PM-dad2a531423d as of 2026-12-16T09:00:00+08:00. Synthetic data only.
 
-**17 of 17 expectations pass.**
+**18 of 18 expectations pass.**
 
 | Case | Expectation | Result | Detail |
 |---|---|---|---|
@@ -12,8 +12,9 @@ proof-matcher-0.1.0, provider `rules-v1`, run RUN-PM-dad2a531423d as of 2026-12-
 | S5 | The run reports gaps and notifies the owner of OBL-0003 and OBL-0004 | pass | GAPS |
 | S5 | The inputs are unchanged | pass |  |
 | S1 | Every simulated response is adequate, as sim_institution_responses.json expects | pass | adequate, adequate, adequate |
-| S1 | Every response lands on or before its due date | pass | 2027-01-12 vs 2027-01-13, 2027-01-11 vs 2027-01-27, 2026-12-30 vs 2027-01-13 |
-| S1 | On issue day nothing has arrived and nothing is overdue | pass | AWAITING |
+| S1 | Every response lands on or before its due date | pass | 2026-12-16 vs 2027-01-13, 2026-12-16 vs 2027-01-27, 2026-12-16 vs 2027-01-13 |
+| S1 | Before any proof arrives, nothing is overdue on the issue day | pass | AWAITING |
+| S8 | Both simulated answers to the drafted directive (ACT-0002) are adequate | pass | adequate, adequate |
 | Q1 | If the plan records Board approval, OBL-0003 becomes adequate | pass | adequate |
 | Q2 | Late proof is still judged on its content: OBL-0001 stays adequate, with a late warning | pass | Submitted 2026-10-26, after the due date 2026-10-23. |
 | Q3 | Proof from another bank's document cannot be judged and blocks the run | pass | BLOCKED |

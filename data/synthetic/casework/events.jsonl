@@ -39,22 +39,43 @@
 {"actor": "U-TERESA", "at": "2026-04-17T11:00:00+08:00", "seq": 39, "subject": "RAM-INS-0007-2025Q4-v1", "type": "ram.approved"}
 {"actor": "U-TERESA", "at": "2026-04-21T11:00:00+08:00", "seq": 40, "subject": "RAM-INS-0017-2025Q4-v1", "type": "ram.approved"}
 {"actor": "U-LARA", "at": "2026-06-15T10:00:00+08:00", "detail": {"route": "directive"}, "seq": 41, "subject": "CON-0002", "type": "concern.opened"}
-{"actor": "U-LARA", "at": "2026-09-17T14:00:00+08:00", "seq": 42, "subject": "ACT-0001", "type": "action.drafted"}
-{"actor": "U-ANTONIO", "at": "2026-09-24T16:30:00+08:00", "seq": 43, "subject": "ACT-0001", "type": "action.approved"}
-{"actor": "U-SYSTEM", "at": "2026-09-25T10:00:00+08:00", "seq": 44, "subject": "ACT-0001", "type": "action.issued"}
-{"actor": "U-INS0005-CO", "at": "2026-10-20T15:20:00+08:00", "detail": {"obligation": "OBL-0001"}, "seq": 45, "subject": "PRF-0001", "type": "proof.submitted"}
-{"actor": "U-INS0005-CO", "at": "2026-11-05T15:20:00+08:00", "detail": {"obligation": "OBL-0002"}, "seq": 46, "subject": "PRF-0002", "type": "proof.submitted"}
-{"actor": "U-INS0005-CO", "at": "2026-11-20T15:20:00+08:00", "detail": {"obligation": "OBL-0003"}, "seq": 47, "subject": "PRF-0003", "type": "proof.submitted"}
-{"actor": "U-SYSTEM", "at": "2026-12-07T16:00:00+08:00", "detail": {"indicator": "restructured_share", "institution_id": "INS-0007", "period": "2026Q3", "rule": "peer_outlier_persistent", "submission_id": "SUB-INS-0007-2026Q3-v1", "view": "locked"}, "seq": 48, "subject": "SIG-INS-0007-2026Q3-restructured_share", "type": "signal.raised"}
-{"actor": "U-SYSTEM", "at": "2026-12-07T16:00:00+08:00", "seq": 49, "subject": "SUB-INS-0007-2026Q3-v1", "type": "frp.locked"}
-{"actor": "U-LARA", "at": "2026-12-08T09:20:00+08:00", "detail": {"reason": "Persistent peer outlier on restructured share; needs the programme's documents before rating.", "route": "offsite_assessment"}, "seq": 50, "subject": "CON-0001", "type": "concern.opened"}
-{"actor": "U-LARA", "at": "2026-12-08T10:05:00+08:00", "detail": {"due_date": "2026-12-11"}, "seq": 51, "subject": "REQ-0001", "type": "request.sent"}
-{"actor": "U-RAMON", "at": "2026-12-09T14:00:00+08:00", "seq": 52, "subject": "RAM-INS-0002-2026Q3-v1", "type": "ram.submitted"}
-{"actor": "U-INS0007-CO", "at": "2026-12-10T14:40:00+08:00", "detail": {"request": "REQ-0001"}, "seq": 53, "subject": "RPL-0001", "type": "reply.received"}
-{"actor": "U-AGENT-A3", "at": "2026-12-10T16:00:00+08:00", "detail": {"note": "Narrative and citations only; no ratings."}, "seq": 54, "subject": "RAM-INS-0007-2026Q3-v1", "type": "agent.draft_produced"}
-{"actor": "U-LARA", "at": "2026-12-11T11:30:00+08:00", "seq": 55, "subject": "RAM-INS-0007-2026Q3-v1", "type": "ram.submitted"}
-{"actor": "U-INS0005-CO", "at": "2026-12-14T10:00:00+08:00", "detail": {"obligation": "OBL-0004"}, "seq": 56, "subject": "EXT-0001", "type": "extension.requested"}
-{"actor": "U-ISABEL", "at": "2026-12-14T10:30:00+08:00", "seq": 57, "subject": "RAM-INS-0002-2026Q3-v1", "type": "ram.approved"}
-{"actor": "U-TERESA", "at": "2026-12-14T15:30:00+08:00", "detail": {"comments": 9}, "seq": 58, "subject": "RAM-INS-0007-2026Q3-v1", "type": "ram.returned"}
-{"actor": "U-RAMON", "at": "2026-12-15T11:00:00+08:00", "seq": 59, "subject": "RAM-INS-0003-2026Q3-v1", "type": "ram.submitted"}
-{"actor": "U-LARA", "at": "2026-12-15T17:10:00+08:00", "detail": {"supersedes": "RAM-INS-0007-2026Q3-v1"}, "seq": 60, "subject": "RAM-INS-0007-2026Q3-v2", "type": "ram.submitted"}
+{"actor": "U-RAMON", "at": "2026-09-04T09:30:00+08:00", "detail": {"route": "directive"}, "seq": 42, "subject": "CON-0004", "type": "concern.opened"}
+{"actor": "U-RAMON", "at": "2026-09-17T09:30:00+08:00", "detail": {"route": "directive"}, "seq": 43, "subject": "CON-0005", "type": "concern.opened"}
+{"actor": "U-LARA", "at": "2026-09-17T14:00:00+08:00", "seq": 44, "subject": "ACT-0001", "type": "action.drafted"}
+{"actor": "U-RAMON", "at": "2026-09-18T14:00:00+08:00", "seq": 45, "subject": "ACT-0003", "type": "action.drafted"}
+{"actor": "U-ANTONIO", "at": "2026-09-24T16:30:00+08:00", "seq": 46, "subject": "ACT-0001", "type": "action.approved"}
+{"actor": "U-SYSTEM", "at": "2026-09-25T10:00:00+08:00", "seq": 47, "subject": "ACT-0001", "type": "action.issued"}
+{"actor": "U-ANTONIO", "at": "2026-09-25T16:30:00+08:00", "seq": 48, "subject": "ACT-0003", "type": "action.approved"}
+{"actor": "U-RAMON", "at": "2026-09-28T09:30:00+08:00", "detail": {"route": "directive"}, "seq": 49, "subject": "CON-0006", "type": "concern.opened"}
+{"actor": "U-SYSTEM", "at": "2026-09-28T10:00:00+08:00", "seq": 50, "subject": "ACT-0003", "type": "action.issued"}
+{"actor": "U-RAMON", "at": "2026-10-01T14:00:00+08:00", "seq": 51, "subject": "ACT-0004", "type": "action.drafted"}
+{"actor": "U-TERESA", "at": "2026-10-08T16:30:00+08:00", "seq": 52, "subject": "ACT-0004", "type": "action.approved"}
+{"actor": "U-SYSTEM", "at": "2026-10-09T10:00:00+08:00", "seq": 53, "subject": "ACT-0004", "type": "action.issued"}
+{"actor": "U-RAMON", "at": "2026-10-12T14:00:00+08:00", "seq": 54, "subject": "ACT-0005", "type": "action.drafted"}
+{"actor": "U-ANTONIO", "at": "2026-10-19T16:30:00+08:00", "seq": 55, "subject": "ACT-0005", "type": "action.approved"}
+{"actor": "U-SYSTEM", "at": "2026-10-20T10:00:00+08:00", "seq": 56, "subject": "ACT-0005", "type": "action.issued"}
+{"actor": "U-INS0005-CO", "at": "2026-10-20T15:20:00+08:00", "detail": {"obligation": "OBL-0001"}, "seq": 57, "subject": "PRF-0001", "type": "proof.submitted"}
+{"actor": "U-INS0001-CO", "at": "2026-10-22T15:20:00+08:00", "detail": {"obligation": "OBL-0005"}, "seq": 58, "subject": "PRF-0004", "type": "proof.submitted"}
+{"actor": "U-INS0013-CO", "at": "2026-11-04T15:20:00+08:00", "detail": {"obligation": "OBL-0009"}, "seq": 59, "subject": "PRF-0008", "type": "proof.submitted"}
+{"actor": "U-INS0005-CO", "at": "2026-11-05T15:20:00+08:00", "detail": {"obligation": "OBL-0002"}, "seq": 60, "subject": "PRF-0002", "type": "proof.submitted"}
+{"actor": "U-INS0001-CO", "at": "2026-11-10T15:20:00+08:00", "detail": {"obligation": "OBL-0006"}, "seq": 61, "subject": "PRF-0005", "type": "proof.submitted"}
+{"actor": "U-INS0004-CO", "at": "2026-11-11T15:20:00+08:00", "detail": {"obligation": "OBL-0010"}, "seq": 62, "subject": "PRF-0009", "type": "proof.submitted"}
+{"actor": "U-INS0005-CO", "at": "2026-11-20T15:20:00+08:00", "detail": {"obligation": "OBL-0003"}, "seq": 63, "subject": "PRF-0003", "type": "proof.submitted"}
+{"actor": "U-LARA", "at": "2026-11-30T09:30:00+08:00", "detail": {"route": "directive"}, "seq": 64, "subject": "CON-0003", "type": "concern.opened"}
+{"actor": "U-INS0004-CO", "at": "2026-11-30T15:20:00+08:00", "detail": {"obligation": "OBL-0011"}, "seq": 65, "subject": "PRF-0010", "type": "proof.submitted"}
+{"actor": "U-INS0013-CO", "at": "2026-12-01T15:20:00+08:00", "detail": {"obligation": "OBL-0008"}, "seq": 66, "subject": "PRF-0007", "type": "proof.submitted"}
+{"actor": "U-SYSTEM", "at": "2026-12-07T16:00:00+08:00", "detail": {"indicator": "restructured_share", "institution_id": "INS-0007", "period": "2026Q3", "rule": "peer_outlier_persistent", "submission_id": "SUB-INS-0007-2026Q3-v1", "view": "locked"}, "seq": 67, "subject": "SIG-INS-0007-2026Q3-restructured_share", "type": "signal.raised"}
+{"actor": "U-SYSTEM", "at": "2026-12-07T16:00:00+08:00", "seq": 68, "subject": "SUB-INS-0007-2026Q3-v1", "type": "frp.locked"}
+{"actor": "U-LARA", "at": "2026-12-08T09:20:00+08:00", "detail": {"reason": "Persistent peer outlier on restructured share; needs the programme's documents before rating.", "route": "offsite_assessment"}, "seq": 69, "subject": "CON-0001", "type": "concern.opened"}
+{"actor": "U-LARA", "at": "2026-12-08T10:05:00+08:00", "detail": {"due_date": "2026-12-11"}, "seq": 70, "subject": "REQ-0001", "type": "request.sent"}
+{"actor": "U-RAMON", "at": "2026-12-09T14:00:00+08:00", "seq": 71, "subject": "RAM-INS-0002-2026Q3-v1", "type": "ram.submitted"}
+{"actor": "U-INS0007-CO", "at": "2026-12-10T14:40:00+08:00", "detail": {"request": "REQ-0001"}, "seq": 72, "subject": "RPL-0001", "type": "reply.received"}
+{"actor": "U-INS0001-CO", "at": "2026-12-10T15:20:00+08:00", "detail": {"obligation": "OBL-0007"}, "seq": 73, "subject": "PRF-0006", "type": "proof.submitted"}
+{"actor": "U-AGENT-A3", "at": "2026-12-10T16:00:00+08:00", "detail": {"note": "Narrative and citations only; no ratings."}, "seq": 74, "subject": "RAM-INS-0007-2026Q3-v1", "type": "agent.draft_produced"}
+{"actor": "U-LARA", "at": "2026-12-11T11:30:00+08:00", "seq": 75, "subject": "RAM-INS-0007-2026Q3-v1", "type": "ram.submitted"}
+{"actor": "U-INS0005-CO", "at": "2026-12-14T10:00:00+08:00", "detail": {"obligation": "OBL-0004"}, "seq": 76, "subject": "EXT-0001", "type": "extension.requested"}
+{"actor": "U-LARA", "at": "2026-12-14T10:15:00+08:00", "seq": 77, "subject": "ACT-0002", "type": "action.drafted"}
+{"actor": "U-ISABEL", "at": "2026-12-14T10:30:00+08:00", "seq": 78, "subject": "RAM-INS-0002-2026Q3-v1", "type": "ram.approved"}
+{"actor": "U-TERESA", "at": "2026-12-14T15:30:00+08:00", "detail": {"comments": 9}, "seq": 79, "subject": "RAM-INS-0007-2026Q3-v1", "type": "ram.returned"}
+{"actor": "U-RAMON", "at": "2026-12-15T11:00:00+08:00", "seq": 80, "subject": "RAM-INS-0003-2026Q3-v1", "type": "ram.submitted"}
+{"actor": "U-LARA", "at": "2026-12-15T17:10:00+08:00", "detail": {"supersedes": "RAM-INS-0007-2026Q3-v1"}, "seq": 81, "subject": "RAM-INS-0007-2026Q3-v2", "type": "ram.submitted"}

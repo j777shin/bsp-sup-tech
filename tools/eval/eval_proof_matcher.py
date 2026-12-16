@@ -1,9 +1,10 @@
 """Score the proof matcher against the S5 and S1 gold labels and a set of perturbation cases.
 
 S5 is INS-0005's directive (ACT-0001): four obligations, three proofs and a late extension
-request, as the record stands at the demo clock. S1 is the simulated response of INS-0007 to
-the directive issued in the demo, using the three requirement types the simulated bank
-answers. Each perturbation changes one input and states, independently of the agent, what
+request, as the record stands at the demo date. S1 is the simulated response of INS-0007 to
+the directive issued in the app, using the three requirement types the simulated bank
+answers; S8 is the simulated response of INS-0008 to the drafted directive (ACT-0002), once
+authorised. The simulated bank answers at once, on the issue day. Each perturbation changes one input and states, independently of the agent, what
 should change, so a pass is not just the rules fitting the gold cases.
 
 Writes data/eval/proof_matcher/: report.md and the S5 run record (run_S5.json).
@@ -57,8 +58,10 @@ def sha(x):
 
 def s5_inputs(data):
     rec = data["record"]
-    return ([o for o in rec["obligations"] if o["action_id"] == "ACT-0001"], copy.deepcopy(rec["proofs"]),
-            copy.deepcopy(rec["extension_requests"]))
+    obligations = [o for o in rec["obligations"] if o["action_id"] == "ACT-0001"]
+    oids = {o["obligation_id"] for o in obligations}
+    return (obligations, [copy.deepcopy(p) for p in rec["proofs"] if p["obligation_id"] in oids],
+            [copy.deepcopy(e) for e in rec["extension_requests"] if e["obligation_id"] in oids])
 
 
 def match(data, obligations, proofs, extensions, as_of, library=None, institution="INS-0005"):
@@ -70,19 +73,22 @@ def by_id(result):
     return {i["obligation_id"]: i for i in result["items"]}
 
 
-def s1_inputs(data, issue_day="2026-12-16"):
-    """The directive Lara drafts in the demo: one requirement per type the simulated bank answers."""
-    texts = {"board_resolution": "Submit a Board resolution setting monthly committee oversight of the restructuring programme.",
-             "monitoring_report": "Submit the re-default monitoring report on restructured accounts.",
-             "policy_update": "Submit the revised restructuring policy, approved by the Board."}
+S1_TEXTS = {"board_resolution": "Submit a Board resolution setting monthly committee oversight of the restructuring programme.",
+            "monitoring_report": "Submit the re-default monitoring report on restructured accounts.",
+            "policy_update": "Submit the revised restructuring policy, approved by the Board."}
+
+
+def s1_inputs(data, issue_day="2026-12-16", scenario="S1", texts=None):
+    """The directive drafted in the app: one requirement per type the simulated bank answers."""
+    texts = texts or S1_TEXTS
     days = {"board_resolution": 20, "monitoring_report": 20, "policy_update": 30}
     obligations, proofs = [], []
-    for n, r in enumerate(data["sim"], start=1):
-        oid = f"OBL-S1-{n}"
+    for n, r in enumerate((r for r in data["sim"] if r["scenario"] == scenario), start=1):
+        oid = f"OBL-{scenario}-{n}"
         obligations.append({"obligation_id": oid, "institution_id": r["institution_id"], "requirement_type": r["requirement_type"],
                             "text": texts[r["requirement_type"]], "due_date": add_working_days(issue_day, days[r["requirement_type"]])})
-        proofs.append({"proof_id": f"PRF-S1-{n}", "obligation_id": oid, "documents": r["documents"],
-                       "submitted_at": add_working_days(issue_day, r["respond_after_working_days"]) + "T15:20:00+08:00"})
+        proofs.append({"proof_id": f"PRF-{scenario}-{n}", "obligation_id": oid, "documents": r["documents"],
+                       "submitted_at": issue_day + "T09:00:00+08:00"})
     return obligations, proofs
 
 
@@ -115,14 +121,22 @@ def evaluate(data):
     last = max(p["submitted_at"] for p in s1_proofs)
     s1 = match(data, s1_obl, s1_proofs, [], last, institution="INS-0007")
     expect("S1", "Every simulated response is adequate, as sim_institution_responses.json expects",
-           [i["status"] for i in s1["items"]] == [r["expected_adequacy"] for r in data["sim"]] and s1["outcome"] == "ALL_ADEQUATE",
+           [i["status"] for i in s1["items"]] == [r["expected_adequacy"] for r in data["sim"] if r["scenario"] == "S1"]
+           and s1["outcome"] == "ALL_ADEQUATE",
            ", ".join(i["status"] for i in s1["items"]))
     expect("S1", "Every response lands on or before its due date",
            all(p["submitted_at"][:10] <= o["due_date"] for o, p in zip(s1_obl, s1_proofs)),
            ", ".join(f"{p['submitted_at'][:10]} vs {o['due_date']}" for o, p in zip(s1_obl, s1_proofs)))
     early = match(data, s1_obl, [], [], "2026-12-16T09:00:00+08:00", institution="INS-0007")
-    expect("S1", "On issue day nothing has arrived and nothing is overdue",
+    expect("S1", "Before any proof arrives, nothing is overdue on the issue day",
            early["outcome"] == "AWAITING" and {i["status"] for i in early["items"]} == {"awaiting"}, early["outcome"])
+
+    s8_obl, s8_proofs = s1_inputs(data, scenario="S8", texts={
+        "board_resolution": "Submit a Board resolution setting sector concentration limits.",
+        "monitoring_report": "Submit the first quarterly concentration report noted by the Board."})
+    s8 = match(data, s8_obl, s8_proofs, [], max(p["submitted_at"] for p in s8_proofs), institution="INS-0008")
+    expect("S8", "Both simulated answers to the drafted directive (ACT-0002) are adequate",
+           len(s8["items"]) == 2 and s8["outcome"] == "ALL_ADEQUATE", ", ".join(i["status"] for i in s8["items"]))
 
     # perturbations: one change each
     lib = copy.deepcopy(data["library"])

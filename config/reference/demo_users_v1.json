@@ -13,8 +13,12 @@
     {"id": "U-NICOLAS", "name": "Nicolas", "role": "data_custodian", "title": "Data and analytics custodian", "side": "bsp", "unit": "DSA"},
     {"id": "U-SOFIA", "name": "Sofia", "role": "records_custodian", "title": "Records custodian", "side": "bsp", "unit": "Records"},
     {"id": "U-ELENA", "name": "Elena", "role": "ai_services", "title": "AI services owner", "side": "bsp", "unit": "ITSTI"},
+    {"id": "U-INS0001-CO", "name": "Compliance officer, Universal Bank A", "role": "institution_contact", "title": "Compliance officer", "side": "institution", "institution_id": "INS-0001"},
+    {"id": "U-INS0004-CO", "name": "Compliance officer, Universal Bank D", "role": "institution_contact", "title": "Compliance officer", "side": "institution", "institution_id": "INS-0004"},
     {"id": "U-INS0005-CO", "name": "Compliance officer, Thrift Bank E", "role": "institution_contact", "title": "Compliance officer", "side": "institution", "institution_id": "INS-0005"},
     {"id": "U-INS0007-CO", "name": "Compliance officer, Thrift Bank G", "role": "institution_contact", "title": "Compliance officer", "side": "institution", "institution_id": "INS-0007"},
+    {"id": "U-INS0008-CO", "name": "Compliance officer, Thrift Bank H", "role": "institution_contact", "title": "Compliance officer", "side": "institution", "institution_id": "INS-0008"},
+    {"id": "U-INS0013-CO", "name": "Compliance officer, Rural Bank M", "role": "institution_contact", "title": "Compliance officer", "side": "institution", "institution_id": "INS-0013"},
     {"id": "U-AGENT-A3", "name": "A3 assessment drafter", "role": "agent", "title": "AI-assisted draft (never rates)", "side": "system"},
     {"id": "U-AGENT-CR", "name": "Comment-resolution agent", "role": "agent", "title": "Checks a revised RAM against each reviewer comment", "side": "system"},
     {"id": "U-SYSTEM", "name": "Platform", "role": "system", "title": "Deterministic platform step", "side": "system"}

@@ -327,9 +327,10 @@ class ActionsMixin:
         saved = self.store.save("Action", act["id"], act, act["revision"])
         self.store.audit(now, "U-SYSTEM", "action.issued", act["id"], iid, None,
                          {"version": version["version"], "obligations": ids, "receipt": receipt, "channel": "portal (SIM)"})
-        self._schedule_proofs(act, [self.store.get("Obligation", o) for o in ids])
+        self._bank_answers(act, [self.store.get("Obligation", o) for o in ids])
         concern = self.store.get("Concern", act["concern_id"])
-        concern.update({"stage": "05", "status": "awaiting_proof"})
+        answered = any(self.store.get("Obligation", o)["status"] == "proof_received" for o in ids)
+        concern.update({"stage": "05", "status": "verifying" if answered else "awaiting_proof"})
         self.store.save("Concern", concern["id"], concern, concern["revision"])
         self._notify(f"NTF-{act['id']}-issued", act["drafted_by"], iid, act["id"],
                      f"{user['name']} authorised {act['id']} v{version['version']}. It was issued with "

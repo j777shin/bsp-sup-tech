@@ -240,6 +240,15 @@ function valueNode(path, val, scope, v) {
 }
 
 /* ---------- shell: top bar, sidebar, context bar, breadcrumbs ---------- */
+/* The sidebar line under each case: whose step it is now, yours first. */
+function nextStep(w) {
+  const steps = w.next || [];
+  const step = steps.find(n => n.yours) || steps[0];
+  if (!step) return el('small', { class: 'nav-next' }, 'Closed');
+  if (step.yours) return el('small', { class: 'nav-next nav-next-yours' }, `Your turn: ${step.what}`);
+  return el('small', { class: 'nav-next' }, step.who.length ? `With ${step.who.join(' or ')}: ${step.what}` : step.what[0].toUpperCase() + step.what.slice(1));
+}
+
 function shell(inst, period, crumbs) {
   const s = state.session;
   const me = s.users.find(u => u.id === state.user);
@@ -252,7 +261,6 @@ function shell(inst, period, crumbs) {
     Object.assign(state, { draft: {}, returnForm: null, matchForm: null, approveForm: {}, error: null });
     load();
   };
-  document.getElementById('clock').value = when(s.clock);
 
   const count = document.getElementById('bell-count');
   count.textContent = state.notices.length ? String(state.notices.length) : '';
@@ -273,7 +281,7 @@ function shell(inst, period, crumbs) {
       return el('div', { class: 'nav-group' },
         el('a', { href: `#/case/${w.concernId}/${w.tab || 'review'}`, class: here ? 'active' : null },
           icon('concern'), el('span', { class: 'nav-text' }, el('span', {}, w.institution),
-            el('small', {}, `${w.concernId} · ${quarter(w.period)}`))),
+            el('small', {}, `${w.concernId} · ${quarter(w.period)}`), nextStep(w))),
         here ? el('div', { class: 'case-nav' }, CASE_TABS.map(([t, name]) =>
           el('a', { href: `#/case/${w.concernId}/${t}`, 'aria-current': r.tab === t ? 'page' : null }, name))) : null);
     }),
@@ -283,19 +291,13 @@ function shell(inst, period, crumbs) {
       return el('div', { class: 'nav-group' }, el('a', { href: `#/approval/${w.assessmentId}`, class: here ? 'active' : null,
         'aria-current': here ? 'page' : null },
       icon('reviews'), el('span', { class: 'nav-text' }, el('span', {}, w.institution),
-        el('small', {}, `RAM ${quarter(w.period)} · ${w.status === 'approved' ? 'approved' : `for ${w.approver}`}`))));
+        el('small', {}, `RAM ${quarter(w.period)}${w.status === 'approved' ? ' · approved' : ''}`), nextStep(w))));
     }));
 
   document.getElementById('contextbar').replaceChildren(
     el('label', { class: 'institution-control' }, 'Institution',
       el('select', { disabled: true }, el('option', {}, `${inst.name} · ${inst.id.replace('INS-', '')}`))),
-    el('label', {}, 'Reporting period', el('select', { disabled: true }, el('option', {}, quarter(period)))),
-    el('div', { class: 'clock-context' }, icon('clock'),
-      el('span', {}, el('span', { class: 'summary-label' }, 'Demo clock'), el('strong', {}, when(s.clock))),
-      s.nextArrival ? el('button', { type: 'button', disabled: state.busy,
-        onclick: () => command(() => api('POST', '/api/demo/clock', { to: s.nextArrival.at })) },
-      `Advance to ${s.nextArrival.at.slice(0, 10) === s.clock.slice(0, 10) ? s.nextArrival.at.slice(11, 16) : when(s.nextArrival.at)}`,
-      ` · ${s.nextArrival.label}`) : null));
+    el('label', {}, 'Reporting period', el('select', { disabled: true }, el('option', {}, quarter(period)))));
 
   document.getElementById('crumbs').replaceChildren(...crumbs.flatMap((c, i) =>
     (i ? [el('span', { 'aria-hidden': 'true' }, '/'), el('span', {}, c)] : [el('span', {}, c)])));
@@ -319,7 +321,8 @@ function caseScreen() {
   const cv = state.caseView;
   const r = route();
   const tabName = CASE_TABS.find(([t]) => t === r.tab)[1];
-  shell(cv.institution, cv.assessment?.period, ['Cases', cv.institution.name, cv.concern.id, tabName]);
+  shell(cv.institution, cv.assessment?.period || state.work.find(w => w.concernId === cv.concern.id)?.period,
+    ['Cases', cv.institution.name, cv.concern.id, tabName]);
   const c = cv.concern;
   let body;
   let action = null;

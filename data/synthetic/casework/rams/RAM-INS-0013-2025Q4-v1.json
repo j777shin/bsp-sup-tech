@@ -846,7 +846,46 @@
   }
  },
  "engineVersion": "ram-doc-adapter-0.1.0",
- "assessmentRecords": [],
+ "assessmentRecords": [
+  {
+   "id": "1e5124e8-fc56-5416-b167-ef284df01a59",
+   "title": "Past-due loans above peers without a collection plan",
+   "details": "Past-due loans are 12.7% of gross loans, against a peer median of 11.1%. The bank has no Board-approved collection plan, and management reports past-due loans to the Board once a year.",
+   "reference": "",
+   "assignments": [
+    "a0219bc9-c94d-564a-9179-b3cbab4f3ec0|credit|qrm"
+   ],
+   "x_citations": [
+    {
+     "id": "CIT-INS-0013-2025Q4-v1-past_due_ratio",
+     "kind": "frp_indicator",
+     "submissionId": "SUB-INS-0013-2025Q4-v1",
+     "indicator": "past_due_ratio",
+     "value": 0.126787,
+     "lines": [
+      "S11D.140150000000000000",
+      "S11D.140150018510600000",
+      "S11D.140150018515600000",
+      "S11D.140150018520600000"
+     ]
+    },
+    {
+     "id": "CIT-PEER-RCB-2025Q4-past_due_ratio-median",
+     "kind": "peer_statistic",
+     "peerGroup": "RCB",
+     "period": "2025Q4",
+     "indicator": "past_due_ratio",
+     "statistic": "median",
+     "value": 0.111413,
+     "view": "locked"
+    }
+   ],
+   "x_proposedAction": {
+    "text": "Directive with 2 requirements.",
+    "targetDate": null
+   }
+  }
+ ],
  "ilsWriteUps": {
   "Earnings": "ROA 0.88% against a peer median of 0.89%.",
   "Capital": "",

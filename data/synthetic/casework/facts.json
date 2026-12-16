@@ -439,6 +439,36 @@
   "value": 0.015125
  },
  {
+  "fact_id": "FACT-INS-0001-ecl-model-validated",
+  "kind": "statement",
+  "institution_id": "INS-0001",
+  "code": "ecl-model-validated",
+  "detail": "External auditor validated the expected-credit-loss model"
+ },
+ {
+  "fact_id": "FACT-INS-0001-provisioning-framework-adopted",
+  "kind": "statement",
+  "institution_id": "INS-0001",
+  "code": "provisioning-framework-adopted",
+  "detail": "Board adopted the revised provisioning framework",
+  "approved_by_board": true
+ },
+ {
+  "fact_id": "FACT-INS-0001-provisioning-policy-board-approved",
+  "kind": "statement",
+  "institution_id": "INS-0001",
+  "code": "provisioning-policy-board-approved",
+  "detail": "Revised provisioning policy approved by the Board",
+  "approved_by_board": true
+ },
+ {
+  "fact_id": "FACT-INS-0001-provisioning-policy-overlays",
+  "kind": "statement",
+  "institution_id": "INS-0001",
+  "code": "provisioning-policy-overlays",
+  "detail": "Provisioning policy sets overlays for restructured accounts"
+ },
+ {
   "fact_id": "FACT-INS-0002-2025Q2-npl_ratio-v1",
   "kind": "metric",
   "institution_id": "INS-0002",
@@ -1762,6 +1792,29 @@
   "indicator": "roa",
   "submission_id": "SUB-INS-0004-2026Q3-v1",
   "value": 0.012098
+ },
+ {
+  "fact_id": "FACT-INS-0004-capital-plan-approved",
+  "kind": "statement",
+  "institution_id": "INS-0004",
+  "code": "capital-plan-approved",
+  "detail": "Board approved a three-year capital plan",
+  "approved_by_board": true
+ },
+ {
+  "fact_id": "FACT-INS-0004-capital-policy-board-approved",
+  "kind": "statement",
+  "institution_id": "INS-0004",
+  "code": "capital-policy-board-approved",
+  "detail": "Revised capital policy approved by the Board",
+  "approved_by_board": true
+ },
+ {
+  "fact_id": "FACT-INS-0004-capital-policy-targets",
+  "kind": "statement",
+  "institution_id": "INS-0004",
+  "code": "capital-policy-targets",
+  "detail": "Capital policy sets internal capital targets"
  },
  {
   "fact_id": "FACT-INS-0005-2025Q2-npl_ratio-v1",
@@ -3709,6 +3762,22 @@
   "indicator": "roa",
   "submission_id": "SUB-INS-0008-2026Q3-v1",
   "value": 0.010578
+ },
+ {
+  "fact_id": "FACT-INS-0008-concentration-report-noted",
+  "kind": "statement",
+  "institution_id": "INS-0008",
+  "code": "concentration-report-noted",
+  "detail": "Board noted the first quarterly concentration report",
+  "approved_by_board": true
+ },
+ {
+  "fact_id": "FACT-INS-0008-sector-limits-resolution",
+  "kind": "statement",
+  "institution_id": "INS-0008",
+  "code": "sector-limits-resolution",
+  "detail": "Board resolution setting sector concentration limits",
+  "approved_by_board": true
  },
  {
   "fact_id": "FACT-INS-0009-2025Q2-npl_ratio-v1",
@@ -5904,6 +5973,29 @@
   "indicator": "roa",
   "submission_id": "SUB-INS-0013-2026Q3-v1",
   "value": 0.008256
+ },
+ {
+  "fact_id": "FACT-INS-0013-collection-plan-board-approved",
+  "kind": "statement",
+  "institution_id": "INS-0013",
+  "code": "collection-plan-board-approved",
+  "detail": "Collection plan approved by the Board",
+  "approved_by_board": true
+ },
+ {
+  "fact_id": "FACT-INS-0013-collection-plan-content",
+  "kind": "statement",
+  "institution_id": "INS-0013",
+  "code": "collection-plan-content",
+  "detail": "Plan to bring past-due loans to the peer median by September 2027"
+ },
+ {
+  "fact_id": "FACT-INS-0013-past-due-reports-noted",
+  "kind": "statement",
+  "institution_id": "INS-0013",
+  "code": "past-due-reports-noted",
+  "detail": "Board noted three monthly past-due reports",
+  "approved_by_board": true
  },
  {
   "fact_id": "FACT-INS-0014-2025Q2-npl_ratio-v1",
