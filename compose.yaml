@@ -11,12 +11,14 @@ services:
     image: bsp-sup-tech-web:latest
     depends_on:
       - backend
+    environment:
+      DOMAIN: 172.172.232.44.nip.io
     restart: unless-stopped
     ports:
       - "80:80"
       - "443:443"
     volumes:
-      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./deploy/nginx.conf:/etc/nginx/configs/https.conf:ro
       - letsencrypt:/etc/letsencrypt:ro
       - certbot-webroot:/var/www/certbot:ro
 
