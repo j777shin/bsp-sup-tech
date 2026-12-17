@@ -3,7 +3,7 @@
    prototype (context bar, breadcrumbs, page heading, stage tracker, record tabs, panels).
    Plain DOM, no framework. Every string from the record is inserted as text, never as HTML. */
 
-const DEFAULT = '#/case/CON-0001/review';
+const DEFAULT = '#/home';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const DIGITS = { roa: 2, nim: 2, npl_coverage: 0, liquid_assets_to_deposits: 0, loans_to_deposits: 0, cost_to_income: 0 };
 const STATUS = {
@@ -104,6 +104,7 @@ async function api(method, path, body, headers) {
     body: body ? JSON.stringify(body) : undefined,
   });
   const data = await res.json().catch(() => ({}));
+  if (data.error?.code === 'SESSION_EXPIRED') location.reload();
   if (!res.ok) throw Object.assign(new Error(data.error?.message || 'The server refused the request.'), data.error || {});
   return data;
 }
@@ -138,6 +139,8 @@ function decisionPill(d) {
 
 function route() {
   const parts = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
+  if (parts[0] === 'home') return { kind: 'home' };
+  if (parts[0] === 'intake') return { kind: 'intake' };
   if (parts[0] === 'approval' && parts[1]) return { kind: 'approval', id: parts[1] };
   if (parts[0] === 'case' && parts[1]) {
     const tab = CASE_TABS.some(([t]) => t === parts[2]) ? parts[2] : 'review';
@@ -272,6 +275,9 @@ function shell(inst, period, crumbs) {
     : [el('p', { class: 'muted' }, 'No notices for you.')]));
 
   const r = route() || {};
+  const homeButton = document.getElementById('home-button');
+  if (r.kind === 'home') homeButton.setAttribute('aria-current', 'page');
+  else homeButton.removeAttribute('aria-current');
   const cases = state.work.filter(w => w.concernId);
   const approvals = state.work.filter(w => !w.concernId);
   document.getElementById('nav-items').replaceChildren(
@@ -292,15 +298,117 @@ function shell(inst, period, crumbs) {
         'aria-current': here ? 'page' : null },
       icon('reviews'), el('span', { class: 'nav-text' }, el('span', {}, w.institution),
         el('small', {}, `RAM ${quarter(w.period)}${w.status === 'approved' ? ' · approved' : ''}`), nextStep(w))));
-    }));
+    }),
+    el('div', { class: 'nav-label nav-label-gap' }, 'Platform'),
+    el('div', { class: 'nav-group' }, el('a', { href: '#/intake', class: r.kind === 'intake' ? 'active' : null,
+      'aria-current': r.kind === 'intake' ? 'page' : null },
+    icon('upload'), el('span', { class: 'nav-text' }, el('span', {}, 'Data intake'),
+      el('small', {}, 'Channels and provenance')))));
 
-  document.getElementById('contextbar').replaceChildren(
+  const contextbar = document.getElementById('contextbar');
+  contextbar.hidden = !inst;
+  contextbar.replaceChildren(...(inst ? [
     el('label', { class: 'institution-control' }, 'Institution',
       el('select', { disabled: true }, el('option', {}, `${inst.name} · ${inst.id.replace('INS-', '')}`))),
-    el('label', {}, 'Reporting period', el('select', { disabled: true }, el('option', {}, quarter(period)))));
+    el('label', {}, 'Reporting period', el('select', { disabled: true }, el('option', {}, quarter(period)))),
+  ] : []));
 
   document.getElementById('crumbs').replaceChildren(...crumbs.flatMap((c, i) =>
     (i ? [el('span', { 'aria-hidden': 'true' }, '/'), el('span', {}, c)] : [el('span', {}, c)])));
+}
+
+function overviewCard(w, isApproval) {
+  const target = isApproval ? `#/approval/${w.assessmentId}` : `#/case/${w.concernId}/${w.tab || 'review'}`;
+  const step = (w.next || []).find(n => n.yours) || (w.next || [])[0];
+  const next = !step ? 'No pending step' : step.yours ? `Your turn: ${step.what}`
+    : step.who.length ? `With ${step.who.join(' or ')}: ${step.what}` : step.what;
+  const status = w.yourTurn ? ['Your turn', 'status-warning'] :
+    ['' + (w.status || 'active').replace(/_/g, ' ').replace(/^./, c => c.toUpperCase()), 'status-neutral'];
+  return el('a', { class: 'overview-card', href: target },
+    el('div', { class: 'overview-card-top' },
+      el('span', { class: 'overview-kind' }, icon(isApproval ? 'reviews' : 'concern', 18), isApproval ? 'RAM approval' : 'Supervisory case'),
+      el('span', { class: `status ${status[1]}` }, status[0])),
+    el('h3', {}, w.title),
+    el('p', { class: 'overview-card-meta' }, isApproval
+      ? `${w.institution} · ${quarter(w.period)}`
+      : `${w.concernId} · ${w.institution} · ${quarter(w.period)}`),
+    el('div', { class: 'overview-next' }, el('span', { class: 'summary-label' }, 'Next step'), el('span', {}, next)),
+    el('span', { class: 'overview-open' }, isApproval ? 'Review approval' : 'Investigate case', icon('back', 16)));
+}
+
+function homeScreen() {
+  shell(null, null, ['Home']);
+  const cases = state.work.filter(w => w.concernId);
+  const approvals = state.work.filter(w => !w.concernId);
+  const section = (title, items, isApproval) => el('section', { class: 'overview-section', 'aria-label': title },
+    el('div', { class: 'section-heading' }, el('h2', {}, title),
+      el('span', { class: 'small muted' }, String(items.length))),
+    items.length
+      ? el('div', { class: 'overview-grid' }, items.map(w => overviewCard(w, isApproval)))
+      : el('p', { class: 'panel muted flat' }, `No ${title.toLowerCase()} to show.`));
+  return [
+    el('header', { class: 'page-heading overview-heading' },
+      el('div', {}, el('h1', {}, 'Casework overview'),
+        el('p', {}, `Browse ${plural(cases.length, 'case')} and ${plural(approvals.length, 'RAM approval')}. Select a card to investigate the record.`))),
+    errorNote(),
+    el('div', { class: 'overview-sections' }, section('Cases', cases, false), section('RAM approvals', approvals, true)),
+  ];
+}
+
+function intakeScreen() {
+  shell(null, null, ['Data intake']);
+  const channels = [
+    ['Periodic FRP returns', 'Local CSV fixtures: submissions.csv and return_values.csv',
+      'Fixture checks run during generation; the loader stores submissions and line values in SQLite. Indicators are computed from those lines.',
+      'Fixture-backed; no live upload'],
+    ['Information-request replies', 'Preloaded document and passage fixtures',
+      'The request, reply, documents and passages are seeded into the case record. The case owner matches passages to request items.',
+      'Simulated; no live reply channel'],
+    ['Remediation proofs', 'SReP (SIM) response fixture',
+      'When a directive is issued, supported response fixtures become proof records. Nothing is sent to or received from a real bank.',
+      'Simulated'],
+    ['Future external submissions', 'Secure portal, authenticated API or SFTP',
+      'These are candidate channels only. The prototype has no external connector or upload endpoint.',
+      'Proposed; not connected'],
+  ];
+  const steps = [
+    ['Receive', 'In this demo, local fixture files and simulated responses stand in for stakeholder submissions.'],
+    ['Validate and map', 'The loader maps fixture columns to submission and account-line fields; FRP examples are checked by the generator. Live identity, schema and business-rule validation is not connected.'],
+    ['Record and version', 'The loader writes submission metadata, account lines, documents and passages to SQLite; modeled source records are immutable.'],
+    ['Compute and use', 'The service computes indicators from return lines. Signals and review evidence retain links to their source submission or passage.'],
+  ];
+  return [
+    el('header', { class: 'page-heading' },
+      el('div', {}, el('h1', {}, 'Data intake and provenance'),
+        el('p', {}, 'Where stakeholder data enters this prototype, what happens to it, and what is still illustrative.'))),
+    errorNote(),
+    el('p', { class: 'notice notice-neutral intake-disclaimer' },
+      'All examples are synthetic. This screen describes fixture-backed and simulated paths; it does not accept or transmit external data.'),
+    el('section', { class: 'panel intake-panel' },
+      el('div', { class: 'section-heading' }, el('h2', {}, 'Submission channels represented')),
+      el('div', { class: 'table-scroll' }, el('table', { class: 'intake-table' },
+        el('thead', {}, el('tr', {},
+          el('th', { scope: 'col' }, 'Data'), el('th', { scope: 'col' }, 'Channel'),
+          el('th', { scope: 'col' }, 'Ingestion in the prototype'), el('th', { scope: 'col' }, 'Status'))),
+        el('tbody', {}, channels.map(row => el('tr', {}, row.map((value, i) =>
+          i === 3 ? el('td', {}, el('span', { class: `intake-state ${value.startsWith('Proposed') ? 'intake-state-proposed' : ''}` }, value))
+            : el('td', {}, value)))))))),
+    el('section', { class: 'panel intake-panel' },
+      el('div', { class: 'section-heading' }, el('h2', {}, 'From receipt to supervisory use')),
+      el('p', { class: 'field-help' }, 'The first three steps describe the intended live ingestion path; only fixture loading and downstream use run in this prototype.'),
+      el('ol', { class: 'intake-flow' }, steps.map(([title, detail], i) =>
+        el('li', { class: 'intake-step' },
+          el('span', { class: 'intake-step-number' }, `0${i + 1}`),
+          el('h3', {}, title), el('p', {}, detail))))),
+    el('section', { class: 'panel intake-panel' },
+      el('div', { class: 'section-heading' }, el('h2', {}, 'Examples in the synthetic data')),
+      el('div', { class: 'intake-examples' },
+        el('div', {}, el('strong', {}, 'S2 · Amendment after lock'),
+          el('p', {}, 'INS-0007 submits a Q3 2026 amendment after the original return is locked. The latest view changes; citations to changed locked figures are flagged as stale.'),
+          el('a', { href: '#/case/CON-0001/signal' }, 'See the case signal and its locked source')),
+        el('div', {}, el('strong', {}, 'S6 · Rejected return and correction'),
+          el('p', {}, 'INS-0015’s first Q2 2026 return fails a balance-sheet tie; a corrected version is accepted two working days later. This example is in the FRP fixtures, not a live upload.')))),
+  ];
 }
 
 function stageTrack(stages) {
@@ -351,7 +459,7 @@ function caseScreen() {
 /* ---------- 01 the signal ---------- */
 function signalTab(cv) {
   const s = cv.signal;
-  if (!s) return el('p', { class: 'muted' }, 'This case did not start from a signal.');
+  if (!s) return [el('p', { class: 'muted' }, 'This case did not start from a signal.'), intakeProvenance(cv)];
   const last = s.rows[s.rows.length - 1];
   const [main, ...others] = s.indicators;
   return [el('section', { class: 'panel' },
@@ -382,7 +490,25 @@ function signalTab(cv) {
       el('dt', {}, 'Opened'), el('dd', {}, `${when(cv.concern.opened_at)} by ${cv.concern.openedBy.name}`),
       el('dt', {}, 'Owner'), el('dd', {}, cv.concern.owner.name),
       el('dt', {}, 'Materiality'), el('dd', {}, cv.concern.materiality),
-      el('dt', {}, 'Next'), el('dd', {}, el('a', { href: `#/case/${cv.concern.id}/request` }, 'Information request to the bank'))))];
+      el('dt', {}, 'Next'), el('dd', {}, el('a', { href: `#/case/${cv.concern.id}/request` }, 'Information request to the bank')))),
+  intakeProvenance(cv)];
+}
+
+function intakeProvenance(cv) {
+  const submission = cv.signal?.submission;
+  return el('section', { class: 'panel intake-provenance' },
+    el('div', { class: 'section-heading' }, el('h2', {}, 'Source and processing'),
+      el('span', { class: 'status status-neutral' }, 'Synthetic fixture')),
+    submission ? el('dl', { class: 'metadata' },
+      el('dt', {}, 'Channel'), el('dd', {}, 'Local CSV fixture loader; no live bank connection'),
+      el('dt', {}, 'Submission'), el('dd', {}, `${submission.id}, version ${submission.version}`),
+      el('dt', {}, 'Received'), el('dd', {}, when(submission.receivedAt)),
+      el('dt', {}, 'Locked'), el('dd', {}, when(submission.lockedAt)),
+      el('dt', {}, 'Processing'), el('dd', {}, 'The loader stores account-line values; the service computes indicators from the locked return.'))
+      : el('p', { class: 'flat' }, 'No FRP signal submission is attached to this case. Other fixture-backed and simulated channels are described on the ',
+        el('a', { href: '#/intake' }, 'Data intake overview'), '.'),
+    submission ? el('p', { class: 'field-help' }, 'This signal uses the locked return version. Fixture checks run before the synthetic files are generated; live ingestion checks are not part of this prototype. ',
+      el('a', { href: '#/intake' }, 'View all channels and processing steps')) : null);
 }
 
 /* ---------- 02 the request and the reply ---------- */
@@ -1503,7 +1629,10 @@ function recordTab(cv) {
     'reply.item_matched': '02' };
   return el('section', { class: 'panel' },
     el('div', { class: 'section-heading' }, el('h2', {}, `Record of ${cv.concern.id}`),
-      el('span', { class: 'small muted' }, `${plural(cv.record.length, 'entry')}, append-only · oldest first`.replace('entrys', 'entries'))),
+      el('div', { class: 'actions' },
+        el('span', { class: 'small muted' }, `${plural(cv.record.length, 'entry')}, append-only · oldest first`.replace('entrys', 'entries')),
+        el('a', { class: 'btn', href: `/report.html?case=${encodeURIComponent(cv.concern.id)}`,
+          target: '_blank', rel: 'noopener' }, 'Export comprehensive report'))),
     el('div', { class: 'table-scroll' }, el('table', { class: 'record-table' },
       el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, 'Stage'), el('th', { scope: 'col' }, 'When'), el('th', { scope: 'col' }, 'Who'),
         el('th', { scope: 'col' }, 'What'), el('th', { scope: 'col' }, 'Subject'), el('th', { scope: 'col' }, 'Reason'))),
@@ -1565,7 +1694,11 @@ function render() {
   }
   const r = route();
   let body = null;
-  if (r?.kind === 'case' && state.caseView) {
+  if (r?.kind === 'home') {
+    body = homeScreen();
+  } else if (r?.kind === 'intake') {
+    body = intakeScreen();
+  } else if (r?.kind === 'case' && state.caseView) {
     const v = state.roundView;
     if (v) {
       const byLabel = r.comment && v.comments.find(c => c.label === r.comment);
@@ -1583,7 +1716,8 @@ async function load() {
   const r = route();
   if (!r) { location.replace(DEFAULT); return; }
   try {
-    const [session, notices, work] = await Promise.all([api('GET', '/api/session'), api('GET', '/api/notifications'), api('GET', '/api/work')]);
+    const session = await api('GET', '/api/session');
+    const [notices, work] = await Promise.all([api('GET', '/api/notifications'), api('GET', '/api/work')]);
     Object.assign(state, { session, notices, work });
     if (r.kind === 'case') {
       const cv = await api('GET', `/api/cases/${encodeURIComponent(r.id)}`);
@@ -1591,7 +1725,7 @@ async function load() {
       const rid = chosen ? chosen.id : cv.currentRound;
       state.caseView = cv;
       state.roundView = rid && r.tab === 'review' ? await api('GET', `/api/review-rounds/${rid}`) : null;
-    } else {
+    } else if (r.kind === 'approval') {
       state.asmView = await api('GET', `/api/assessments/${encodeURIComponent(r.id)}`);
     }
   } catch (e) {
@@ -1615,6 +1749,7 @@ window.addEventListener('hashchange', () => {
   const k = routeKey(route());
   if (k === lastRoute) { render(); return; }
   lastRoute = k;
+  document.getElementById('main').scrollTop = 0;
   Object.assign(state, { error: null, returnForm: null, matchForm: null });
   load();
 });

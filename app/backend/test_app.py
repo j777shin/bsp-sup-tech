@@ -4,6 +4,7 @@ import json
 import os
 import sqlite3
 import sys
+import tempfile
 import threading
 import unittest
 
@@ -12,6 +13,7 @@ sys.path.insert(0, ROOT)
 from app.backend import loader  # noqa: E402
 from app.backend.core import DomainError  # noqa: E402
 from app.backend.http import serve  # noqa: E402
+from app.backend.sessions import SessionRegistry  # noqa: E402
 from app.backend.service import Service  # noqa: E402
 
 ROUND = "RND-INS-0007-2026Q3-1"
@@ -129,6 +131,7 @@ class CaseTests(unittest.TestCase):
         v = self.svc.case_view("CON-0001", "U-LARA")
         flagged = [r["period"] for r in v["signal"]["rows"] if r["flag"]]
         self.assertEqual(flagged, ["2026Q1", "2026Q2", "2026Q3"])  # three quarters running, as the rule needs
+        self.assertEqual(v["signal"]["submission"]["receivedAt"], "2026-11-12T15:01:00+08:00")
         self.assertEqual(v["requests"][0]["dueDate"], "2026-12-11")
         self.assertEqual(sum(len(d["passages"]) for d in v["requests"][0]["replies"][0]["documents"]), 5)
         self.assertEqual([r["action"] for r in v["record"]][:3], ["signal.raised", "frp.locked", "concern.opened"])
@@ -726,6 +729,103 @@ class HttpTests(unittest.TestCase):
         status, _, raw = self.call("GET", "/")
         self.assertEqual(status, 200)
         self.assertIn(b"app.js", raw)
+
+
+class SessionRegistryTests(unittest.TestCase):
+    TOKEN_A = "10000000-0000-4000-8000-000000000001"
+    TOKEN_B = "10000000-0000-4000-8000-000000000002"
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.now = [0]
+        self.sessions = SessionRegistry(self.tmp.name, idle_timeout=30, cleanup_interval=None,
+                                        clock=lambda: self.now[0])
+
+    def tearDown(self):
+        self.sessions.close()
+        self.tmp.cleanup()
+
+    def test_sessions_are_isolated_and_expire_back_to_seed(self):
+        with self.sessions.access(self.TOKEN_A) as first:
+            first.store.set_setting("session-test", "changed")
+            first_path = first.store.path
+        with self.sessions.access(self.TOKEN_B) as second:
+            self.assertIsNone(second.store.setting("session-test"))
+            self.assertEqual(second.case_view("CON-0001", "U-LARA")["currentRound"], ROUND)
+        self.now[0] = 31
+        self.assertEqual(self.sessions.cleanup_idle(), 2)
+        self.assertFalse(os.path.exists(first_path))
+        with self.assertRaises(DomainError) as error:
+            with self.sessions.access(self.TOKEN_A, create=False):
+                pass
+        self.assertEqual(error.exception.code, "SESSION_EXPIRED")
+        with self.sessions.access(self.TOKEN_A) as fresh:
+            self.assertIsNone(fresh.store.setting("session-test"))
+            self.assertNotEqual(fresh.store.path, first_path)
+
+    def test_bad_session_token_is_rejected(self):
+        with self.assertRaises(DomainError) as error:
+            with self.sessions.access("../record.sqlite"):
+                pass
+        self.assertEqual(error.exception.code, "INVALID_SESSION")
+
+
+class SessionHttpTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.now = [0]
+        cls.sessions = SessionRegistry(cls.tmp.name, idle_timeout=30, cleanup_interval=None,
+                                       clock=lambda: cls.now[0])
+        cls.server = serve(None, 0, sessions=cls.sessions)
+        cls.port = cls.server.server_port
+        threading.Thread(target=cls.server.serve_forever, daemon=True).start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+        cls.server.server_close()
+        cls.sessions.close()
+        cls.tmp.cleanup()
+
+    def call(self, path, headers=None):
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        request_headers = {"Host": f"127.0.0.1:{self.port}", "X-Demo-User": "U-TERESA", **(headers or {})}
+        conn.request("GET", path, headers=request_headers)
+        response = conn.getresponse()
+        result = response.status, response.getheader("Set-Cookie"), response.read()
+        conn.close()
+        return result
+
+    def test_session_cookie_bootstraps_and_scopes_api_requests(self):
+        status, cookie, body = self.call("/api/session")
+        self.assertEqual(status, 200)
+        self.assertIn("HttpOnly", cookie)
+        self.assertIn("SameSite=Strict", cookie)
+        self.assertNotIn("Max-Age", cookie)
+        self.assertEqual(json.loads(body)["user"]["id"], "U-TERESA")
+        self.assertEqual(self.call("/api/work")[0], 401)
+        token_a = cookie.split(";", 1)[0].split("=", 1)[1]
+        with self.sessions.access(token_a) as first:
+            first.store.set_setting("session-test", "changed")
+        status, cookie_b, _ = self.call("/api/session")
+        self.assertEqual(status, 200)
+        token_b = cookie_b.split(";", 1)[0].split("=", 1)[1]
+        with self.sessions.access(token_b) as second:
+            self.assertIsNone(second.store.setting("session-test"))
+        status, renewed_cookie, body = self.call("/api/work", {"Cookie": cookie.split(";", 1)[0]})
+        self.assertEqual(status, 200)
+        self.assertIsNone(renewed_cookie)
+        self.assertIn(b"CON-0001", body)
+        self.now[0] = 31
+        status, _, body = self.call("/api/work", {"Cookie": cookie.split(";", 1)[0]})
+        self.assertEqual(status, 401)
+        self.assertEqual(json.loads(body)["error"]["code"], "SESSION_EXPIRED")
+        status, renewed_cookie, _ = self.call("/api/session", {"Cookie": cookie.split(";", 1)[0]})
+        self.assertEqual(status, 200)
+        self.assertIsNone(renewed_cookie)
+        with self.sessions.access(token_a) as fresh:
+            self.assertIsNone(fresh.store.setting("session-test"))
 
 
 if __name__ == "__main__":

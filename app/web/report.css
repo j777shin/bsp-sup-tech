@@ -1,0 +1,56 @@
+:root {
+  color-scheme: light;
+  --navy: #02213d;
+  --ink: #172b4d;
+  --muted: #52637a;
+  --line: #cbd5df;
+  --wash: #f1f4f7;
+  font: 10pt/1.45 Arial, sans-serif;
+}
+
+* { box-sizing: border-box }
+body { margin: 0; color: var(--ink); background: #e8edf2 }
+.report-shell { max-width: 1050px; margin: 28px auto; padding: 0 24px }
+.report-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px }
+.report-actions a { color: var(--navy); font-weight: 600 }
+button {
+  border: 0; border-radius: 3px; padding: 10px 15px; background: var(--navy); color: #fff;
+  font: inherit; font-weight: 600; cursor: pointer
+}
+button:disabled { opacity: .6; cursor: wait }
+.report { padding: 42px 48px; background: #fff; box-shadow: 0 2px 12px #172b4d20 }
+.report-header { padding-bottom: 22px; border-bottom: 3px solid var(--navy); margin-bottom: 26px }
+.report-kicker { margin: 0 0 6px; color: var(--muted); font-size: 9pt; font-weight: 700; text-transform: uppercase; letter-spacing: .06em }
+h1 { margin: 0; color: var(--navy); font-size: 23pt; line-height: 1.2 }
+.report-subtitle { margin: 9px 0 0; color: var(--muted) }
+h2 { margin: 26px 0 10px; padding-bottom: 5px; border-bottom: 1px solid var(--line); color: var(--navy); font-size: 14pt }
+h3 { margin: 18px 0 8px; color: var(--navy); font-size: 11pt }
+p { margin: 5px 0 10px }
+.report-section { break-inside: avoid-page }
+.report-section.long { break-inside: auto }
+.report-table-wrap { overflow-wrap: anywhere }
+table { width: 100%; margin: 8px 0 14px; border-collapse: collapse; font-size: 9pt }
+th, td { padding: 6px 8px; border: 1px solid var(--line); text-align: left; vertical-align: top; white-space: pre-wrap }
+thead th { background: var(--wash); color: var(--navy); font-weight: 700 }
+tbody th { width: 24%; background: #f8f9fa; font-weight: 600 }
+blockquote { margin: 5px 0 9px; padding: 4px 10px; border-left: 2px solid #6f879c; color: #33465a }
+.report-list { margin: 5px 0 12px; padding-left: 20px }
+.report-list li { margin: 3px 0 }
+.report-note { color: var(--muted); font-size: 9pt }
+.report-message { padding: 24px; background: #fff }
+.report-error { padding: 16px; border-left: 3px solid #a42732; background: #fcecef; color: #611b22 }
+.report-footer { margin-top: 30px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--muted); font-size: 8pt }
+
+@page { size: A4; margin: 14mm 13mm }
+@media print {
+  body { background: #fff; font-size: 9pt }
+  .report-shell { max-width: none; margin: 0; padding: 0 }
+  .report-actions { display: none }
+  .report { padding: 0; box-shadow: none }
+  h2 { break-after: avoid }
+  h3 { break-after: avoid }
+  table { break-inside: auto }
+  tr { break-inside: avoid }
+  thead { display: table-header-group }
+  .report-section { break-inside: auto }
+}

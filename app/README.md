@@ -1,16 +1,18 @@
 # Prototype app
 
-The P05 shape: one Python process (standard library only), a SQLite supervisory record, and a browser screen. Everything runs on 127.0.0.1 against synthetic data.
+The P05 shape: one Python process (standard library only), an isolated SQLite supervisory record per browser session, and a browser screen. Everything runs on synthetic data.
 
 ```bash
 python3 app/serve.py
 ```
 
-Then open http://127.0.0.1:8800/. Each start rebuilds the record from `data/synthetic` into `var/record.sqlite` (gitignored). Add `--keep` to reuse the existing record and its audit log.
+Then open http://127.0.0.1:8800/. The first API request creates an HttpOnly browser-session cookie and a fresh record from `data/synthetic`. Closing the browser ends that browser session; the next browser session starts from the fixtures again. An idle session is reset after 30 minutes and its database file is removed by the cleanup worker. The timeout can be changed with `--session-idle-minutes`.
 
 ## Deployment
 
 The root `compose.yaml` deploys the demo at `https://172.172.232.44.nip.io/` behind nginx with the host's existing TLS certificate. Start or update it with `docker compose up -d --build`.
+
+The backend stores temporary per-session databases under `var/sessions`; it removes expired sessions and clears abandoned session files on startup. It does not reuse the former shared case database.
 
 This is an unauthenticated, writable demo. Its records are synthetic, but anyone with the URL can use demo identities and make changes. Do not use real supervisory data.
 
@@ -31,7 +33,7 @@ This is an unauthenticated, writable demo. Its records are synthetic, but anyone
 
 ## The case workspace
 
-The app follows one case, CON-0001 (INS-0007, Thrift Bank G), from the signal to closure and records custody, plus one approval of another bank's RAM. A second case, CON-0002 (INS-0005, Thrift Bank E, scenario S5), starts at stage 05 with three proofs and an extension request already on the record. It opens at `#/case/CON-0002/verify`. The app opens at `#/case/CON-0001/review`.
+The app follows one case, CON-0001 (INS-0007, Thrift Bank G), from the signal to closure and records custody, plus one approval of another bank's RAM. A second case, CON-0002 (INS-0005, Thrift Bank E, scenario S5), starts at stage 05 with three proofs and an extension request already on the record. It opens at `#/case/CON-0002/verify`. The app opens on the casework overview at `#/home`; the top-left Home button returns there from any case or approval.
 
 **Testing by role.** Four more cases (S8 to S11) start at a later step, so that every role that acts in the journey has something waiting at the start. Each rests on a finding in the bank's 2025Q4 RAM, and each can be carried on to records custody. Pick an identity in Demo settings; the sidebar puts the cases waiting on you first, marked "Your turn", and says who every other case is with.
 
@@ -63,8 +65,9 @@ The layout follows the main prototype's supervisory workspace: the navy top bar 
 | `#/case/CON-0001/action` | Action | Stage 04. The action drafted from the approved findings, its terms, the authorisation checks, and once issued, the obligations, their due dates and the delivery receipt |
 | `#/case/{id}/verify` | Verify | Stage 05. Each obligation with the bank's proof and its passages, the proof matcher's finding, and the verifier's decision. Extension requests, with the decision for the authority |
 | `#/case/{id}/close` | Close | Stage 06. What still blocks closure, the recommendation and its approval checks, the bank's continuing record, and the records package with its hashes and custody |
-| `#/case/CON-0001/record` | Case record | Every audit entry for the case, oldest first |
+| `#/case/CON-0001/record` | Case record | Every audit entry for the case, oldest first; “Export comprehensive report” opens the full case report, including stage evidence, assessment/review history, action and proof details, closure/package information and the audit log |
 | `#/approval/ASM-INS-0003-2026Q3` | | The S3 approval: Universal Bank C's RAM, its override (R03), the changes since the prior RAM (R21), and the peer check |
+| `#/intake` | Data intake | Submission channels, fixture/simulation status, the intended intake path and S2/S6 examples; explicitly distinguishes proposed connectors from implemented fixture loading |
 
 **The review loop.**
 - **Round 1:** Teresa (reviewer) runs the comment-resolution agent on v1 and v2. She closes the comments it found resolved in one step, and decides the rest one at a time. Overruling the agent needs a reason (R06).
@@ -175,9 +178,11 @@ python3 -m unittest discover -s app/agents -t .
 ## Not yet
 
 - The top sheet is not built. Closure triggers are recorded in the continuing record but do not yet feed the signals or the next RAM.
-- The satisfaction survey at closure (R19) and calendar sync (R18) are not built. The records package is shown on screen, not exported.
+- The satisfaction survey at closure (R19) and calendar sync (R18) are not built. The records package itself is shown on screen, not exported as a package; the Case record report can be saved as a PDF.
 - A requested correction is recorded, not sent, and the simulated bank does not answer it; it answers each requirement once, at issue.
 - The bank cannot request an extension in the app; EXT-0001 comes from the fixtures.
 - Camille (institution liaison), Catherine (methodology), Nicolas (data) and Elena (AI services) have no steps, and the bank side is simulated.
+- No live external submission connector or upload endpoint is implemented. FRP CSVs are synthetic fixtures, replies are preloaded fixtures, and SReP proof responses are simulated; portal, API and SFTP are proposed only. The Data intake page and case report describe these boundaries and show signal-level FRP provenance.
+- Demo changes are isolated by a browser-session cookie; they are not shared across browsers and are discarded on browser-session end or after 30 minutes without activity. The session cookie is not authentication; this remains an unauthenticated synthetic-data demo.
 - Concerns and requests come from the fixtures: nothing in the app opens a concern or sends a request.
 - Agent runs use the rules provider; a model-backed provider is not built.

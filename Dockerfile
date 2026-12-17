@@ -15,4 +15,4 @@ RUN useradd --system --uid 10001 --create-home bsp \
 USER bsp
 EXPOSE 8800
 
-CMD ["python3", "app/serve.py", "--host", "0.0.0.0", "--port", "8800", "--keep", "--public-origin", "https://172.172.232.44.nip.io"]
+CMD ["python3", "app/serve.py", "--host", "0.0.0.0", "--port", "8800", "--public-origin", "https://172.172.232.44.nip.io", "--session-dir", "/srv/bsp/var/sessions", "--session-idle-minutes", "30"]

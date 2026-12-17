@@ -5,6 +5,7 @@ logging of bodies). Demo identity comes from the X-Demo-User header the screen s
 local demo, not authentication.
 """
 import http.server
+from http.cookies import CookieError, SimpleCookie
 import json
 import mimetypes
 import os
@@ -12,12 +13,15 @@ import re
 import sys
 import threading
 import urllib.parse
+import uuid
 
 from .core import DomainError, require
+from .sessions import SessionRegistry
 from .service import Service
 
 WEB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web")
 MAX_BODY = 64 * 1024
+SESSION_COOKIE = "bsp_demo_session"
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; "
        "object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
 
@@ -84,6 +88,29 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def do_POST(self):
         self.route("POST")
 
+    def session_token(self, method, path):
+        cookies = SimpleCookie()
+        try:
+            cookies.load(self.headers.get("Cookie", ""))
+        except CookieError:
+            pass
+        morsel = cookies.get(SESSION_COOKIE)
+        token = morsel.value if morsel else None
+        if token:
+            try:
+                token = SessionRegistry.normalize_token(token)
+            except DomainError:
+                token = None
+        if not token:
+            require(method == "GET" and path == "/api/session", 401, "SESSION_REQUIRED",
+                    "Load the demo session before using this endpoint.")
+            token = str(uuid.uuid4())
+            cookie = f"{SESSION_COOKIE}={token}; Path=/; HttpOnly; SameSite=Strict"
+            if self.server.secure_cookie:
+                cookie += "; Secure"
+            return token, cookie
+        return token, None
+
     def route(self, method):
         try:
             self.checks()
@@ -91,11 +118,19 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if not path.startswith("/api/"):
                 require(method == "GET", 405, "METHOD", "Not allowed.")
                 return self.static(path)
-            svc, user = self.server.service, self.headers.get("X-Demo-User")
+            user = self.headers.get("X-Demo-User")
             key = self.headers.get("Idempotency-Key")
-            with self.server.lock:
-                result = self.api(method, path, svc, user, key)
-            self.send(200, result)
+            if self.server.sessions:
+                token, cookie = self.session_token(method, path)
+                starts_session = method == "GET" and path == "/api/session"
+                with self.server.sessions.access(token, create=starts_session) as svc:
+                    result = self.api(method, path, svc, user, key)
+                headers = {"Set-Cookie": cookie} if cookie else None
+            else:
+                with self.server.lock:
+                    result = self.api(method, path, self.server.service, user, key)
+                headers = None
+            self.send(200, result, headers=headers)
         except DomainError as e:
             self.send(e.status, {"error": {"code": e.code, "message": e.message}})
         except Exception:  # never leak internals
@@ -186,7 +221,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
                       ("; charset=utf-8" if full.endswith((".html", ".css", ".js")) else ""))
 
 
-def serve(store, port, host="127.0.0.1", public_origin=None):
+def serve(store, port, host="127.0.0.1", public_origin=None, sessions=None):
+    require((store is None) != (sessions is None), 500, "SERVER_CONFIGURATION",
+            "Provide either a shared store or a session registry.")
+    secure_cookie = False
     if public_origin:
         parsed = urllib.parse.urlsplit(public_origin)
         require(
@@ -196,7 +234,9 @@ def serve(store, port, host="127.0.0.1", public_origin=None):
             400, "INVALID_PUBLIC_ORIGIN", "Use an origin containing only an http(s) scheme and host."
         )
         public_origin = f"{parsed.scheme}://{parsed.netloc}"
+        secure_cookie = parsed.scheme == "https"
     server = http.server.ThreadingHTTPServer((host, port), Handler)
-    server.service, server.lock = Service(store), threading.Lock()
-    server.public_origin = public_origin
+    server.service = Service(store) if store is not None else None
+    server.sessions, server.lock = sessions, threading.Lock()
+    server.public_origin, server.secure_cookie = public_origin, secure_cookie
     return server

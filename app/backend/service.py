@@ -647,8 +647,8 @@ class Service(ActionsMixin, VerificationMixin, ClosureMixin):
         return {"id": sid, "indicator": ind, "name": self.defs[ind]["name"], "period": t["period"], "view": t["view"],
                 "rule": {"id": t["rule"], "threshold": rule["threshold"], "quarters": rule["quarters"], "text": rule["rule"],
                          "status": self.signal_rules_status},
-                "raisedAt": raised and raised["at"], "submission": {"id": sub["submission_id"], "lockedAt": sub["locked_at"],
-                                                                     "version": sub["version"]},
+                "raisedAt": raised and raised["at"], "submission": {"id": sub["submission_id"], "receivedAt": sub["submitted_at"],
+                                                                     "lockedAt": sub["locked_at"], "version": sub["version"]},
                 "indicators": [{"id": k, "name": self.defs[k]["name"]} for k in shown], "peerGroup": group, "rows": rows}
 
     def _requests(self, concern, users):
