@@ -170,3 +170,9 @@ class Store:
     def values(self, submission_id):
         return {r["line_id"]: r["value"] for r in
                 self.conn.execute("SELECT line_id, value FROM return_values WHERE submission_id=?", (submission_id,))}
+
+
+def holder_names(names, label):
+    """" (Lara, Ramon)" after a role label, or nothing when the holders' names only repeat the label."""
+    shown = [n for n in names if n.lower() != label.lower()]
+    return f" ({', '.join(shown)})" if shown else ""

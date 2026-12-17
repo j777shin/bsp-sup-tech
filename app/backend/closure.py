@@ -14,7 +14,7 @@ import datetime as dt
 import json
 import os
 
-from .core import digest, require
+from .core import digest, holder_names, require
 
 ROLE_LABELS = {"fss_director": "FSS director", "group_head": "group head", "division_chief": "division chief"}
 MAX_TEXT = 2000
@@ -134,9 +134,9 @@ class ClosureMixin:
         latest = clo["versions"][-1]
         ok = user["role"] == role and user["id"] != latest["submitted_by"]
         gate("authority", "Closure authority", "pass" if ok else "fail",
-             f"Concerns about {label.lower()} are closed by the {ROLE_LABELS.get(role, role)} ({', '.join(holders)})."
+             f"Concerns about {label.lower()} are closed by the {ROLE_LABELS.get(role, role)}{holder_names(holders, ROLE_LABELS.get(role, role))}."
              + ("" if ok else " The verifier can't approve their own recommendation." if user["id"] == latest["submitted_by"]
-                else f" {user['name']} is a {user['title'].lower()}."))
+                else f" Your role is {user['title'][:1].lower()}{user['title'][1:]}."))
         submitted = latest["status"] == "submitted" and clo["status"] == "submitted"
         gate("version", "Exact recommendation submitted", "pass" if submitted else "fail",
              f"Recommendation v{latest['version']}, hash {latest['hash']}." if submitted else "Nothing is waiting for approval.")

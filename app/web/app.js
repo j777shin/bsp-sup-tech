@@ -93,6 +93,11 @@ const quarter = p => (p ? `Q${p.slice(-1)} ${p.slice(0, 4)}` : '');
 const vname = id => (id ? id.split('-').pop() : '');
 const pct = (ind, v) => (v === null || v === undefined ? 'n/a' : `${(v * 100).toFixed(DIGITS[ind] ?? 1)}%`);
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+/* " (Lara)" after a role label, or nothing when the holders are named by that role. */
+const holders = ({ label, names }) => {
+  const shown = names.filter(n => n.toLowerCase() !== label.toLowerCase());
+  return shown.length ? ` (${shown.join(', ')})` : '';
+};
 const nameOf = id => state.session?.users.find(u => u.id === id)?.name || (id || '').replace(/^U-/, '');
 const key = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`);
 
@@ -257,7 +262,8 @@ function shell(inst, period, crumbs) {
   const me = s.users.find(u => u.id === state.user);
   document.getElementById('identity-name').textContent = me ? me.name : '';
   const sel = document.getElementById('user');
-  sel.replaceChildren(...s.users.map(u => el('option', { value: u.id, selected: u.id === state.user }, `${u.name} · ${u.title}`)));
+  const menu = s.users.filter(u => u.menuOrder).sort((a, b) => a.menuOrder - b.menuOrder);
+  sel.replaceChildren(...menu.map(u => el('option', { value: u.id, selected: u.id === state.user }, `${u.name} · ${u.unit}`)));
   sel.onchange = () => {
     state.user = sel.value;
     localStorage.setItem('demoUser', sel.value);
@@ -1193,7 +1199,7 @@ function actionTab(cv) {
     }
     return [el('section', { class: 'panel' },
       el('div', { class: 'section-heading' }, el('h2', {}, `Findings in the approved ${vname(s4.basis.ramVersionId)}`),
-        el('span', { class: 'small muted' }, `Authorised by the ${s4.authoriser.label} (${s4.authoriser.names.join(', ')})`)),
+        el('span', { class: 'small muted' }, `Authorised by the ${s4.authoriser.label}${holders(s4.authoriser)}`)),
       s4.basis.findings.map(f => el('div', { class: 'evidence-card' }, el('strong', {}, f.title), el('p', { class: 'flat' }, f.details),
         f.proposedAction ? el('p', { class: 'flat' }, el('span', { class: 'muted' }, 'Proposed action: '), f.proposedAction,
           f.targetDate ? ` Target ${day(f.targetDate)}.` : '') : null)),
@@ -1496,7 +1502,7 @@ function closeTab(cv) {
   const out = [el('div', { class: 'assessment-summary' },
     el('div', {}, el('span', { class: 'summary-label' }, clo ? clo.id : 'Closure'), el('strong', {}, el('span', { class: `status ${cls}` }, label)),
       el('span', {}, clo?.approved_at ? `Approved by ${nameOf(clo.approved_by)}, ${when(clo.approved_at)}`
-        : `Approved by the ${s.approver.label} (${s.approver.names.join(', ')})`)),
+        : `Approved by the ${s.approver.label}${holders(s.approver)}`)),
     el('div', {}, el('span', { class: 'summary-label' }, 'Next review'), el('strong', {}, nxt ? day(nxt.date) : 'Set at closure'),
       el('span', {}, nxt ? `The ${quarter(nxt.period)} FRP release` : 'The first FRP release after closure')),
     el('div', {}, el('span', { class: 'summary-label' }, 'Records'),
@@ -1525,7 +1531,7 @@ function recommendForm(cv, s) {
   const f = state.draft.closure || (state.draft.closure = { outcome: p.outcome, triggers: new Set(p.triggers.map(t => t.id)), extra: '' });
   return el('section', { class: 'panel', 'aria-labelledby': 'recommend-title' },
     el('div', { class: 'section-heading' }, el('h2', { id: 'recommend-title' }, 'Recommend closure'),
-      el('span', { class: 'small muted' }, `To ${s.approver.names.join(', ')}, ${s.approver.label}`)),
+      el('span', { class: 'small muted' }, `To the ${s.approver.label}${holders(s.approver)}`)),
     el('label', { class: 'edit-field' }, 'Outcome (kept in the continuing record)',
       el('textarea', { rows: 4, oninput: e => { f.outcome = e.target.value; } }, f.outcome)),
     el('dl', { class: 'metadata' }, el('dt', {}, 'Next review'),
@@ -1607,7 +1613,7 @@ function packagePanel(pkg, s) {
     s.can.accept ? [el('div', { class: 'actions' }, el('button', { type: 'button', class: 'primary', disabled: state.busy, onclick: () => command(() =>
       api('POST', `/api/records-packages/${pkg.id}/acceptance`, null, { 'If-Match': String(pkg.revision) })) }, 'Verify hashes and take custody')),
     el('p', { class: 'field-help' }, 'The platform recomputes every record\'s hash and the audit hash first, and refuses custody if anything changed.')]
-      : !accepted ? el('p', { class: 'field-help' }, `${s.custodian.join(', ')}, the records custodian, takes custody.`) : null);
+      : !accepted ? el('p', { class: 'field-help' }, `The records custodian${holders({ label: 'records custodian', names: s.custodian })} takes custody.`) : null);
 }
 
 function closureVersions(clo) {
@@ -1716,7 +1722,12 @@ async function load() {
   const r = route();
   if (!r) { location.replace(DEFAULT); return; }
   try {
-    const session = await api('GET', '/api/session');
+    let session = await api('GET', '/api/session');
+    if (!session.users.some(u => u.id === state.user && u.menuOrder)) {  // a user no longer in the identity menu
+      state.user = 'U-TERESA';
+      localStorage.setItem('demoUser', state.user);
+      session = await api('GET', '/api/session');
+    }
     const [notices, work] = await Promise.all([api('GET', '/api/notifications'), api('GET', '/api/work')]);
     Object.assign(state, { session, notices, work });
     if (r.kind === 'case') {

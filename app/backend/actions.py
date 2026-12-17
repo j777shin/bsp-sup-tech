@@ -13,7 +13,7 @@ import datetime as dt
 import hashlib
 import json
 
-from .core import require
+from .core import holder_names, require
 
 REQUIREMENT_LABELS = {
     "board_resolution": "Board resolution", "policy_update": "Policy update", "remediation_plan": "Remediation plan",
@@ -75,9 +75,9 @@ class ActionsMixin:
         holders = [u["name"] for u in self.store.list("User") if u["side"] == "bsp" and u["role"] == role]
         ok = user["role"] == role and user["id"] != act["drafted_by"]
         gate("authority", "Delegated authority", "pass" if ok else "fail",
-             f"Directives to {group} banks are authorised by the {ROLE_LABELS.get(role, role)} ({', '.join(holders)})."
+             f"Directives to {group} banks are authorised by the {ROLE_LABELS.get(role, role)}{holder_names(holders, ROLE_LABELS.get(role, role))}."
              + ("" if ok else " The drafter can't authorise their own action." if user["id"] == act["drafted_by"]
-                else f" {user['name']} is a {user['title'].lower()}."))
+                else f" Your role is {user['title'][:1].lower()}{user['title'][1:]}."))
         latest = act["versions"][-1] if act["versions"] else None
         submitted = bool(latest and latest["status"] == "submitted" and act["status"] == "submitted")
         gate("version", "Exact terms submitted", "pass" if submitted else "fail",

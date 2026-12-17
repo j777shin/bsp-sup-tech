@@ -324,7 +324,7 @@ class ActionTests(unittest.TestCase):
         s4 = case["stage04"]
         self.assertTrue(s4["can"]["draft"])
         self.assertEqual(s4["basis"]["ramVersionId"], "RAM-INS-0007-2026Q3-v3")
-        self.assertEqual(s4["authoriser"], {"role": "fss_director", "label": "FSS director", "names": ["Antonio"]})
+        self.assertEqual(s4["authoriser"], {"role": "fss_director", "label": "FSS director", "names": ["FSS director"]})
         with self.assertRaises(DomainError) as e:  # only the case owner drafts
             self.svc.draft_action("CON-0001", "U-TERESA", case["revision"], self.key())
         self.assertEqual(e.exception.status, 403)
@@ -445,7 +445,7 @@ class VerifyTests(unittest.TestCase):
 
     def test_the_extension_goes_to_the_directive_authority(self):
         ext = self.s5()["extensions"][0]
-        self.assertEqual((ext["id"], ext["routesTo"]["name"], ext["can"]), ("EXT-0001", "Antonio", False))
+        self.assertEqual((ext["id"], ext["routesTo"]["name"], ext["can"]), ("EXT-0001", "FSS director", False))
         rev = lambda: self.svc.store.get("ExtensionRequest", "EXT-0001")["revision"]  # noqa: E731
         with self.assertRaises(DomainError) as e:
             self.svc.decide_extension("EXT-0001", "U-LARA", rev(), self.key(), {"decision": "approve", "reason": "ok"})
